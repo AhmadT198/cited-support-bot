@@ -11,9 +11,10 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "You may return an opened item within 30 days of delivery if it is unused [1]. Since 35 days is outside the 30-day limit, you cannot return it.",
+  "answer": "You can return the rucksack because 35 days is within the 30-day limit for opened items [1]. To start the return, email returns@demoshop.example with your order number and the reason [2].",
   "cited": [
-   "Returns Policy | 3. Opened items"
+   "Returns Policy | 3. Opened items",
+   "Returns Policy | 5. How to send something back"
   ],
   "offer_person": false,
   "right_source": true
@@ -68,7 +69,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, orders placed after 2 pm on a working day leave on the next working day [1].",
+  "answer": "No, 4 pm on Wednesday is after 2 pm, so it will leave on the next working day, which is Thursday [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -87,7 +88,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 stove's largest compatible pot is 22 cm wide [1].",
+  "answer": "No, the Ember 2 stove's largest pot is 22 cm wide [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -95,18 +96,18 @@
   "right_source": true
  },
  {
-  "question": "My Pinefold tent is 3 years old. Does the warranty cover it?",
+  "question": "My Demo Shop tent is 3 years old. Does the warranty cover it?",
   "source": [
    "Tent care guide",
    "Tent warranty"
   ],
   "expect": "no",
   "split": "apply-report",
-  "score": 0.88,
+  "score": 0.829,
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, Pinefold tents have a 2-year warranty [1]. Your 3-year-old tent is outside the coverage period.",
+  "answer": "No, your 3-year-old Demo Shop tent is outside the 2-year warranty period [1].",
   "cited": [
    "Tent care guide | Tent warranty"
   ],
@@ -125,7 +126,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "The courier leaves parcels at a pick-up point for 7 days before returning them [1]. Since it has been 3 days, the parcel is still there.",
+  "answer": "Your parcel is still at the pick-up point. The courier leaves parcels for 7 days before returning them [1].",
   "cited": [
    "Shipping FAQ | What if nobody is home?"
   ],
@@ -144,7 +145,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you must wait 12 hours before rolling the tent up [1].",
+  "answer": "No, you must wait 12 hours before rolling the tent up. [1]",
   "cited": [
    "Tent care guide | Repairing a small tear"
   ],
@@ -163,7 +164,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, wait 3 working days after the expected date [1].",
+  "answer": "No, wait 3 working days after the expected date before contacting us [1].",
   "cited": [
    "Shipping FAQ | My parcel is late or lost"
   ],
@@ -182,7 +183,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the igniter can fail above 3,000 metres [1]. Use a long match or a lighter instead.",
+  "answer": "No, the igniter can fail above 3,000 metres [1].",
   "cited": [
    "Ember 2 Stove Manual | If the igniter does not spark"
   ],

@@ -1,6 +1,6 @@
 # How the bot works
 
-The demo business is an invented shop, Pinefold Camping. The bot answers from the shop's
+The demo business is an invented camping shop called Demo Shop. The bot answers from the shop's
 documents, shows where each answer comes from, looks up orders, and offers a person when it
 isn't sure.
 
@@ -61,32 +61,59 @@ refuses addresses inside its own network.
 **Emails are masked before a message is saved** (`s***@example.com`) and removed from questions
 before they go to an AI provider. The contact a customer leaves for a person is kept as typed.
 
+## The website
+
+| Page | What a visitor does there |
+|---|---|
+| Chat | Asks questions. Each answer is a ticket, and its stub opens the document with the passage marked |
+| Documents | Uploads a newer policy and sees "Version 3 replaces version 2" |
+| Docs gaps | Sees the questions the documents couldn't answer |
+| Results | Reads what each fix did to the scores, including the ones that didn't help |
+| Add to a website | Copies one line that puts the chat button on any site |
+
+**Answers appear whole, not word by word.** The citations are checked before anything is shown.
+Streaming would show text that might then be rejected.
+
+**The chat button opens a frame,** so the bot and the website around it can't read each other.
+Only that one page may be framed by other sites.
+
+**If the hour runs out,** the visitor gets a fresh copy of the shop, their question is asked again
+there, and a note explains it. The chat is kept in the visitor's browser, with typed emails masked.
+
+`make e2e` clicks through all of this in a real browser, on a desktop and a phone size, in light
+and dark. The AI is replaced by a stand-in there; search, file reading and citation checks are real.
+
 ## How well it answers
 
 Two small sets of questions about the shop. "Tuning" questions were used to improve the prompt.
-"Unseen" ones were run once, after the settings were fixed. An AI (Claude) wrote the questions and
-read the answers; no person has graded them. The bigger, stricter test is the WixQA case study.
+The others were kept apart from tuning. An AI (Claude) wrote the questions and read the answers; no
+person has graded them. The bigger, stricter test is the WixQA case study.
 
 | Questions | Gemini (main) | Nemotron (backup) |
 |---|---|---|
-| Unseen: apply a rule to the customer's numbers | 10 of 10 | 9 of 10 |
-| Seen before: covered by the documents | 15 of 15 * | 15 of 15 |
-| Seen before: not covered, nothing invented | 12 of 12 | 11 of 12 |
-| Tuning: covered by the documents | 13 of 15 | 14 of 15 |
+| Unseen, first run: apply a rule to the customer's numbers | 10 of 10 | 9 of 10 |
+| The same questions, second run | 9 of 10 * | 8 of 10 |
+| Kept apart: covered by the documents | 15 of 15 | 15 of 15 |
+| Kept apart: not covered, nothing invented | 12 of 12 | 11 of 12 |
+| Tuning: covered by the documents | 13 of 15 * | 14 of 15 |
 | Tuning: not covered, nothing invented | 12 of 12 | 12 of 12 |
 | Tuning: apply a rule to the customer's numbers | 6 of 7 | 7 of 7 |
 
-Each row is one run, and a repeat can differ: Nemotron got the sleeping bag question below wrong in
-an earlier run and right in this one.
+\* Gemini failed on one of these and Nemotron answered it.
 
-"Seen before" means the questions were kept apart from tuning, but an earlier version of the
-prompt had already been run on them. \* Gemini was down for one of these and Nemotron answered it.
+Each row is one run, and a repeat can differ. The first row was run once, when the shop still had
+another name. The shop was then renamed, which changed 6 of the 102 saved texts and the name in the
+prompt. That changed which 8 passages are sent for 24 of the 70 questions, so everything was run
+again. The other rows are from after the rename.
 
-The mistakes:
+The mistakes after the rename:
 
+- **"I opened a rucksack 35 days ago. Can I return it?"** (limit: 30 days) Nemotron said 35 days is
+  within the 30-day limit. Gemini said it is over the limit, then explained how to send it back
+  anyway. Both were right in the first run.
 - **Broken tent pole on arrival:** the right passage ranks 11th and only 8 are sent. Gemini handed
-  it to a person, which is safe. **Nemotron made up a return rule and cited a real passage.** The
-  citation check can't catch that: it proves the source exists, not that it says so.
+  it to a person, which is safe. **Nemotron said the warranty doesn't cover it and cited a real
+  passage.** The citation check can't catch that: it proves the source exists, not that it says so.
 - **"When will I get my money back?"** Gemini said a lost parcel is refunded within 5 working days.
   The FAQ gives the courier 5 working days to search, and the refund or replacement comes after.
 - **"Can I cook with a 20 cm pot?"** Nemotron said no, although the limit is 22 cm.
@@ -94,11 +121,12 @@ The mistakes:
   shop doesn't deliver there, but also said no to the card, which the documents never mention.
 - **Sealed sleeping bag after 40 days:** Gemini handed it to a person. The answer is yes.
 
-Some answers counted as right also say a little too much. Nemotron twice added a detail with no
-source ("the igniter may have failed"). Gemini sometimes ends with a needless "our documents don't
-cover the rest of the return process".
+Some answers counted as right also say too much. The main demo question is one: with version 2,
+Gemini correctly says 20 days is over the 14-day limit, then usually adds that the documents don't
+cover an unlit stove after that time. They do: the same limit applies.
 
-Answers are saved in [`demo/results/`](../demo/results). `make check` repeats the tuning rows.
+Answers are saved in [`demo/results/`](../demo/results); the first row is in the `first-run` files.
+`make check` repeats the tuning rows.
 
 ## What it can't do yet
 
@@ -115,8 +143,9 @@ Answers are saved in [`demo/results/`](../demo/results). `make check` repeats th
 1. `make setup` installs everything and creates `.env`.
 2. Put your free Gemini and NVIDIA keys in `.env`.
 3. `make run` starts Postgres and the service on http://127.0.0.1:8010.
+4. `make site`, in a second terminal, starts the website on http://localhost:3010.
 
-It needs [uv](https://docs.astral.sh/uv/) and Docker. The vectors for the demo's files and
+It needs [uv](https://docs.astral.sh/uv/), Docker, Node 22 and pnpm. The vectors for the demo's files and
 questions come with the project, so no model has to run on your machine.
 
 ## Where things are
@@ -129,6 +158,7 @@ questions come with the project, so no model has to run on your machine.
 | `api/src/bot/parsing.py`, `web_page.py` | Read files and web pages safely |
 | `api/src/bot/library.py` | Adds a document or a new version |
 | `api/src/bot/demo.py` | The shop: prompt rules, score limit, documents, orders |
+| `web/` | The website and the chat button (`web/public/bubble.js`) |
 | `api/vendor/` | The search and answer engine, built from the case study |
 | `api/scripts/check_answers.py` | Asks the test questions for real |
 | `demo/` | The shop's files, questions, vectors and saved answers |

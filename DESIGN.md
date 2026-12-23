@@ -15,4 +15,8 @@ Chosen on 2026-12-23. Working sketch: `design/sketches/chosen.html`.
 | Glass | white, 62% | `#0e1a30`, 66% |
 | Button / its text | `#1a1f4a` / white | `#ffb95c` / `#13233f` |
 
+| Citation mark | same as button | same as button |
+
+Built in `web/src/app/globals.css`, where glass is 72% (light) and 76% (dark) solid so text stays readable over the shapes. The question box sits after the newest answer and sticks to the bottom once the visitor scrolls.
+
 Rules: stubs stay about 96% solid. A stub gets a button only when there is a document to open. Solid panels when the device asks for less transparency, no movement when it asks for less motion.

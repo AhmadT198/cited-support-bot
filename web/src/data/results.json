@@ -1,0 +1,18 @@
+{
+  "source": "portfolio_project_1_rag_case_study/docs/failures.md",
+  "headline": { "before": 54, "after": 80, "low": 14, "high": 40, "questions": 50 },
+  "kept": 4,
+  "fixes": [
+    { "name": "Starting point: whole articles", "correct": 54, "supported": 52, "declines": 64, "kept": null },
+    { "name": "Search sections of articles, with a better search model", "correct": 86, "supported": 62, "declines": 76, "kept": true },
+    { "name": "Give the AI the 8 best passages, not 5 whole articles", "correct": 82, "supported": 58, "declines": 72, "kept": true },
+    { "name": "First instructions for citing sources", "correct": 54, "supported": 90, "declines": 96, "kept": false },
+    { "name": "Cite every step, with no ready-made refusal", "correct": 80, "supported": 70, "declines": 88, "kept": true },
+    { "name": "Stop when nothing found is close enough", "correct": 80, "supported": 70, "declines": 96, "kept": true },
+    { "name": "Rewrite closing remarks in code", "correct": 78, "supported": 66, "declines": 92, "kept": false }
+  ],
+  "models": [
+    { "name": "Gemini 3.5 Flash-Lite (this bot's main model)", "correct": 82, "supported": 84, "declines": 92, "seconds": 2.6 },
+    { "name": "Nemotron 30B (backup, used for the table above)", "correct": 80, "supported": 70, "declines": 96, "seconds": 5.1 }
+  ]
+}

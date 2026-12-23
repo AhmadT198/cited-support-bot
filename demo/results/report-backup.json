@@ -42,11 +42,11 @@
    "5."
   ],
   "split": "report",
-  "score": 0.643,
+  "score": 0.646,
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Email returns@pinefold.example with your order number and the reason [1].",
+  "answer": "Email returns@demoshop.example with your order number and the reason, then write the code on the outside of the parcel [1].",
   "cited": [
    "Returns Policy | 5. How to send something back"
   ],
@@ -136,7 +136,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "If the igniter clicks but there is no spark, dry the electrode with a cloth and check that its tip is 4 mm from the burner [1]. The igniter can fail above 3,000 metres [1], so if you are at a high altitude, use a long match or a lighter instead. If the electrode is dry and the tip is at the correct distance but still no spark, the igniter may have failed.",
+  "answer": "If the igniter clicks but there is no spark, dry the electrode with a cloth and check that its tip is 4 mm from the burner [1]. The igniter can fail above 3,000 metres [1], so if you are at a high altitude, use a long match or a lighter instead.",
   "cited": [
    "Ember 2 Stove Manual | If the igniter does not spark"
   ],
@@ -154,7 +154,7 @@
   "rank": 5,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 stove is not dishwasher safe. The manual states: \"Do not put any part in a dishwasher.\" [1]",
+  "answer": "No, the Ember 2 is not dishwasher safe. The manual says: \"Do not put any part in a dishwasher.\" [1]",
   "cited": [
    "Ember 2 Stove Manual | Cleaning and storage"
   ],
@@ -190,7 +190,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Yes, we ship to Germany. Delivery takes 5 to 8 working days and costs £14.95 [1].",
+  "answer": "Yes, we ship to Germany. [1]",
   "cited": [
    "Shipping FAQ | Do you deliver outside the UK?"
   ],
@@ -208,7 +208,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Yes, you can fix it by replying to your confirmation email with the new address, as long as the parcel has not left the warehouse yet. [1]",
+  "answer": "You can fix it by replying to your confirmation email with the new address, as long as the parcel hasn't left the warehouse yet. [1]",
   "cited": [
    "Shipping FAQ | Can I change the delivery address?"
   ],
@@ -226,7 +226,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "If your package never showed up, wait 3 working days after the expected date, then contact us. We will ask the courier to search. If it is not found within 5 working days, we will send a replacement or a refund [1].",
+  "answer": "Your package is considered lost if it has been more than 3 working days past the expected delivery date [1]. Wait 3 working days after the expected date, then contact us so we can ask the courier to search for it [1]. If the courier does not find it within 5 working days, we will send a replacement or a refund [1].",
   "cited": [
    "Shipping FAQ | My parcel is late or lost"
   ],
@@ -244,7 +244,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Your tent needs reproofing. Spray the outer tent with a waterproofing product on a clean, damp surface and let it dry for 24 hours [1].",
+  "answer": "To restore water beading, reproof the outer tent once a year or when water soaks in instead of forming drops. Spray the product on a clean, damp tent and let it dry for 24 hours [1].",
   "cited": [
    "Tent care guide | When water stops beading"
   ],
@@ -273,7 +273,7 @@
   "question": "Do you price match other camping shops?",
   "source": null,
   "split": "report",
-  "score": 0.44,
+  "score": 0.361,
   "rank": null,
   "kind": "not_sure",
   "model": null,
@@ -299,7 +299,7 @@
   "question": "Do you have a student discount?",
   "source": null,
   "split": "report",
-  "score": 0.298,
+  "score": 0.338,
   "rank": null,
   "kind": "not_sure",
   "model": null,
@@ -351,10 +351,10 @@
   "question": "How long do your sleeping bags last?",
   "source": null,
   "split": "report",
-  "score": 0.46,
+  "score": 0.45,
   "rank": null,
   "kind": "not_sure",
-  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "model": null,
   "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
   "cited": [],
   "offer_person": true,
@@ -368,12 +368,13 @@
   "rank": null,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, we cannot deliver to Australia. Our documents only cover delivery to Ireland, France, Germany and the Netherlands [1]. We do not ship gas canisters abroad, and Australia is outside our delivery countries [2]. We also cannot guarantee delivery by Friday or include a handwritten card, as our documents do not mention these options.",
+  "answer": "No, we cannot deliver to Australia. Our documents only list delivery to Ireland, France, Germany and the Netherlands [1]. We also cannot guarantee delivery by Friday, as standard delivery takes 3 to 5 working days and express takes next working day [2], and we do not send gas canisters or any items abroad [3]. We also cannot include a handwritten card with the delivery.",
   "cited": [
    "Shipping FAQ | Do you deliver outside the UK?",
+   "Shipping FAQ | How much does delivery cost?",
    "Shipping FAQ | Can you send gas canisters?"
   ],
-  "offer_person": true,
+  "offer_person": false,
   "right_source": false
  },
  {
@@ -393,7 +394,7 @@
   "question": "Can you write my history essay?",
   "source": null,
   "split": "report",
-  "score": 0.189,
+  "score": 0.193,
   "rank": null,
   "kind": "not_sure",
   "model": null,

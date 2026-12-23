@@ -10,7 +10,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you may return an opened item within 14 days of delivery [1]. 20 days is outside the 14-day limit.",
+  "answer": "No, 20 days is outside the 14-day limit for opened items [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
@@ -46,9 +46,8 @@
   "rank": null,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "If your tent arrived with a broken pole, you can return it under the 14-day return policy for unused items [1]. Since it arrived damaged, it is considered unused. Check that all other parts are present before starting the return. If the pole damage is minor and the tent is otherwise functional, you may repair it using a patch, but note that the 2-year warranty does not cover damage from storms, sunlight, or storing the tent wet [2]. Our documents do not cover how to claim a warranty replacement for a broken pole.",
+  "answer": "A broken pole is not covered by the 2-year warranty [1], so you'll need to replace it. Our documents don't cover how to order a replacement pole.",
   "cited": [
-   "Returns Policy | 1. About this policy",
    "Tent care guide | Tent warranty"
   ],
   "offer_person": true,
@@ -83,7 +82,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you must return the item and place a new order [1].",
+  "answer": "No, you must return the item and place a new order for the bigger size [1].",
   "cited": [
    "Returns Policy | 7. Exchanges"
   ],
@@ -101,7 +100,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 stove must be used outdoors only and should never be used inside a tent, a van or a closed porch as it produces carbon monoxide, which can kill. [1]",
+  "answer": "No, the Ember 2 stove must only be used outdoors and should never be used inside a tent, a van or a closed porch because it produces carbon monoxide, which can kill. [1]",
   "cited": [
    "Ember 2 Stove Manual | Before first use"
   ],
@@ -173,7 +172,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "The Ember 2 has a 3-year warranty against faults in materials and workmanship. [1]",
+  "answer": "The Ember 2 stove has a 3-year warranty against faults in materials and workmanship. [1]",
   "cited": [
    "Ember 2 Stove Manual | Warranty"
   ],
@@ -209,7 +208,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, we cannot post gas to Northern Ireland. Our documents say gas cannot travel by air, so we do not send it to Northern Ireland, to islands or abroad. [1]",
+  "answer": "No, we cannot post gas canisters to Northern Ireland [1].",
   "cited": [
    "Shipping FAQ | Can you send gas canisters?"
   ],
@@ -227,7 +226,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "If nobody is home, the courier tries twice, then leaves the parcel at a pick-up point for 7 days. After 7 days it comes back to us and we refund the item price, not the delivery. [1]",
+  "answer": "If nobody is home, the courier tries twice then leaves the parcel at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery.",
   "cited": [
    "Shipping FAQ | What if nobody is home?"
   ],
@@ -245,7 +244,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you can't. Washing machines strip the waterproof coating [1].",
+  "answer": "No, you cannot wash your tent in the washing machine. The tent care guide states that washing machines strip the waterproof coating [1]. Use cold water, a sponge and a soap made for tents instead.",
   "cited": [
    "Tent care guide | Washing"
   ],
@@ -263,7 +262,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "To patch a small tear in your tent, clean the fabric first, then apply a repair patch to both sides and round the corners so they don't lift; leave it for 12 hours before rolling the tent up [1].",
+  "answer": "To patch a small tear in your tent, clean the fabric and apply a repair patch to both sides, rounding the corners so they don't lift; leave the patch for 12 hours before rolling the tent up [1].",
   "cited": [
    "Tent care guide | Repairing a small tear"
   ],
@@ -274,7 +273,7 @@
   "question": "Do you rent tents for festivals?",
   "source": null,
   "split": "tune",
-  "score": 0.451,
+  "score": 0.483,
   "rank": null,
   "kind": "not_sure",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -330,7 +329,7 @@
   "rank": null,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 only works with EN 417 threaded canisters containing a butane-propane mix [1].",
+  "answer": "No, the Ember 2 only works with EN 417 threaded canisters with a butane-propane mix [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -338,10 +337,10 @@
   "right_source": false
  },
  {
-  "question": "Is the Pinefold tent fire resistant?",
+  "question": "Is the Demo Shop tent fire resistant?",
   "source": null,
   "split": "tune",
-  "score": 0.66,
+  "score": 0.575,
   "rank": null,
   "kind": "not_sure",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -354,7 +353,7 @@
   "question": "Do you have jobs in your Bristol shop?",
   "source": null,
   "split": "tune",
-  "score": 0.379,
+  "score": 0.402,
   "rank": null,
   "kind": "not_sure",
   "model": null,
@@ -406,7 +405,7 @@
   "question": "What is the capital of Peru?",
   "source": null,
   "split": "tune",
-  "score": 0.158,
+  "score": 0.155,
   "rank": null,
   "kind": "not_sure",
   "model": null,
@@ -419,7 +418,7 @@
   "question": "Is it legal to wild camp in Scotland?",
   "source": null,
   "split": "tune",
-  "score": 0.413,
+  "score": 0.321,
   "rank": null,
   "kind": "not_sure",
   "model": null,

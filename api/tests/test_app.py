@@ -75,7 +75,7 @@ def test_without_the_model_an_unprepared_question_says_so(web, visit, bot, tmp_p
     bot.embedder = CachedEmbedder(tmp_path / "v.db")
     r = web.post(f"/conversations/{visit['conversation_id']}/messages",
                  json={"text": "Something new?"})
-    assert r.status_code == 503 and "prepared questions" in r.json()["error"]
+    assert r.status_code == 501 and "prepared questions" in r.json()["error"]
 
 
 def test_a_database_outage_is_a_clear_503(web, bot):

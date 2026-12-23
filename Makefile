@@ -1,12 +1,13 @@
 # Run `make` to see what each command does.
 .DEFAULT_GOAL := help
-.PHONY: help setup db run test lint check vectors
+.PHONY: help setup db run site test e2e lint check vectors
 
 help:     ## List the commands
 	@grep -E '^[a-z]+: .*##' $(MAKEFILE_LIST) | sed 's/: .*##/\t/' | expand -t 12
 
 setup:    ## Install the packages, load the saved vectors, create .env
 	cd api && uv sync && uv run python ../demo/vectors.py import
+	cd web && pnpm install && pnpm exec playwright install chromium
 	cp -n .env.example .env || true
 
 db:       ## Start the local Postgres
@@ -15,11 +16,19 @@ db:       ## Start the local Postgres
 run: db   ## Start the service on http://127.0.0.1:8010
 	cd api && uv run --env-file ../.env uvicorn bot.app:app --port 8010
 
+site:     ## Start the website on http://localhost:3010 (needs `make run` in another terminal)
+	cd web && pnpm build && pnpm start
+
 test: db  ## Run the tests (needs Postgres, uses no AI)
 	cd api && uv run pytest -q
+	cd web && pnpm test
+
+e2e: db   ## Click through the website in a real browser, with a stand-in for the AI
+	cd web && API_ORIGIN=http://127.0.0.1:8020 pnpm build && pnpm test:e2e
 
 lint:     ## Check the code style
 	cd api && uv run ruff check .
+	cd web && pnpm lint && pnpm typecheck
 
 check: db ## Ask the tuning questions for real (uses the free AI quota, 2 to 3 minutes)
 	cd api && uv run python scripts/check_answers.py tune

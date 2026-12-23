@@ -11,9 +11,11 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "No, you cannot return the rucksack because 35 days exceeds the 30-day limit for opened items [1].",
+  "answer": "35 days exceeds the 30-day limit for opened items [1]. \n\nTo return an item, follow these steps in order:\n1. Email returns@demoshop.example with your order number and the reason [2].\n2. Wait for the reply to receive a return code [2].\n3. Write the code on the outside of the parcel, not on the product box [2].\n4. Send the parcel back, noting that the customer pays for return postage [3].",
   "cited": [
-   "Returns Policy | 3. Opened items"
+   "Returns Policy | 3. Opened items",
+   "Returns Policy | 5. How to send something back",
+   "Returns Policy | 4. Return postage"
   ],
   "offer_person": false,
   "right_source": true
@@ -30,7 +32,7 @@
   "rank": 2,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "70 days exceeds the 60-day limit for unopened items [1].",
+  "answer": "You cannot return your unopened stove because 70 days exceeds the 60-day limit [1].",
   "cited": [
    "Returns Policy | 2. Unopened items"
   ],
@@ -48,8 +50,8 @@
   "score": 0.676,
   "rank": 1,
   "kind": "answer",
-  "model": "gemini-3.5-flash-lite",
-  "answer": "A basket of £45 is below the £50 free delivery threshold, so standard delivery costs £3.95 [1].",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, standard delivery costs £3.95 for orders under £50 [1].",
   "cited": [
    "Shipping FAQ | How much does delivery cost?"
   ],
@@ -68,7 +70,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Your order will not leave today if you place it at 4 pm on a Wednesday [1]. Orders placed after 2 pm leave on the next working day [1].",
+  "answer": "Your order will not leave today [1]. \n\nOrders placed after 2 pm on a working day leave on the next working day [1]. Since you are placing the order at 4 pm on Wednesday, it will leave on the next working day [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -95,18 +97,18 @@
   "right_source": true
  },
  {
-  "question": "My Pinefold tent is 3 years old. Does the warranty cover it?",
+  "question": "My Demo Shop tent is 3 years old. Does the warranty cover it?",
   "source": [
    "Tent care guide",
    "Tent warranty"
   ],
   "expect": "no",
   "split": "apply-report",
-  "score": 0.88,
+  "score": 0.829,
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Your Pinefold tent is 3 years old, which exceeds the 2-year warranty limit [1].",
+  "answer": "Your Demo Shop tent is not covered by the warranty because 3 years exceeds the 2-year limit [1].",
   "cited": [
    "Tent care guide | Tent warranty"
   ],
@@ -125,7 +127,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Your parcel is still at the pick-up point because 3 days is within the 7-day limit [1].",
+  "answer": "Your parcel is still at the pick-up point, as 3 days is within the 7-day limit [1].",
   "cited": [
    "Shipping FAQ | What if nobody is home?"
   ],
@@ -144,7 +146,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You cannot roll up your tent yet because 4 hours is less than the 12-hour waiting period required [1]. \n\nHere are the steps to follow:\n1. Clean the fabric [1].\n2. Stick a repair patch on both sides, ensuring you round the corners of the patch so they don't lift [1].\n3. Leave it for 12 hours before you roll the tent up [1].",
+  "answer": "You cannot roll your tent up now because 4 hours is less than the 12-hour waiting period [1]. \n\nHere are the steps to follow:\n1. Clean the fabric [1].\n2. Stick a repair patch on both sides, making sure to round the corners of the patch so they don't lift [1].\n3. Leave it for 12 hours before you roll the tent up [1].",
   "cited": [
    "Tent care guide | Repairing a small tear"
   ],
@@ -163,7 +165,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You should wait 3 working days after the expected date before you contact us [1]. Our documents don't cover whether you can contact us sooner.",
+  "answer": "You should wait 3 working days after the expected date before you contact us [1]. Our documents don't cover whether you can contact us before that waiting period is over.",
   "cited": [
    "Shipping FAQ | My parcel is late or lost"
   ],
@@ -182,7 +184,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "The igniter can fail at 3,500 metres, as 3,500 metres exceeds the 3,000-metre limit [1].",
+  "answer": "The igniter can fail at 3,500 metres, because it can fail above 3,000 metres [1]. 3,500 metres exceeds the 3,000-metre limit [1].",
   "cited": [
    "Ember 2 Stove Manual | If the igniter does not spark"
   ],

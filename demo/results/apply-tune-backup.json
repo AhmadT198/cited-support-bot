@@ -11,7 +11,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "You may return an opened stove within 30 days of delivery if it is unused [1]. However, stoves and burners that have been lit cannot be returned, for safety reasons [1].",
+  "answer": "You may return an opened stove within 30 days of delivery if it is unused [1]. However, stoves that have been lit cannot be returned, for safety reasons [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
@@ -27,13 +27,12 @@
   "expect": "yes",
   "split": "apply-tune",
   "score": 0.66,
-  "rank": 1,
+  "rank": 2,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "You may return an opened item within 30 days of delivery if it is unused [1]. Since you opened it 25 days ago, 25 days is within the 30-day limit [2]. Your tent can be returned as long as it has not been used and shows no signs of being lit or damaged.",
+  "answer": "You may return the opened tent within 30 days of delivery if it is unused [1]. Since you opened it 25 days ago, this is within the 30-day limit [1].",
   "cited": [
-   "Returns Policy | 3. Opened items",
-   "Returns Policy | 2. Unopened items"
+   "Returns Policy | 3. Opened items"
   ],
   "offer_person": false,
   "right_source": true
@@ -50,9 +49,11 @@
   "rank": 2,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Yes, you can return it. Since the sleeping bag is still sealed, it qualifies as an unopened item, and you have 60 days from delivery to send it back for a full refund [1]. The packaging must be sealed and undamaged.",
+  "answer": "Yes, you can return the sleeping bag since it is still sealed and within the 60-day limit for unopened items [1]. To start the return, email returns@demoshop.example with your order number and the reason [2]. We will reply with a return code, which you should write on the outside of the parcel, not on the product box [2]. The customer pays for return postage [3].",
   "cited": [
-   "Returns Policy | 2. Unopened items"
+   "Returns Policy | 2. Unopened items",
+   "Returns Policy | 5. How to send something back",
+   "Returns Policy | 4. Return postage"
   ],
   "offer_person": false,
   "right_source": true
@@ -88,7 +89,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Yes, orders placed before 2 pm on a working day leave the same day [1].",
+  "answer": "Orders placed before 2 pm on a working day leave the same day, so your order will leave today [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -107,7 +108,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 stove's largest compatible pot is 22 cm wide [1].",
+  "answer": "No, the Ember 2 stove's largest pot is 22 cm wide [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],

@@ -11,7 +11,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You cannot return an opened stove if it has been lit, but otherwise 20 days is within the 30-day limit [1]. \n\nHere are the conditions for returning an opened item:\n1. The item must be returned within 30 days of delivery (20 days is within the 30-day limit) [1].\n2. The item must be unused [1].\n3. Stoves and burners that have been lit cannot be returned, for safety reasons [1].",
+  "answer": "You cannot return an opened stove if it has been lit, but otherwise opened items may be returned within 30 days of delivery if unused [1]. 20 days is within the 30-day limit [1]. However, stoves and burners that have been lit cannot be returned, for safety reasons [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
@@ -27,14 +27,14 @@
   "expect": "yes",
   "split": "apply-tune",
   "score": 0.66,
-  "rank": 1,
+  "rank": 2,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Yes, you can return your opened tent because 25 days is within the 30-day limit [1]. \n\nTo return it, the item must be unused [1]. Stoves and burners that have been lit cannot be returned, and sleeping bags must still have their hygiene seal [1]. Our documents do not cover the rest of the return process.",
+  "answer": "Yes, you can return your opened tent since 25 days is within the 30-day limit [1]. You may return an opened item within 30 days of delivery if it is unused [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
-  "offer_person": true,
+  "offer_person": false,
   "right_source": true
  },
  {
@@ -66,7 +66,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "No, you do not pay for standard delivery because your order of £60 is over the £50 free delivery threshold [1].",
+  "answer": "You do not pay for standard delivery because £60 is over the £50 free delivery limit [1].",
   "cited": [
    "Shipping FAQ | How much does delivery cost?"
   ],
@@ -85,7 +85,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Your order will leave today because it is placed before 2 pm on a working day [1].",
+  "answer": "Yes, your order will leave today because it is placed before 2 pm on a working day [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -123,7 +123,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Yes, your stove is still under warranty because 2 and a half years is within the 3-year warranty limit [1].",
+  "answer": "Yes, your Ember 2 stove is still under warranty because 2 and a half years is within the 3-year warranty period [1].",
   "cited": [
    "Ember 2 Stove Manual | Warranty"
   ],

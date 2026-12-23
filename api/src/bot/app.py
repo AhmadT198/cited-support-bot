@@ -61,7 +61,8 @@ def problem(status: int, message: str):
 app.add_exception_handler(NotFound, problem(404, ""))
 app.add_exception_handler(Conflict, problem(409, ""))
 app.add_exception_handler(BadFile, problem(422, ""))
-app.add_exception_handler(ModelNotAllowed, problem(503, (
+# 501, not 503: trying again can't help, so the website offers no retry
+app.add_exception_handler(ModelNotAllowed, problem(501, (
     "This copy of the bot runs without its search model, so it only knows the prepared questions "
     "and files.")))
 for down in (PoolTimeout, psycopg.OperationalError):

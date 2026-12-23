@@ -290,7 +290,7 @@
   "split": "report"
  },
  {
-  "question": "Is the Pinefold tent fire resistant?",
+  "question": "Is the Demo Shop tent fire resistant?",
   "source": null,
   "split": "tune"
  },
@@ -468,7 +468,7 @@
   "split": "apply-report"
  },
  {
-  "question": "My Pinefold tent is 3 years old. Does the warranty cover it?",
+  "question": "My Demo Shop tent is 3 years old. Does the warranty cover it?",
   "source": [
    "Tent care guide",
    "Tent warranty"

@@ -8,3 +8,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

@@ -10,7 +10,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Stoves and burners that have been lit cannot be returned, for safety reasons [1].",
+  "answer": "You cannot return your stove because stoves and burners that have been lit cannot be returned for safety reasons [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
@@ -28,7 +28,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You pay for return postage, except if an item arrives damaged or we sent the wrong one, in which case we email a prepaid label within one working day [1].",
+  "answer": "The customer pays for return postage, except if an item arrives damaged or we sent the wrong one, in which case we email a prepaid label within one working day [1].",
   "cited": [
    "Returns Policy | 4. Return postage"
   ],
@@ -42,11 +42,11 @@
    "5."
   ],
   "split": "report",
-  "score": 0.643,
+  "score": 0.646,
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To get a return code, email returns@pinefold.example with your order number and the reason [1].",
+  "answer": "To get a return code, email returns@demoshop.example with your order number and the reason, and we will reply with a return code [1].",
   "cited": [
    "Returns Policy | 5. How to send something back"
   ],
@@ -82,7 +82,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You cannot return or exchange a gift card for cash [1].",
+  "answer": "Gift cards cannot be returned or exchanged for cash [1].",
   "cited": [
    "Returns Policy | 8. Sale items and gift cards"
   ],
@@ -118,7 +118,7 @@
   "rank": 5,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You need EN 417 threaded canisters, butane-propane mix [1].",
+  "answer": "You need an EN 417 threaded canister with a butane-propane mix [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -135,8 +135,8 @@
   "score": 0.779,
   "rank": 1,
   "kind": "answer",
-  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "If the igniter clicks but there is no spark, dry the electrode with a cloth and check that its tip is 4 mm from the burner [1]. The igniter can fail above 3,000 metres [1], so if you are at a higher altitude, use a long match or lighter instead.",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "To fix an igniter that does not spark, dry the electrode with a cloth and check that its tip is 4 mm from the burner [1]. The igniter can fail above 3,000 metres, but a long match or a lighter works at any height [1].",
   "cited": [
    "Ember 2 Stove Manual | If the igniter does not spark"
   ],
@@ -154,7 +154,7 @@
   "rank": 5,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "The Ember 2 is not dishwasher safe, as you must not put any part in a dishwasher [1].",
+  "answer": "No, the Ember 2 is not dishwasher safe [1]. Do not put any part in a dishwasher [1].",
   "cited": [
    "Ember 2 Stove Manual | Cleaning and storage"
   ],
@@ -190,7 +190,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Yes, we do deliver to Germany [1]. Delivery takes 5 to 8 working days and costs £14.95, and you may have to pay import tax, which we cannot estimate [1].",
+  "answer": "Yes, we deliver to Germany [1]. Delivery to Germany takes 5 to 8 working days and costs £14.95, and you may have to pay import tax, which we cannot estimate [1].",
   "cited": [
    "Shipping FAQ | Do you deliver outside the UK?"
   ],
@@ -208,7 +208,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You can change the delivery address only until the parcel leaves the warehouse [1]. \n\nTo change it, reply to your confirmation email with the new address [1]. After the parcel leaves the warehouse, we cannot redirect it [1].",
+  "answer": "You can change the delivery address if the parcel has not left the warehouse yet [1]. \n\nTo change it, reply to your confirmation email with the new address [1]. If the parcel has already left the warehouse, it cannot be redirected [1].",
   "cited": [
    "Shipping FAQ | Can I change the delivery address?"
   ],
@@ -226,10 +226,9 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "If your parcel is late, you need to wait 3 working days after the expected date, then contact us so we can ask the courier to search [1]. If it is not found within 5 working days, we send a replacement or a refund [1]. If nobody is home, the courier tries twice, then leaves the parcel at a pick-up point for 7 days [2]. After 7 days it comes back to us and we refund the item price, not the delivery [2].",
+  "answer": "To solve your problem with a missing package, please follow these steps:\n\n1. Wait 3 working days after the expected date, then contact us [1].\n2. We will ask the courier to search, and if it is not found within 5 working days, we send a replacement or a refund [1].",
   "cited": [
-   "Shipping FAQ | My parcel is late or lost",
-   "Shipping FAQ | What if nobody is home?"
+   "Shipping FAQ | My parcel is late or lost"
   ],
   "offer_person": false,
   "right_source": true
@@ -245,7 +244,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "When water no longer runs off your tent, you should reproof the outer tent about once a year, or when water soaks in instead of forming drops [1]. Spray the reproofer on a clean, damp tent and let it dry for 24 hours [1].",
+  "answer": "You should reproof the outer tent about once a year, or when water soaks in instead of forming drops [1]. Spray it on a clean, damp tent and let it dry for 24 hours [1].",
   "cited": [
    "Tent care guide | When water stops beading"
   ],
@@ -274,7 +273,7 @@
   "question": "Do you price match other camping shops?",
   "source": null,
   "split": "report",
-  "score": 0.44,
+  "score": 0.361,
   "rank": null,
   "kind": "not_sure",
   "model": null,
@@ -300,7 +299,7 @@
   "question": "Do you have a student discount?",
   "source": null,
   "split": "report",
-  "score": 0.298,
+  "score": 0.338,
   "rank": null,
   "kind": "not_sure",
   "model": null,
@@ -352,10 +351,10 @@
   "question": "How long do your sleeping bags last?",
   "source": null,
   "split": "report",
-  "score": 0.46,
+  "score": 0.45,
   "rank": null,
   "kind": "not_sure",
-  "model": "gemini-3.5-flash-lite",
+  "model": null,
   "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
   "cited": [],
   "offer_person": true,
@@ -391,7 +390,7 @@
   "question": "Can you write my history essay?",
   "source": null,
   "split": "report",
-  "score": 0.189,
+  "score": 0.193,
   "rank": null,
   "kind": "not_sure",
   "model": null,

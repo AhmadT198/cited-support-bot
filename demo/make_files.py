@@ -12,7 +12,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 OUT = Path(__file__).parent / "files"
-SHOP = "Pinefold Camping"
+SHOP = "Demo Shop"
 css = getSampleStyleSheet()
 BODY = ParagraphStyle("b", parent=css["BodyText"], fontSize=11, leading=15.5, spaceAfter=8)
 HEAD = ParagraphStyle("h", parent=css["Heading2"], fontSize=14, spaceBefore=12, spaceAfter=5)
@@ -61,7 +61,7 @@ def returns(version: int, days: int) -> list:
         "The customer pays for return postage. If an item arrives damaged or we sent the wrong "
         "one, we email a prepaid label within one working day.",
         "# 5. How to send something back",
-        "Email returns@pinefold.example with your order number and the reason. We reply with a "
+        "Email returns@demoshop.example with your order number and the reason. We reply with a "
         "return code. Write the code on the outside of the parcel, not on the product box.",
         "PAGE",
         "# 6. Refunds",
@@ -165,7 +165,7 @@ a dryer or normal detergent: they strip the waterproof coating.</p>
 instead of forming drops. Spray it on a clean, damp tent and let it dry for 24 hours.</p>
 <h2>Repairing a small tear</h2><p>Clean the fabric, then stick a repair patch on both sides. Round
 the corners of the patch so they don't lift. Leave it for 12 hours before you roll the tent up.</p>
-<h2>Tent warranty</h2><p>Pinefold tents have a 2-year warranty. Damage from storms, sunlight or
+<h2>Tent warranty</h2><p>Demo Shop tents have a 2-year warranty. Damage from storms, sunlight or
 storing the tent wet is not covered.</p></main>
 <footer>© {SHOP}. Newsletter: 10% off your first order.</footer></body></html>"""
 

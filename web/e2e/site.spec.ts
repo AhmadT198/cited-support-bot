@@ -1,0 +1,130 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const HEADLINE = "Can I return an opened stove after 20 days?";
+const pick = (page: Page, q: string) => page.getByRole("button", { name: q, exact: true }).click();
+const ticket = (page: Page, q: string) => page.getByRole("article").filter({ has: page.getByRole("heading", { name: q }) }).last();
+
+test("a newer policy changes the answer and its source", async ({ page }) => {
+  await page.goto("/");
+  await pick(page, HEADLINE);
+  const first = ticket(page, HEADLINE);
+  await expect(first).toContainText("past the 14-day limit");
+  await expect(first.getByLabel("Source", { exact: true })).toContainText("Version 2, page 2");
+  await first.getByRole("button", { name: /^View document/ }).click();
+  const doc = page.getByRole("dialog");
+  await expect(doc.locator("mark")).toContainText("within 14 days");
+  await expect(doc.locator("mark")).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(doc).toBeHidden();
+
+  await page.getByRole("link", { name: "Documents" }).click();
+  await page.getByRole("button", { name: "Upload version 3" }).click();
+  await expect(page.getByText("Version 3 replaces version 2 of Returns Policy.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Upload version 3" })).toBeHidden();
+  await page.getByRole("button", { name: /Ask about the 20-day return/ }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  const second = page.getByRole("article").nth(1);
+  await expect(second).toContainText("within the 30-day limit");
+  await expect(second.getByLabel("Source", { exact: true })).toContainText("Version 3");
+  // The old answer still opens the version it was based on, and says it was replaced
+  await page.getByRole("article").first().getByRole("button", { name: /^Source 1/ }).click();
+  await expect(doc).toContainText("replaced by version 3");
+  await expect(doc.locator("mark")).toContainText("within 14 days");
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.getByRole("article")).toHaveCount(2);
+});
+
+test("order: the wrong email gets nothing, the right one gets the status", async ({ page }) => {
+  await page.goto("/");
+  await pick(page, "Where's my order #1042?");
+  await expect(page.getByRole("article")).toContainText("Which email address");
+  const box = page.getByLabel("Your question");
+  await box.fill("wrong@example.com");
+  await box.press("Enter");
+  await expect(page.getByRole("article").nth(1)).toContainText("can't find an order");
+  await box.fill("sam@example.com");
+  await box.press("Enter");
+  await expect(page.getByRole("article").nth(2)).toContainText("Out for delivery");
+  await expect(page.getByLabel("Order", { exact: true })).toContainText("Ember 2 stove");
+  expect(await page.evaluate(() => localStorage.getItem("cited-answers"))).not.toContain("sam@example.com");
+});
+
+test("a gap offers a person, shows what they get, and lands on the list", async ({ page }) => {
+  const q = "Do you rent tents for festivals?";
+  await page.goto("/gaps");
+  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await pick(page, q);
+  await ticket(page, q).getByRole("button", { name: "Talk to a person" }).click();
+  await page.getByLabel(/How can a person reach you/).fill("visitor@example.com");
+  await page.getByRole("button", { name: "Send conversation" }).click();
+  await expect(ticket(page, q)).toContainText("nobody will write back");
+  await expect(ticket(page, q)).toContainText("Contact: visitor@example.com");
+  await page.getByRole("link", { name: "Docs gaps" }).click();
+  await expect(page.getByRole("row", { name: q })).toContainText("1");
+});
+
+test("problems are explained and can be retried", async ({ page }) => {
+  await page.goto("/");
+  await pick(page, "My stove burns with a yellow flame"); // the stand-in AI fails here
+  await expect(page.getByRole("article")).toContainText("AI service isn't responding");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await page.route("**/api/conversations/**", (r) => r.abort());
+  await pick(page, "Do you ship to Germany?");
+  const t = ticket(page, "Do you ship to Germany?");
+  await expect(t).toContainText("can't be reached");
+  await page.unroute("**/api/conversations/**");
+  await t.getByRole("button", { name: "Try again" }).click();
+  await expect(t).toContainText("£14.95");
+  await page.getByLabel("Your question").fill("Can I bring my dog?"); // no saved vector for this one
+  await page.keyboard.press("Enter");
+  const typed = ticket(page, "Can I bring my dog?");
+  await expect(typed).toContainText("only knows the prepared questions");
+  await expect(typed.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  await page.goto("/documents");
+  await page.getByLabel("File to upload").setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await expect(page.getByRole("alert").filter({ hasText: "PDF" })).toBeVisible();
+});
+
+test("an ended space is replaced, and the visitor is told", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cited-answers", JSON.stringify({ turns: [],
+    space: { id: crypto.randomUUID(), conversation_id: crypto.randomUUID(), expires_at: "2020-01-01T00:00:00Z" } })));
+  await page.goto("/");
+  await pick(page, HEADLINE);
+  await expect(page.getByText("one-hour demo space ended")).toBeVisible();
+  await expect(ticket(page, HEADLINE)).toContainText("14-day limit");
+});
+
+test("the bubble works inside a page, and only the bubble can be framed", async ({ page, request }) => {
+  await page.goto("/website");
+  await page.getByRole("button", { name: "Ask us" }).click();
+  const chat = page.frameLocator('iframe[title="Support chat"]');
+  await chat.getByRole("button", { name: "Do you ship to Germany?" }).click();
+  await expect(chat.getByRole("article")).toContainText("£14.95");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator("iframe")).toBeHidden();
+  expect((await request.get("/")).headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+  expect((await request.get("/documents")).headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+  expect((await request.get("/bubble")).headers()["content-security-policy"]).toBeUndefined();
+});
+
+for (const scheme of ["light", "dark"] as const)
+  test(`every page fits and is accessible, ${scheme}`, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const problems: string[] = [];
+    page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
+    for (const path of ["/", "/documents", "/gaps", "/results", "/website"]) {
+      await page.goto(path);
+      if (path === "/") { await pick(page, HEADLINE); await expect(page.getByRole("article")).toContainText("14-day"); }
+      if (path === "/documents") await expect(page.getByText("ember-2-manual.pdf")).toBeVisible();
+      if (path === "/gaps") await expect(page.getByText("Nothing here yet")).toBeVisible();
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(wide, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-${scheme}${path.replace("/", "-")}.png`, fullPage: true });
+    }
+    expect(problems).toEqual([]);
+  });

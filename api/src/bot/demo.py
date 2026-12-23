@@ -7,7 +7,7 @@ from cited_engine import Prompt
 from cited_engine.llm import LIVE_MODELS
 
 FILES = Path(__file__).resolve().parents[3] / "demo" / "files"
-SHOP = "Pinefold Camping"
+SHOP = "Demo Shop"
 PROMPT = Prompt(
     business=f"{SHOP}, a camping shop",
     source="the shop's documents",
