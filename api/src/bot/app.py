@@ -1,5 +1,6 @@
 """The web service.   uv run uvicorn bot.app:app --port 8010"""
 
+import hmac
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -19,6 +20,7 @@ from bot import demo, library, web_page
 from bot.chat import MAX_QUESTION, Bot
 from bot.db import Conflict, Database, NotFound, open_pool
 from bot.parsing import MAX_BYTES, BadFile, read
+from bot.telegram import Api, Busy, Telegram
 
 log = logging.getLogger("bot")
 VECTORS = Path(os.environ.get("VECTOR_CACHE", Path(__file__).parents[2] / "data" / "vectors.db"))
@@ -30,6 +32,12 @@ def make_embedder() -> CachedEmbedder:
     return CachedEmbedder(VECTORS, load_qwen if allowed else None)
 
 
+def make_telegram(b: Bot) -> Telegram | None:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat = os.environ.get("TELEGRAM_SUPPORT_CHAT_ID", "").strip()
+    return Telegram(b, Api(token), int(chat) if chat else None) if token else None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if not hasattr(app.state, "bot"):  # the tests bring their own
@@ -38,6 +46,7 @@ async def lifespan(app: FastAPI):
         embedder = make_embedder()
         library.seed(db, embedder)
         app.state.bot = Bot(db, embedder, demo.PROMPT, demo.MODELS, min_score=demo.MIN_SCORE)
+        app.state.telegram = make_telegram(app.state.bot)
     yield
     app.state.bot.db.pool.close()
 
@@ -48,6 +57,10 @@ app = FastAPI(title="Cited Answers", lifespan=lifespan, docs_url=None, redoc_url
 
 def bot(request: Request) -> Bot:
     return request.app.state.bot
+
+
+def telegram(request: Request) -> Telegram | None:
+    return getattr(request.app.state, "telegram", None)
 
 
 def problem(status: int, message: str):
@@ -159,6 +172,24 @@ def hand_off(request: Request, conversation_id: UUID, body: Contact):
     """Returns exactly what the support agent receives, so the demo can show it."""
     conv, db = web_conversation(request, conversation_id), bot(request).db
     contact = (body.contact or "").strip() or None
-    h = db.hand_off(conv, contact)
-    return {"id": h["id"], "contact": h["contact"], "delivered": h["delivered_at"] is not None,
+    h, tg = db.hand_off(conv, contact), telegram(request)
+    delivered = tg.deliver(h["id"]) if tg else False
+    return {"id": h["id"], "contact": h["contact"], "delivered": delivered,
             "transcript": db.transcript(conv)}
+
+
+@app.post("/telegram")
+def telegram_update(request: Request, update: dict):
+    """Telegram calls this for every message. It repeats the call until it gets a 200, so the
+    work is finished before the reply."""
+    tg, secret = telegram(request), os.environ.get("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    if not tg or not secret:
+        raise HTTPException(404)
+    sent = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+    if not hmac.compare_digest(sent.encode(), secret.encode()):
+        raise HTTPException(403)
+    try:
+        tg.handle(update)
+    except Busy:
+        raise HTTPException(503, headers={"Retry-After": "10"}) from None
+    return {"ok": True}

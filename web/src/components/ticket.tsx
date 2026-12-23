@@ -53,7 +53,7 @@ function Person({ turn }: { turn: Turn }) {
   if (turn.handoff) return (
     <div className="handoff" role="status">
       <h3>Saved for a person</h3>
-      <p>{turn.handoff.delivered ? "The support team has your conversation." : "This is a demo, so nobody will write back. A support agent would receive this:"}</p>
+      <p>{turn.handoff.delivered ? "The demo's support group on Telegram has received this:" : "This is a demo, so nobody will write back. A support agent would receive this:"}</p>
       <details open>
         <summary>What the agent sees</summary>
         <p>Contact: {turn.handoff.contact ?? "none left"}</p>

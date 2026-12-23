@@ -1,6 +1,6 @@
 # Run `make` to see what each command does.
 .DEFAULT_GOAL := help
-.PHONY: help setup db run site test e2e lint check vectors
+.PHONY: help setup db run telegram site test e2e lint check vectors
 
 help:     ## List the commands
 	@grep -E '^[a-z]+: .*##' $(MAKEFILE_LIST) | sed 's/: .*##/\t/' | expand -t 12
@@ -16,6 +16,9 @@ db:       ## Start the local Postgres
 run: db   ## Start the service on http://127.0.0.1:8010
 	cd api && uv run --env-file ../.env uvicorn bot.app:app --port 8010
 
+telegram: db ## Answer on Telegram from this machine, for testing (stop with Ctrl+C)
+	cd api && uv run python scripts/telegram.py poll
+
 site:     ## Start the website on http://localhost:3010 (needs `make run` in another terminal)
 	cd web && pnpm build && pnpm start
 
@@ -24,7 +27,7 @@ test: db  ## Run the tests (needs Postgres, uses no AI)
 	cd web && pnpm test
 
 e2e: db   ## Click through the website in a real browser, with a stand-in for the AI
-	cd web && API_ORIGIN=http://127.0.0.1:8020 pnpm build && pnpm test:e2e
+	cd web && API_ORIGIN=http://127.0.0.1:8020 NEXT_PUBLIC_TELEGRAM_URL=https://t.me/example_bot pnpm build && pnpm test:e2e
 
 lint:     ## Check the code style
 	cd api && uv run ruff check .

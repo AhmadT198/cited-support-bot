@@ -15,6 +15,8 @@ type Session = {
   /** Runs `act` with this visitor's space. A space that has ended is replaced once. */
   withSpace: <T>(act: (s: Space) => Promise<T>) => Promise<T>;
   startOver: () => void;
+  /** The bot on Telegram, opened with this visitor's own copy of the shop if they have one. */
+  telegramLink: (bot: string) => string;
 };
 
 const Ctx = createContext<Session | null>(null);
@@ -108,6 +110,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const handoff = await post<Handoff>(`/conversations/${s.conversation_id}/handoff`, { contact: contact || null });
       setTurns((list) => list.map((t) => (t.key === key ? { ...t, handoff } : t)));
     },
+    telegramLink: (bot) => (space.current ? `${bot}?start=${space.current.id}` : bot),
     startOver: () => { space.current = null; setTurns([]); setNotice(null); },
   }), [ready, turns, busy, notice, withSpace, send]);
 

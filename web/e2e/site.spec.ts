@@ -128,3 +128,14 @@ for (const scheme of ["light", "dark"] as const)
     }
     expect(problems).toEqual([]);
   });
+
+test("the Telegram button takes the visitor's own copy along", async ({ page }) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Open in Telegram" });
+  await expect(link).toHaveAttribute("href", "https://t.me/example_bot");
+  await page.route("https://t.me/**", (r) => r.fulfill({ body: "telegram" }));
+  await page.getByRole("button", { name: "Do you ship to Germany?" }).click();
+  await expect(ticket(page, "Do you ship to Germany?").getByRole("button", { name: /View document/ })).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/^https:\/\/t\.me\/example_bot\?start=[0-9a-f-]{36}$/);
+});

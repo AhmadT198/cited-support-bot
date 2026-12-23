@@ -83,6 +83,33 @@ there, and a note explains it. The chat is kept in the visitor's browser, with t
 `make e2e` clicks through all of this in a real browser, on a desktop and a phone size, in light
 and dark. The AI is replaced by a stand-in there; search, file reading and citation checks are real.
 
+## Telegram
+
+Customers ask in a private chat with the bot. Requests for a person go to a support group, from
+Telegram and from the website.
+
+1. **A question arrives.** Telegram calls `/telegram` on the service. The call must carry a secret
+   that only Telegram and the service know, or it is refused.
+2. **It is written down first.** Telegram repeats a message until it gets a clear "done". The bot
+   notes each message's number, so a repeat doesn't get a second answer. If the answer was written
+   but couldn't be sent, the retry sends the saved one and doesn't ask the AI again.
+3. **The reply** is the same as on the website: the answer, then each source with its version and
+   page. The exact passage is in a quote that opens on tap.
+4. **"Talk to a person"** sends the conversation to the group, with emails masked. The customer is
+   told it arrived only if it did. If not, the request stays saved and the button stays.
+5. **An agent replies** to the request in the group, and the bot passes the reply to the customer.
+   Website visitors can't be answered this way, so the agent sees the contact they left.
+
+**"Open in Telegram"** on the website takes the visitor's own copy of the shop along. A policy
+uploaded there counts in Telegram too, until the hour ends. After that the chat uses the normal shop.
+
+Starting again with `/start` doesn't give more tries at guessing an order: the count carries over
+for a day. In rare cases a message can arrive twice, when Telegram accepts it but its confirmation
+gets lost.
+
+`make telegram` answers from this machine, for testing. While it runs, anyone who finds the bot can
+use it. `api/scripts/telegram.py webhook https://...` connects the live service instead.
+
 ## How well it answers
 
 Two small sets of questions about the shop. "Tuning" questions were used to improve the prompt.
@@ -134,7 +161,9 @@ Answers are saved in [`demo/results/`](../demo/results); the first row is in the
   memory of the one before. Only the order steps are remembered.
 - **New questions on a laptop.** Turning a question into numbers needs a model of over 1 GB, which
   is switched off locally. A local copy knows only the prepared questions and files.
-- **Send requests to a person.** They are saved, but the Telegram support group isn't connected.
+- **Stay on Telegram without this laptop.** It has been tried on the real Telegram from here, with
+  `make telegram`. The webhook, which the live service will use, is tested only against a pretend
+  Telegram.
 - **Protect itself from heavy use.** Visitor limits, the robot check and the daily AI budget are
   not built, so it must not go online yet.
 
@@ -154,12 +183,14 @@ questions come with the project, so no model has to run on your machine.
 |---|---|
 | `api/src/bot/app.py` | The web addresses the site calls |
 | `api/src/bot/chat.py` | One message in, one reply out |
+| `api/src/bot/telegram.py` | Telegram chats, the support group and repeated messages |
 | `api/src/bot/db.py` | Everything that touches the database |
 | `api/src/bot/parsing.py`, `web_page.py` | Read files and web pages safely |
 | `api/src/bot/library.py` | Adds a document or a new version |
 | `api/src/bot/demo.py` | The shop: prompt rules, score limit, documents, orders |
 | `web/` | The website and the chat button (`web/public/bubble.js`) |
 | `api/vendor/` | The search and answer engine, built from the case study |
+| `api/scripts/telegram.py` | Connects the bot to Telegram |
 | `api/scripts/check_answers.py` | Asks the test questions for real |
 | `demo/` | The shop's files, questions, vectors and saved answers |
 

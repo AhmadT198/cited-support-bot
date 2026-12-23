@@ -1,7 +1,7 @@
 """Everything that touches the database. Every read of documents names its workspace."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from cited_engine import Passage
@@ -14,6 +14,8 @@ SCHEMA = Path(__file__).resolve().parents[2] / "sql" / "schema.sql"
 MAX_DOCUMENTS, MAX_PASSAGES = 10, 400  # per sandbox
 SANDBOX_MINUTES = 60
 MAX_FAILED_LOOKUPS = 5
+CHAT_IDLE_HOURS = 12  # after this, a Telegram chat starts a new conversation
+CLAIM_SECONDS = 90  # longer than the AI's 28 s limit plus the slowest sending
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
@@ -105,6 +107,8 @@ class Database:
         return ws
 
     def delete_expired(self) -> int:
+        # Telegram stops repeating an update after 24 hours
+        self.run("DELETE FROM cited.telegram_updates WHERE created_at < now() - interval '2 days'")
         return self.run("DELETE FROM cited.workspaces WHERE expires_at < now()")
 
     # ------------------------------------------------------------ documents
@@ -251,12 +255,94 @@ class Database:
         return None
 
     def hand_off(self, conversation_id: str, contact: str | None) -> dict:
-        """Pressing the button twice keeps one request; a contact added later is kept."""
+        """Pressing the button twice keeps one request; a contact added later is kept.
+
+        A request that was delivered goes out again only if there is something new to read.
+        """
         return self.one("""
-            INSERT INTO cited.handoffs (conversation_id, contact) VALUES (%s, %s)
-            ON CONFLICT (conversation_id)
-            DO UPDATE SET contact = coalesce(excluded.contact, cited.handoffs.contact)
+            INSERT INTO cited.handoffs AS h (conversation_id, contact) VALUES (%s, %s)
+            ON CONFLICT (conversation_id) DO UPDATE SET
+                contact = coalesce(excluded.contact, h.contact),
+                delivered_at = CASE
+                    WHEN excluded.contact IS DISTINCT FROM h.contact
+                         AND excluded.contact IS NOT NULL THEN NULL
+                    WHEN EXISTS (SELECT 1 FROM cited.messages m
+                                 WHERE m.conversation_id = h.conversation_id
+                                   AND m.role = 'customer' AND m.created_at > h.delivered_at)
+                    THEN NULL ELSE h.delivered_at END
             RETURNING id, contact, delivered_at, created_at""", conversation_id, contact)
+
+    def deliver(self, handoff_id: int, send: Callable[[], None]) -> None:
+        """Run `send` unless the request was already delivered. The row stays locked meanwhile,
+        so two presses can't both send, and it stays undelivered if `send` fails."""
+        with self.pool.connection() as c:
+            row = c.execute("SELECT delivered_at FROM cited.handoffs WHERE id = %s FOR UPDATE",
+                            (handoff_id,)).fetchone()
+            if row and row["delivered_at"] is None:
+                send()
+                c.execute("UPDATE cited.handoffs SET delivered_at = clock_timestamp() "
+                          "WHERE id = %s", (handoff_id,))
+
+    def handoff(self, handoff_id: int) -> dict | None:
+        return self.one("""
+            SELECT h.contact, c.id::text AS conversation_id, c.channel, c.chat_id
+            FROM cited.handoffs h JOIN cited.conversations c ON c.id = h.conversation_id
+            WHERE h.id = %s""", handoff_id)
+
+    # ------------------------------------------------------------ Telegram
+
+    def chat_conversation(self, chat_id: int) -> str:
+        """The chat's current conversation, or a new one after a long silence."""
+        row = self.one("""
+            SELECT c.id::text FROM cited.conversations c
+            JOIN cited.workspaces w ON w.id = c.workspace_id
+            WHERE c.chat_id = %s AND (w.expires_at IS NULL OR w.expires_at > now())
+              AND greatest(c.created_at, (SELECT max(created_at) FROM cited.messages
+                                          WHERE conversation_id = c.id))
+                  > now() - make_interval(hours => %s)
+            ORDER BY c.created_at DESC LIMIT 1""", chat_id, CHAT_IDLE_HOURS)
+        return row["id"] if row else self.new_chat(chat_id, self.shop())
+
+    def new_chat(self, chat_id: int, workspace_id: str) -> str:
+        """Failed order lookups carry over, or /start would hand out five more guesses."""
+        return self.one("""
+            INSERT INTO cited.conversations (workspace_id, channel, chat_id, failed_lookups)
+            SELECT %s, 'telegram', %s, coalesce(max(failed_lookups), 0) FROM cited.conversations
+            WHERE chat_id = %s AND created_at > now() - interval '1 day'
+            RETURNING id::text""", workspace_id, chat_id, chat_id)["id"]
+
+    def chat_of(self, conversation_id: str) -> int | None:
+        row = self.one("SELECT chat_id FROM cited.conversations WHERE id = %s", conversation_id)
+        return row and row["chat_id"]
+
+    def claim_update(self, update_id: int) -> dict | None:
+        """Take an update to work on. None means someone else has it, or it is done."""
+        return self.one("""
+            INSERT INTO cited.telegram_updates AS u (update_id) VALUES (%s)
+            ON CONFLICT (update_id) DO UPDATE SET claimed_at = now(), attempts = u.attempts + 1
+            WHERE u.done_at IS NULL AND u.claimed_at < now() - make_interval(secs => %s)
+            RETURNING outbox, sent, attempts""", update_id, CLAIM_SECONDS)
+
+    def update_is_done(self, update_id: int) -> bool:
+        row = self.one("SELECT done_at FROM cited.telegram_updates WHERE update_id = %s", update_id)
+        return bool(row and row["done_at"])
+
+    def save_outbox(self, update_id: int, outbox: list[dict]) -> None:
+        self.run("UPDATE cited.telegram_updates SET outbox = %s WHERE update_id = %s",
+                 Jsonb(outbox), update_id)
+
+    def mark_sent(self, update_id: int, sent: int) -> None:
+        self.run("UPDATE cited.telegram_updates SET sent = %s WHERE update_id = %s",
+                 sent, update_id)
+
+    def finish_update(self, update_id: int) -> None:
+        # The replies are dropped here: the conversation already has them, with emails masked
+        self.run("UPDATE cited.telegram_updates SET done_at = now(), outbox = NULL "
+                 "WHERE update_id = %s", update_id)
+
+    def release_update(self, update_id: int) -> None:
+        self.run("UPDATE cited.telegram_updates SET claimed_at = '-infinity' "
+                 "WHERE update_id = %s AND done_at IS NULL", update_id)
 
 
 class WorkspaceStore:

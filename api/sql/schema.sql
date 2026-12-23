@@ -87,3 +87,19 @@ CREATE TABLE IF NOT EXISTS cited.handoffs (
     delivered_at    timestamptz,       -- NULL until the support group has it
     created_at      timestamptz NOT NULL DEFAULT now()
 );
+
+-- Telegram. A chat has one conversation at a time; /start begins a new one.
+ALTER TABLE cited.conversations ADD COLUMN IF NOT EXISTS chat_id bigint;
+CREATE INDEX IF NOT EXISTS conversations_chat ON cited.conversations (chat_id, created_at)
+    WHERE chat_id IS NOT NULL;
+
+-- Telegram repeats an update until it gets a 200, so each one is written down first.
+CREATE TABLE IF NOT EXISTS cited.telegram_updates (
+    update_id  bigint PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    claimed_at timestamptz NOT NULL DEFAULT now(),
+    attempts   integer NOT NULL DEFAULT 1,
+    outbox     jsonb,                  -- finished replies, kept so a retry doesn't ask the AI again
+    sent       integer NOT NULL DEFAULT 0,
+    done_at    timestamptz
+);
