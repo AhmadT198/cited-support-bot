@@ -8,7 +8,7 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
   ],
   webServer: [
-    { command: "cd ../api && uv run python scripts/e2e_server.py", url: "http://127.0.0.1:8020/health" },
-    { command: "pnpm next start -p 3020", url: "http://localhost:3020" }, // built with API_ORIGIN on port 8020
+    { command: "cd ../api && SITE_SECRET=e2e uv run python scripts/e2e_server.py", url: "http://127.0.0.1:8020/health" },
+    { command: "SITE_SECRET=e2e pnpm next start -p 3020", url: "http://localhost:3020" }, // built with API_ORIGIN on port 8020
   ],
 });

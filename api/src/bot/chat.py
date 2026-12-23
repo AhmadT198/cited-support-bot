@@ -12,11 +12,13 @@ from typing import Literal
 from cited_engine import Engine, Prompt
 from cited_engine.citations import renumber
 from cited_engine.engine import Embedder
-from cited_engine.llm import LIVE_MODELS, Model
+from cited_engine.llm import LIVE_MODELS, Model, ask_live
+from cited_engine.llm import Reply as Draft
 
 from bot.db import EMAIL, Database, WorkspaceStore
+from bot.guard import Allowance, UsedUp
 
-Kind = Literal["answer", "not_sure", "order", "question", "chat", "unavailable"]
+Kind = Literal["answer", "not_sure", "order", "question", "chat", "unavailable", "used_up"]
 MAX_QUESTION = 500
 
 NUMBER = re.compile(r"#\s?(\d{3,8})\b|\border\s*(?:number|no\.?|nr\.?)?\s*:?\s*#?\s*(\d{3,8})\b",
@@ -42,6 +44,8 @@ NO_ORDER = ("I can't find an order with that number and email address. Please ch
 NOT_SURE = " Want me to pass this to a person?"
 DOWN = "I can't answer right now because the AI service isn't responding. Please try again in a " \
        "minute, or I can pass this to a person."
+SPENT = "Today's free AI budget for this demo is used up. Order questions still work, or I can " \
+        "pass this to a person."
 PERSON_OFFER = "Of course. I can pass this conversation to a person."
 HI = "Hi! Ask me about returns, delivery, the Ember 2 stove or tent care."
 WELCOME = "You're welcome. Is there anything else?"
@@ -79,7 +83,24 @@ class Reply:
     citations: Sequence[dict] = ()
     order: dict | None = None
     offer_person: bool = False
+    retry: bool = False  # asking again soon could help
     log: dict = field(default_factory=dict)  # saved, never sent to the visitor
+
+
+def plain(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+class Counted:
+    """All the models as one. Takes a question from the allowance just before asking them."""
+    name, timeout_s = "all models", 28.0
+
+    def __init__(self, models: Sequence[Model], allowance: Allowance, prepared: bool):
+        self.models, self.allowance, self.prepared = models, allowance, prepared
+
+    def ask(self, system: str, user: str, timeout_s: float) -> Draft:
+        self.allowance.take(self.prepared)
+        return ask_live(self.models, system, user, timeout_s)
 
 
 def is_about_a_parcel(text: str) -> bool:
@@ -93,23 +114,28 @@ def is_about_a_parcel(text: str) -> bool:
 
 class Bot:
     def __init__(self, db: Database, embedder: Embedder, prompt: Prompt,
-                 models: Sequence[Model] = LIVE_MODELS, min_score: float = 0.60):
+                 models: Sequence[Model] = LIVE_MODELS, min_score: float = 0.60,
+                 prepared: Sequence[str] = ()):
         self.db, self.embedder, self.prompt = db, embedder, prompt
         self.models, self.min_score = models, min_score
+        self.prepared = {plain(q): q for q in prepared}
 
-    def engine(self, workspace_id: str) -> Engine:
+    def engine(self, workspace_id: str, models: Sequence[Model] | None = None) -> Engine:
         return Engine(self.embedder, WorkspaceStore(self.db, workspace_id), self.prompt,
-                      self.models, self.min_score)
+                      models or self.models, self.min_score)
 
-    def reply(self, conversation_id: str, text: str) -> dict:
+    def reply(self, conversation_id: str, text: str, allowance: Allowance | None = None) -> dict:
+        """Without an allowance nothing is counted: for scripts and tests, never for visitors."""
         conv = self.db.conversation(conversation_id)
         text = " ".join(text.split())[:MAX_QUESTION]
         self.db.add_message(conversation_id, "customer", text)
-        r = self._order(conv, text) or self._small_talk(text) or self._answer(conv, text)
+        r = (self._order(conv, text) or self._small_talk(text)
+             or self._counted(conv, text, allowance))
         message_id = self.db.add_message(conversation_id, "bot", r.text, kind=r.kind,
                                          citations=r.citations, **r.log)
         return {"id": message_id, "kind": r.kind, "text": r.text, "citations": list(r.citations),
-                "order": r.order, "offer_person": r.offer_person}
+                "order": r.order, "offer_person": r.offer_person, "retry": r.retry,
+                "custom_left": allowance.left() if allowance else None}
 
     def _order(self, conv: dict, text: str) -> Reply | None:
         email = EMAIL.search(text)
@@ -148,13 +174,32 @@ class Bot:
             return Reply("chat", HI)
         return Reply("chat", WELCOME) if THANKS.fullmatch(text) else None
 
-    def _answer(self, conv: dict, text: str) -> Reply:
+    def _counted(self, conv: dict, text: str, allowance: Allowance | None) -> Reply:
+        # Decided here, from the text: the browser can't claim that a question is a prepared one
+        prepared = self.prepared.get(plain(text))
+        text = prepared or text
+        if not allowance:
+            return self._answer(conv, text)
+        try:
+            r = self._answer(conv, text, [Counted(self.models, allowance, bool(prepared))])
+        except UsedUp as e:
+            return Reply("used_up", str(e))
+        except Exception:
+            allowance.give_back()
+            raise
+        if r.kind == "unavailable":  # no fault of theirs
+            allowance.give_back()
+        return r
+
+    def _answer(self, conv: dict, text: str, models: Sequence[Model] | None = None) -> Reply:
         # An email address typed into a question has no business at an AI provider
-        a = self.engine(conv["workspace_id"]).answer(EMAIL.sub("(email address)", text))
+        a = self.engine(conv["workspace_id"], models).answer(EMAIL.sub("(email address)", text))
         log = {"reason": a.reason, "draft": a.draft or None, "model": a.model,
                "confidence": a.confidence}
         if a.reason == "unavailable":
-            return Reply("unavailable", DOWN, offer_person=True, log=log)
+            spent = all(getattr(m, "used_up", bool)() for m in self.models)
+            return Reply("unavailable", SPENT if spent else DOWN, offer_person=True,
+                         retry=not spent, log=log)
         if a.handoff:
             return Reply("not_sure", a.text + NOT_SURE, offer_person=True, log=log)
         answer, missing = review(a.text)

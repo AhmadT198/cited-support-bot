@@ -7,13 +7,14 @@ from fastapi.testclient import TestClient
 from bot import demo
 from bot.app import app
 from bot.db import Database, open_pool
+from bot.guard import Guard, Limits
 
 
 @pytest.fixture
 def web(bot):
-    app.state.bot = bot
+    app.state.bot, app.state.guard = bot, Guard(bot.db, Limits.all(10_000))
     yield TestClient(app)  # without `with`, so it leaves the shared database open
-    del app.state.bot
+    del app.state.bot, app.state.guard
 
 
 @pytest.fixture

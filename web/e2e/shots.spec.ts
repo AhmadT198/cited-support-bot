@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./base";
 test.skip(!process.env.SHOTS, "only for looking at the design");
 test("states", async ({ page }, info) => {
   const shot = (n: string) => page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-state-${n}.png` });

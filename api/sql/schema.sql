@@ -103,3 +103,11 @@ CREATE TABLE IF NOT EXISTS cited.telegram_updates (
     sent       integer NOT NULL DEFAULT 0,
     done_at    timestamptz
 );
+
+-- How often each visitor (a scrambled address, never the real one) or AI model was used.
+CREATE TABLE IF NOT EXISTS cited.usage (
+    key       text NOT NULL,
+    starts_at timestamptz NOT NULL,    -- of the hour or day
+    used      integer NOT NULL,
+    PRIMARY KEY (key, starts_at)
+);

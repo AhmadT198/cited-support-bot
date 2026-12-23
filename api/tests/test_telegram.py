@@ -2,6 +2,7 @@
 
 import json
 import logging
+from dataclasses import replace
 from itertools import count
 
 import httpx
@@ -11,8 +12,10 @@ from fastapi.testclient import TestClient
 
 from bot import demo, telegram
 from bot.app import app
+from bot.guard import Guard, Limits
 from bot.telegram import Api, Telegram, TelegramError, answer_message, clip, size
 
+ROOMY = Limits.all(10_000)
 TOKEN, GROUP, SECRET = "777:not-a-real-token", -500, "s" * 40
 ids, chats = count(1), count(1000)
 
@@ -45,7 +48,8 @@ def wire():
 
 @pytest.fixture
 def tg(bot, wire):
-    return Telegram(bot, Api(TOKEN, httpx.Client(transport=httpx.MockTransport(wire))), GROUP)
+    return Telegram(bot, Api(TOKEN, httpx.Client(transport=httpx.MockTransport(wire))), GROUP,
+                    Guard(bot.db, ROOMY))
 
 
 @pytest.fixture
@@ -265,9 +269,9 @@ def test_long_messages_fit(tg):
 
 @pytest.fixture
 def web(bot, tg):
-    app.state.bot, app.state.telegram = bot, tg
+    app.state.bot, app.state.telegram, app.state.guard = bot, tg, tg.guard
     yield TestClient(app, raise_server_exceptions=False)
-    del app.state.bot, app.state.telegram
+    del app.state.bot, app.state.telegram, app.state.guard
 
 
 def test_the_webhook_needs_the_secret(web, wire, chat, monkeypatch):
@@ -313,3 +317,35 @@ def test_the_token_never_shows_up(tg, wire, chat, caplog):
         tg.handle(says(chat, "hello"))
     tg.handle(says(next(chats), "hello"))
     assert "not-a-real-token" not in str(e.getrepr()) + caplog.text
+
+
+def test_a_chat_has_limits_too(tg, wire, chat, ask_model):
+    tg.guard = Guard(tg.db, replace(ROOMY, questions_hour=1, requests_hour=1))
+    tg.handle(says(chat, "talk to a person please"))
+    data = button(wire.to(chat)[-1])
+    tg.handle(says(chat, "Can I return an opened stove?"))
+    assert "ask again in" in wire.to(chat)[-1]["text"] and not ask_model.seen
+    tg.handle(presses(chat, data))
+    tg.handle(presses(chat, data))
+    assert len(wire.to(GROUP)) == 1 and "several requests" in wire.to(chat)[-1]["text"]
+
+
+def test_upkeep_passes_on_what_got_stuck(web, tg, wire, db, monkeypatch):
+    monkeypatch.setenv("CRON_SECRET", "cron")
+    conv = web.post("/sandboxes").json()["conversation_id"]
+    wire.fail[GROUP] = "down"
+    h = web.post(f"/conversations/{conv}/handoff", json={"contact": "stuck@example.com"}).json()
+    db.run("UPDATE cited.handoffs SET created_at = now() - interval '5 minutes' WHERE id = %s",
+           h["id"])
+    wire.fail.clear()
+    r = web.post("/upkeep", headers={"Authorization": "Bearer cron"}).json()
+    assert r["delivered"] >= 1 and any("stuck@" in m["text"] for m in wire.to(GROUP))
+
+
+def test_a_chat_gets_a_few_custom_questions(tg, wire, chat, ask_model):
+    tg.guard = Guard(tg.db, replace(ROOMY, custom_visitor=1))
+    for text in ("/start", "Can I return an opened stove?", "/start", "Can I wash the tent?"):
+        tg.handle(says(chat, text))
+    said = [m["text"] for m in wire.to(chat)]
+    assert "1 questions of your own a day" in said[0] and "[1]" in said[1]
+    assert "used your 1 custom questions" in said[3] and len(ask_model.seen) == 1

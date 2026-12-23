@@ -34,6 +34,7 @@ the same question gets "within the 30-day limit", unless the stove has been lit.
 | `question` | It needs an order number or an email address, or the two don't match an order |
 | `order` | The order was found and the email matches |
 | `chat` | Hello, thanks, or a request for a person |
+| `used_up` | The visitor has no custom questions left today |
 | `unavailable` | The AI services are down. Never counted as a gap in the documents |
 
 ## The decisions that matter
@@ -110,6 +111,40 @@ gets lost.
 `make telegram` answers from this machine, for testing. While it runs, anyone who finds the bot can
 use it. `api/scripts/telegram.py webhook https://...` connects the live service instead.
 
+## What keeps the public demo safe
+
+| Protection | How |
+|---|---|
+| Robot check | Cloudflare Turnstile, once per visit. It usually passes unseen |
+| Custom questions | 3 a day per visitor, and 10 a day per network on the website |
+| Prepared questions | Don't use up the 3. At most 30 a day per network |
+| All messages | 10 a minute and 40 an hour per network, or per chat in Telegram |
+| Uploads | 15 an hour per visitor |
+| Requests for a person | 6 an hour per visitor, 60 a day for everyone together |
+| Demo spaces | 20 an hour per network, 200 at the same time |
+| AI budget | 350 Gemini and 1,000 Nemotron calls a day |
+
+**A custom question is counted only when an AI is asked.** Order lookups, thanks, and questions
+that match nothing in the documents are free. If no AI can answer, the question is given back.
+"Start over" doesn't reset the count. Clearing the browser does, but the network's 10 still hold.
+
+**When Gemini's budget is spent, Nemotron answers.** When both are spent, the bot says so. Order
+questions still work, because they never use an AI. The day starts at midnight in California, when
+Gemini's free requests do. Gemini gives 500 a day; the rest is left for another demo on the same key.
+
+**The service only believes the website.** The website tells it which address a visitor has, and
+proves itself with a secret. Without that, anyone could call the service directly and make up a new
+address for every question. Addresses are scrambled before they are counted, never stored as they are.
+
+**If something can't be checked, the answer is not "yes".** With the database down, nothing is
+allowed through. With Cloudflare down, the visitor is asked to try again, not called a robot.
+
+**Every 6 hours** a scheduled job deletes expired demo spaces and Telegram chats that have been quiet
+for 30 days, and passes on requests that couldn't reach the support group. It also keeps the free
+database from being paused.
+
+On Google Cloud Run the service won't start if one of these secrets is missing.
+
 ## How well it answers
 
 Two small sets of questions about the shop. "Tuning" questions were used to improve the prompt.
@@ -164,8 +199,6 @@ Answers are saved in [`demo/results/`](../demo/results); the first row is in the
 - **Stay on Telegram without this laptop.** It has been tried on the real Telegram from here, with
   `make telegram`. The webhook, which the live service will use, is tested only against a pretend
   Telegram.
-- **Protect itself from heavy use.** Visitor limits, the robot check and the daily AI budget are
-  not built, so it must not go online yet.
 
 ## Run it
 
@@ -183,6 +216,8 @@ questions come with the project, so no model has to run on your machine.
 |---|---|
 | `api/src/bot/app.py` | The web addresses the site calls |
 | `api/src/bot/chat.py` | One message in, one reply out |
+| `api/src/bot/guard.py` | Limits, the AI budget and the robot check |
+| `.github/workflows/upkeep.yml` | The scheduled cleanup |
 | `api/src/bot/telegram.py` | Telegram chats, the support group and repeated messages |
 | `api/src/bot/db.py` | Everything that touches the database |
 | `api/src/bot/parsing.py`, `web_page.py` | Read files and web pages safely |

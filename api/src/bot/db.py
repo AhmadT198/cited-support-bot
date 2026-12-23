@@ -15,8 +15,14 @@ MAX_DOCUMENTS, MAX_PASSAGES = 10, 400  # per sandbox
 SANDBOX_MINUTES = 60
 MAX_FAILED_LOOKUPS = 5
 CHAT_IDLE_HOURS = 12  # after this, a Telegram chat starts a new conversation
+KEEP_CHAT_DAYS = 30  # Telegram conversations; website ones go with their sandbox
 CLAIM_SECONDS = 90  # longer than the AI's 28 s limit plus the slowest sending
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+# Start of the current minute, hour or day
+STARTS = ("date_trunc(%s, now() AT TIME ZONE 'America/Los_Angeles') "
+          "AT TIME ZONE 'America/Los_Angeles'")
 
 
 class NotFound(LookupError):
@@ -107,9 +113,62 @@ class Database:
         return ws
 
     def delete_expired(self) -> int:
+        """Everything past its time: visitors' copies, counters, old Telegram chats."""
+        self.run("DELETE FROM cited.usage WHERE starts_at < now() - interval '2 days'")
+        self.run("""
+            DELETE FROM cited.conversations c WHERE chat_id IS NOT NULL AND greatest(c.created_at,
+                (SELECT max(created_at) FROM cited.messages WHERE conversation_id = c.id))
+                < now() - make_interval(days => %s)""", KEEP_CHAT_DAYS)
         # Telegram stops repeating an update after 24 hours
         self.run("DELETE FROM cited.telegram_updates WHERE created_at < now() - interval '2 days'")
         return self.run("DELETE FROM cited.workspaces WHERE expires_at < now()")
+
+    def live_sandboxes(self) -> int:
+        return self.one("SELECT count(*) AS n FROM cited.workspaces WHERE expires_at > now()")["n"]
+
+    # ------------------------------------------------------------ limits
+
+    def spend(self, key: str, period: str, limit: int) -> int:
+        """Count one use. Returns 0 if it is allowed, or the seconds until there is room again.
+
+        One statement, so uses at the same moment can't both take the last place. Days change at
+        midnight in California, when Gemini's free requests start again.
+        """
+        row = limit > 0 and self.one(f"""
+            INSERT INTO cited.usage AS u (key, starts_at, used) VALUES (%s, {STARTS}, 1)
+            ON CONFLICT (key, starts_at) DO UPDATE SET used = u.used + 1 WHERE u.used < %s
+            RETURNING used""", key, period, limit)
+        if row:
+            return 0
+        return self.one(f"""SELECT greatest(1, ceil(extract(epoch FROM
+            {STARTS} + %s::interval - now())))::int AS s""",
+                        period, f"1 {period}")["s"]
+
+    def take(self, wanted: Sequence[tuple[str, int]]) -> tuple[int | None, object]:
+        """Count one use of every (key, limit) today, or of none of them.
+
+        Returns (None, the day) when all had room, or the position of the first that is full.
+        """
+        with self.pool.connection() as c:
+            day = c.execute(f"SELECT {STARTS} AS d", ("day",)).fetchone()["d"]
+            for i, (key, limit) in enumerate(wanted):
+                if limit < 1 or not c.execute("""
+                        INSERT INTO cited.usage AS u (key, starts_at, used) VALUES (%s, %s, 1)
+                        ON CONFLICT (key, starts_at) DO UPDATE SET used = u.used + 1
+                        WHERE u.used < %s RETURNING used""", (key, day, limit)).fetchone():
+                    c.rollback()
+                    return i, day
+        return None, day
+
+    def give_back(self, keys: Sequence[str], day: object) -> None:
+        """`day` is the one it was taken on, which may be over by now."""
+        self.run("UPDATE cited.usage SET used = used - 1 WHERE key = ANY(%s) AND starts_at = %s "
+                 "AND used > 0", list(keys), day)
+
+    def used(self, key: str, period: str) -> int:
+        row = self.one(f"SELECT used FROM cited.usage WHERE key = %s AND starts_at = {STARTS}",
+                       key, period)
+        return row["used"] if row else 0
 
     # ------------------------------------------------------------ documents
 
@@ -282,6 +341,12 @@ class Database:
                 send()
                 c.execute("UPDATE cited.handoffs SET delivered_at = clock_timestamp() "
                           "WHERE id = %s", (handoff_id,))
+
+    def undelivered(self) -> list[int]:
+        """Requests nobody has seen yet. The newest minute is left to the visitor's own try."""
+        rows = self.all("SELECT id FROM cited.handoffs WHERE delivered_at IS NULL "
+                        "AND created_at < now() - interval '1 minute' ORDER BY id LIMIT 20")
+        return [r["id"] for r in rows]
 
     def handoff(self, handoff_id: int) -> dict | None:
         return self.one("""

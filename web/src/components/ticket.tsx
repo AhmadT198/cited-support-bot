@@ -94,7 +94,7 @@ export function Ticket({ turn }: { turn: Turn }) {
           {!turn.final && <button className="btn" disabled={busy} onClick={() => retry(turn.key)}>Try again</button>}
         </>}
         {r && <Answer text={r.text} cites={r.citations} />}
-        {r?.kind === "unavailable" && <button className="btn quiet" disabled={busy} onClick={() => retry(turn.key)}>Try again</button>}
+        {r?.retry && <button className="btn quiet" disabled={busy} onClick={() => retry(turn.key)}>Try again</button>}
         {(r?.offer_person || turn.handoff) && <Person turn={turn} />}
       </div>
       {stub && <Stub turn={turn} />}

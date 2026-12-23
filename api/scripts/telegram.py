@@ -14,10 +14,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from bot import demo, library
-from bot.app import make_embedder, make_telegram
-from bot.chat import Bot
+from bot import library
+from bot.app import make_bot, make_embedder, make_telegram
 from bot.db import Database, open_pool
+from bot.guard import Guard
 from bot.telegram import Api, TelegramError
 
 KINDS = ["message", "callback_query"]
@@ -27,7 +27,8 @@ def poll() -> None:
     db, embedder = Database(open_pool(os.environ["DATABASE_URL"])), make_embedder()
     db.migrate()
     library.seed(db, embedder)
-    tg = make_telegram(Bot(db, embedder, demo.PROMPT, demo.MODELS, min_score=demo.MIN_SCORE))
+    guard = Guard(db)
+    tg = make_telegram(make_bot(guard, embedder), guard)
     if tg.api.call("getWebhookInfo")["url"]:
         sys.exit("The live service is connected to this bot, so this machine can't be too.")
     print(f"Answering as @{tg.api.call('getMe')['username']}. Stop with Ctrl+C.", flush=True)

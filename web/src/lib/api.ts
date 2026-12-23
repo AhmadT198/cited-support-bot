@@ -4,8 +4,9 @@ export type Citation = {
 };
 export type Order = { order_no: string; status: string; expected: string; items: string };
 export type Reply = {
-  id: number; kind: "answer" | "not_sure" | "order" | "question" | "chat" | "unavailable";
-  text: string; citations: Citation[]; order: Order | null; offer_person: boolean;
+  id: number; kind: "answer" | "not_sure" | "order" | "question" | "chat" | "unavailable" | "used_up";
+  text: string; citations: Citation[]; order: Order | null; offer_person: boolean; retry: boolean;
+  custom_left?: number | null; // questions of their own this visitor can still ask today
 };
 export type Doc = {
   id: string; title: string; version: number; source: string; pages: number | null; passages: number;

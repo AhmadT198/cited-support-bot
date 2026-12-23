@@ -5,7 +5,7 @@ import { MAX_QUESTION, ORDER, SUGGESTIONS } from "@/lib/shop";
 import { Ticket } from "./ticket";
 
 export function Chat() {
-  const { turns, busy, ask, notice, clearNotice, startOver, ready } = useSession();
+  const { turns, busy, customLeft, ask, notice, clearNotice, startOver, ready } = useSession();
   const [text, setText] = useState(""), [stuck, setStuck] = useState(false);
   const list = useRef<HTMLDivElement>(null), quietUntil = useRef(0);
   const last = turns.at(-1);
@@ -47,6 +47,7 @@ export function Chat() {
           onChange={(e) => setText(e.target.value)} autoComplete="off" enterKeyHint="send" />
         <button className="btn" disabled={busy || !text.trim()}>Ask</button>
       </form>
+      {customLeft !== null && <p className="glass left" role="status">{customLeft} custom question{customLeft === 1 ? "" : "s"} left today</p>}
       {wantsEmail
         ? <div className="tries glass"><p>This sample order belongs to:</p><ul><li><button className="try" disabled={busy} onClick={() => send(ORDER.email)}>{ORDER.email}</button></li></ul></div>
         : left.length > 0 && <div className="tries glass"><p>{turns.length ? "Try another question" : "Try a question"}</p>

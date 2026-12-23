@@ -27,7 +27,7 @@ test: db  ## Run the tests (needs Postgres, uses no AI)
 	cd web && pnpm test
 
 e2e: db   ## Click through the website in a real browser, with a stand-in for the AI
-	cd web && API_ORIGIN=http://127.0.0.1:8020 NEXT_PUBLIC_TELEGRAM_URL=https://t.me/example_bot pnpm build && pnpm test:e2e
+	cd web && API_ORIGIN=http://127.0.0.1:8020 NEXT_PUBLIC_TELEGRAM_URL=https://t.me/example_bot NEXT_PUBLIC_TURNSTILE_SITE_KEY=stand-in pnpm build && pnpm test:e2e
 
 lint:     ## Check the code style
 	cd api && uv run ruff check .

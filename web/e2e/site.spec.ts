@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { robot, test } from "./base";
 
 const HEADLINE = "Can I return an opened stove after 20 days?";
+const OWN = ["How heavy is the stove?", "Is the Ember 2 dishwasher safe?", "What size pot fits on the Ember 2?"];
 const pick = (page: Page, q: string) => page.getByRole("button", { name: q, exact: true }).click();
 const ticket = (page: Page, q: string) => page.getByRole("article").filter({ has: page.getByRole("heading", { name: q }) }).last();
 
@@ -138,4 +140,68 @@ test("the Telegram button takes the visitor's own copy along", async ({ page }) 
   await expect(ticket(page, "Do you ship to Germany?").getByRole("button", { name: /View document/ })).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(/^https:\/\/t\.me\/example_bot\?start=[0-9a-f-]{36}$/);
+});
+
+test("the robot check: tick the box, then the answer comes", async ({ page }) => {
+  await robot(page, "tick");
+  await page.goto("/");
+  await pick(page, "Do you ship to Germany?");
+  await expect(page.getByText("please tick the box")).toBeVisible();
+  const box = page.getByRole("button", { name: "I am human" });
+  await expect(box).toBeInViewport();
+  await box.click();
+  await expect(ticket(page, "Do you ship to Germany?")).toContainText("5 to 8 working days");
+  await expect(page.getByText("please tick the box")).toBeHidden();
+});
+
+test("the robot check fails, and trying again works", async ({ page }) => {
+  await robot(page, "fail");
+  await page.goto("/");
+  await pick(page, "Do you ship to Germany?");
+  const t = ticket(page, "Do you ship to Germany?");
+  await expect(t.getByRole("alert")).toContainText("robot check didn't finish");
+  await page.evaluate("window.robotMode = 'pass'");
+  await t.getByRole("button", { name: "Try again" }).click();
+  await expect(t).toContainText("5 to 8 working days");
+});
+
+test("one check covers the whole visit", async ({ page }) => {
+  let spaces = 0;
+  page.on("request", (r) => { if (r.url().endsWith("/api/sandboxes")) spaces++; });
+  await page.goto("/");
+  await pick(page, "Do you ship to Germany?");
+  await expect(ticket(page, "Do you ship to Germany?")).toContainText("working days");
+  await robot(page, "fail"); // from the next page on, a second check would fail
+  await page.goto("/documents");
+  await expect(page.getByRole("heading", { name: "Returns Policy" })).toBeVisible();
+  expect(spaces).toBe(1);
+});
+
+test("a visitor can't pretend to be someone else, and a big file gets through", async ({ request }) => {
+  const forged = { "x-site-secret": "made-up", "x-visitor": "9.9.9.9" }; // the site replaces both
+  const space = await request.post("/api/sandboxes", { headers: forged, data: { robot_check: `pass-${Math.random()}` } });
+  expect(space.status()).toBe(201);
+  expect((await request.post("http://127.0.0.1:8020/sandboxes", { headers: forged })).status()).toBe(403);
+  const html = `<h1>Big</h1><p>One tent.</p><!--${"x".repeat(4_900_000)}-->`;
+  const up = await request.post(`/api/sandboxes/${(await space.json()).id}/documents`, { multipart: { file: { name: "big.html", mimeType: "text/html", buffer: Buffer.from(html) } } });
+  expect([201, 501]).toContain(up.status()); // 501: read in full, but this copy has no search model
+});
+
+test("custom questions are counted, and starting over doesn't bring them back", async ({ page }, info) => {
+  await page.goto("/");
+  await pick(page, "Do you ship to Germany?");
+  const left = page.getByText(/custom questions? left today/);
+  await expect(left).toHaveText("3 custom questions left today"); // a prepared question is free
+  const own = async (q: string) => { await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); };
+  for (const [i, q] of OWN.entries()) {
+    if (i === 2) await page.getByRole("button", { name: "Start over" }).click();
+    await own(q);
+    await expect(ticket(page, q)).toContainText("couldn't find this");
+    await expect(left).toHaveText(`${2 - i} custom question${i === 1 ? "" : "s"} left today`);
+  }
+  await own("Which gas canister do I need?");
+  await expect(page.getByRole("article").last()).toContainText("used your 3 custom questions for today");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-custom.png` });
+  await pick(page, "Where's my order #1042?");
+  await expect(page.getByRole("article").last()).toContainText("Which email address");
 });

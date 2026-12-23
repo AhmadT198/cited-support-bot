@@ -11,7 +11,7 @@ from uuid import UUID
 import psycopg
 from cited_engine import CachedEmbedder, ModelNotAllowed
 from cited_engine.embedding import load_qwen
-from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 from pydantic import BaseModel, Field
@@ -19,6 +19,15 @@ from pydantic import BaseModel, Field
 from bot import demo, library, web_page
 from bot.chat import MAX_QUESTION, Bot
 from bot.db import Conflict, Database, NotFound, open_pool
+from bot.guard import (
+    CheckDown,
+    Guard,
+    LimitReached,
+    Refused,
+    budgeted,
+    check_settings,
+    network,
+)
 from bot.parsing import MAX_BYTES, BadFile, read
 from bot.telegram import Api, Busy, Telegram
 
@@ -32,21 +41,29 @@ def make_embedder() -> CachedEmbedder:
     return CachedEmbedder(VECTORS, load_qwen if allowed else None)
 
 
-def make_telegram(b: Bot) -> Telegram | None:
+def make_bot(guard: Guard, embedder: CachedEmbedder) -> Bot:
+    return Bot(guard.db, embedder, demo.PROMPT, budgeted(demo.MODELS, guard.db, guard.limits),
+               min_score=demo.MIN_SCORE, prepared=demo.SUGGESTIONS)
+
+
+def make_telegram(b: Bot, guard: Guard) -> Telegram | None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat = os.environ.get("TELEGRAM_SUPPORT_CHAT_ID", "").strip()
-    return Telegram(b, Api(token), int(chat) if chat else None) if token else None
+    return Telegram(b, Api(token), int(chat) if chat else None, guard) if token else None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if not hasattr(app.state, "bot"):  # the tests bring their own
+        check_settings()
         db = Database(open_pool(os.environ["DATABASE_URL"]))
         db.migrate()
         embedder = make_embedder()
         library.seed(db, embedder)
-        app.state.bot = Bot(db, embedder, demo.PROMPT, demo.MODELS, min_score=demo.MIN_SCORE)
-        app.state.telegram = make_telegram(app.state.bot)
+        app.state.guard = Guard(
+            db, turnstile_secret=os.environ.get("TURNSTILE_SECRET_KEY", "").strip())
+        app.state.bot = make_bot(app.state.guard, embedder)
+        app.state.telegram = make_telegram(app.state.bot, app.state.guard)
     yield
     app.state.bot.db.pool.close()
 
@@ -57,6 +74,28 @@ app = FastAPI(title="Cited Answers", lifespan=lifespan, docs_url=None, redoc_url
 
 def bot(request: Request) -> Bot:
     return request.app.state.bot
+
+
+def guard(request: Request) -> Guard:
+    return request.app.state.guard
+
+
+def visitor(request: Request) -> str:
+    """Who is asking. Only the website can say so, by proving itself with the shared secret.
+    Without that, anyone calling the service directly could make up a new address each time."""
+    secret = os.environ.get("SITE_SECRET", "").strip()
+    if not secret:  # a local copy; check_settings() doesn't allow this on Cloud Run
+        return "local"
+    if not same(request.headers.get("X-Site-Secret", ""), secret):
+        raise HTTPException(403, "Please use the website.")
+    return network(request.headers.get("X-Visitor", "unknown"))
+
+
+Visitor = Annotated[str, Depends(visitor)]
+
+
+def same(a: str, b: str) -> bool:
+    return hmac.compare_digest(a.encode(), b.encode())
 
 
 def telegram(request: Request) -> Telegram | None:
@@ -74,6 +113,16 @@ def problem(status: int, message: str):
 app.add_exception_handler(NotFound, problem(404, ""))
 app.add_exception_handler(Conflict, problem(409, ""))
 app.add_exception_handler(BadFile, problem(422, ""))
+app.add_exception_handler(Refused, problem(403, ""))
+app.add_exception_handler(CheckDown, problem(503, "The robot check isn't responding. Please try "
+                                                  "again in a minute."))
+
+
+@app.exception_handler(LimitReached)
+async def limit_reached(_: Request, e: LimitReached):
+    return JSONResponse({"error": str(e)}, 429, {"Retry-After": str(e.seconds)})
+
+
 # 501, not 503: trying again can't help, so the website offers no retry
 app.add_exception_handler(ModelNotAllowed, problem(501, (
     "This copy of the bot runs without its search model, so it only knows the prepared questions "
@@ -85,6 +134,13 @@ for down in (PoolTimeout, psycopg.OperationalError):
 
 class Question(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_QUESTION, pattern=r"\S")
+    # A random id the browser keeps, so starting over doesn't give new custom questions. Clearing
+    # it does, up to the network's limit.
+    visitor: UUID | None = None
+
+
+class Opening(BaseModel):
+    robot_check: str | None = Field(default=None, max_length=4096)
 
 
 class Contact(BaseModel):
@@ -101,10 +157,11 @@ def health(request: Request):
 
 
 @app.post("/sandboxes", status_code=201)
-def new_sandbox(request: Request):
+def new_sandbox(request: Request, who: Visitor, body: Opening | None = None):
     """A visitor's private copy of the shop, for one hour. Its id is the key to it."""
     db = bot(request).db
     db.delete_expired()
+    guard(request).new_sandbox(who, body.robot_check if body else None)
     ws = db.new_sandbox()
     return {"id": ws["id"], "expires_at": ws["expires_at"], "shop": demo.SHOP,
             "suggestions": demo.SUGGESTIONS, "documents": db.documents(ws["id"]),
@@ -120,27 +177,29 @@ def sandbox(request: Request, workspace_id: UUID) -> str:
 
 
 @app.post("/sandboxes/{workspace_id}/conversations", status_code=201)
-def new_conversation(request: Request, workspace_id: UUID):
+def new_conversation(request: Request, who: Visitor, workspace_id: UUID):
+    guard(request).question(who)
     return {"id": bot(request).db.new_conversation(sandbox(request, workspace_id), "web")}
 
 
 @app.get("/sandboxes/{workspace_id}/documents")
-def documents(request: Request, workspace_id: UUID):
+def documents(request: Request, _: Visitor, workspace_id: UUID):
     return bot(request).db.documents(sandbox(request, workspace_id))
 
 
 @app.get("/sandboxes/{workspace_id}/documents/{document_id}/versions/{version}")
-def document(request: Request, workspace_id: UUID, document_id: UUID, version: int):
+def document(request: Request, _: Visitor, workspace_id: UUID, document_id: UUID, version: int):
     return bot(request).db.document(sandbox(request, workspace_id), str(document_id), version)
 
 
 @app.post("/sandboxes/{workspace_id}/documents", status_code=201)
-def upload(request: Request, workspace_id: UUID, file: UploadFile | None = None,
+def upload(request: Request, who: Visitor, workspace_id: UUID, file: UploadFile | None = None,
            url: Annotated[str | None, Form(max_length=2000)] = None,
            replaces: Annotated[UUID | None, Form()] = None):
     ws, b = sandbox(request, workspace_id), bot(request)
     if (file is None) == (not url):
         raise HTTPException(422, "Send a file or a web address.")
+    guard(request).upload(who)
     if file:
         source = file.filename or "document"
         parsed = read(file.file.read(MAX_BYTES + 1), source)
@@ -151,7 +210,7 @@ def upload(request: Request, workspace_id: UUID, file: UploadFile | None = None,
 
 
 @app.get("/sandboxes/{workspace_id}/gaps")
-def gaps(request: Request, workspace_id: UUID):
+def gaps(request: Request, _: Visitor, workspace_id: UUID):
     return bot(request).db.gaps(sandbox(request, workspace_id))
 
 
@@ -163,14 +222,18 @@ def web_conversation(request: Request, conversation_id: UUID) -> str:
 
 
 @app.post("/conversations/{conversation_id}/messages")
-def ask(request: Request, conversation_id: UUID, q: Question):
-    return bot(request).reply(web_conversation(request, conversation_id), q.text)
+def ask(request: Request, who: Visitor, conversation_id: UUID, q: Question):
+    conv = web_conversation(request, conversation_id)
+    guard(request).question(who)
+    allowance = guard(request).allowance(f"browser:{q.visitor}" if q.visitor else who, who)
+    return bot(request).reply(conv, q.text, allowance)
 
 
 @app.post("/conversations/{conversation_id}/handoff", status_code=201)
-def hand_off(request: Request, conversation_id: UUID, body: Contact):
+def hand_off(request: Request, who: Visitor, conversation_id: UUID, body: Contact):
     """Returns exactly what the support agent receives, so the demo can show it."""
     conv, db = web_conversation(request, conversation_id), bot(request).db
+    guard(request).request_person(who)
     contact = (body.contact or "").strip() or None
     h, tg = db.hand_off(conv, contact), telegram(request)
     delivered = tg.deliver(h["id"]) if tg else False
@@ -186,10 +249,24 @@ def telegram_update(request: Request, update: dict):
     if not tg or not secret:
         raise HTTPException(404)
     sent = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
-    if not hmac.compare_digest(sent.encode(), secret.encode()):
+    if not same(sent, secret):
         raise HTTPException(403)
     try:
         tg.handle(update)
     except Busy:
         raise HTTPException(503, headers={"Retry-After": "10"}) from None
     return {"ok": True}
+
+
+@app.post("/upkeep")
+def upkeep(request: Request):
+    """Called every few hours. Deletes what has expired, passes on requests that got stuck, and
+    keeps the free database from being paused."""
+    secret = os.environ.get("CRON_SECRET", "").strip()
+    if not secret:
+        raise HTTPException(404)
+    if not same(request.headers.get("Authorization", ""), f"Bearer {secret}"):
+        raise HTTPException(403)
+    db, tg = bot(request).db, telegram(request)
+    return {"deleted": db.delete_expired(),
+            "delivered": sum(tg.deliver(i) for i in db.undelivered()) if tg else 0}

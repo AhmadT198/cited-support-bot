@@ -52,7 +52,7 @@ h1{font-size:clamp(38px,4.4vw,60px);line-height:1;font-weight:800;letter-spacing
 input{background:none;border:0;border-radius:12px;padding:10px 14px;min-width:0;min-height:48px}.ask input{flex:1}
 input::placeholder{color:inherit;opacity:.8}
 .contact{display:grid;gap:8px;width:100%}.contact label{font-weight:600}.contact input{flex:1 1 220px;background:var(--field);border:1.5px solid var(--line)}
-.small{font-size:15px}.after{margin-top:14px}.pill{border-radius:12px;padding:0 16px}
+.small{font-size:15px}.left{width:fit-content;padding:4px 14px;border-radius:12px;margin:0 0 14px;font-size:15px}.after{margin-top:14px}.pill{border-radius:12px;padding:0 16px}
 .handoff{display:grid;gap:8px;width:100%;border-top:2px dashed var(--line);padding-top:14px;margin-top:4px}.handoff h3{font-size:18px}.handoff summary{font-weight:600;min-height:44px;display:list-item;padding-top:10px;cursor:pointer}.handoff ol{list-style:none;padding:12px 16px;margin-top:8px;background:var(--field);border-radius:12px;font-size:16px}
 .notice{border-radius:16px;padding:14px 20px;margin-bottom:16px;list-style:none}.good{display:grid;gap:12px;justify-items:start}
 .narrow{max-width:900px;margin:auto}.wide{max-width:1040px}
@@ -74,3 +74,12 @@ mark{background:var(--stub);color:var(--stubink);padding:2px 4px;border-radius:4
 @media(max-width:560px){nav a{padding:10px 11px}.bubble-title{font-size:22px}.card{padding:18px 20px}.scroll table{min-width:600px}}
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}.stub{background:var(--stub)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* The robot check. "away" keeps it out of sight but laid out at full size, because Cloudflare
+   measures the space it gets before it shows anything. */
+.robot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgb(10 16 40 / .45); }
+.robot > div { display: grid; gap: .75rem; justify-items: center; padding: 1.25rem; border-radius: 20px; }
+.robot p { margin: 0; font-weight: 600; }
+.robot-box { width: 300px; min-height: 65px; }
+@media (max-width: 339px) { .robot-box { width: 150px; min-height: 140px; } }
+.robot.away { opacity: 0; pointer-events: none; }

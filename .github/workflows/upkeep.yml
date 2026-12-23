@@ -1,0 +1,34 @@
+name: Demo upkeep
+
+# Deletes expired demo spaces and passes on requests that got stuck. It also keeps the free
+# Supabase database awake, which would be paused after 7 quiet days.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write # only for the last step
+
+jobs:
+  upkeep:
+    if: vars.SERVICE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the service
+        env:
+          URL: ${{ vars.SERVICE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: >
+          curl -sS --fail-with-body --retry 3 --retry-all-errors --max-time 90
+          -X POST -H "Authorization: Bearer $CRON_SECRET" "$URL/upkeep"
+
+      # GitHub turns off schedules in public repos after 60 days without activity. Re-enabling it
+      # from inside is a best effort: GitHub doesn't document that it resets the timer.
+      - name: Keep this schedule on
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/upkeep.yml/enable"

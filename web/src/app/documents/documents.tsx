@@ -54,7 +54,7 @@ export function Documents() {
           <p><b>{done.replaced ? `Version ${done.version} replaces version ${done.replaced} of ${done.title}.` : `${done.title} was added.`}</b> The bot uses it from now on.</p>
           {done.title === "Returns Policy" && <button className="btn" disabled={busy} onClick={() => { void ask(HEADLINE); router.push("/"); }}>Ask about the 20-day return again</button>}
         </div>}
-        {error && <p className="glass notice" role="alert">{error}</p>}
+        {error && <p className="glass notice" role="alert">{error} {!docs && <button className="link" onClick={() => { setError(null); void refresh(); }}>Try again</button>}</p>}
       </div>
       <ul className="docs">
         {docs?.map((d) => (

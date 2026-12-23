@@ -5,6 +5,8 @@ Everything else is real: Postgres, file reading, search and the citation checks.
 
 import re
 import time
+from dataclasses import replace
+from urllib.parse import parse_qs
 
 import httpx
 import psycopg
@@ -16,6 +18,7 @@ from bot import demo, library
 from bot.app import app, make_embedder
 from bot.chat import Bot
 from bot.db import Database, open_pool
+from bot.guard import Guard, Limits
 
 SERVER, NAME = "postgresql://bot:bot_local_dev@127.0.0.1:5472", "bot_e2e"
 
@@ -51,5 +54,14 @@ if __name__ == "__main__":
     db.migrate()
     library.seed(db, embedder)
     app.state.bot = Bot(db, embedder, demo.PROMPT, (Model("stand-in", "stand-in", 5),),
-                        demo.MIN_SCORE)
+                        demo.MIN_SCORE, demo.SUGGESTIONS)
+    used = set()
+
+    def robot_check(request: httpx.Request) -> httpx.Response:  # like Cloudflare: works once
+        token = parse_qs(request.content.decode()).get("response", [""])[0]
+        ok = token.startswith("pass-") and token not in used
+        used.add(token)
+        return httpx.Response(200, json={"success": ok, "error-codes": []})
+    app.state.guard = Guard(db, replace(Limits.all(10_000), custom_visitor=3), "stand-in",
+                            httpx.Client(transport=httpx.MockTransport(robot_check)))
     uvicorn.run(app, port=8020, log_level="warning")

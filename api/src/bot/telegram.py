@@ -14,6 +14,7 @@ from cited_engine import ModelNotAllowed
 from bot import demo
 from bot.chat import MAX_QUESTION, Bot
 from bot.db import NotFound
+from bot.guard import Guard, LimitReached
 
 log = logging.getLogger("bot")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs addresses, which hold the token
@@ -112,8 +113,9 @@ def answer_message(chat: int, conversation: str, r: dict) -> dict:
 
 
 class Telegram:
-    def __init__(self, bot: Bot, api: Api, support_chat: int | None):
+    def __init__(self, bot: Bot, api: Api, support_chat: int | None, guard: Guard):
         self.bot, self.db, self.api, self.support_chat = bot, bot.db, api, support_chat
+        self.guard = guard
 
     def handle(self, update: dict) -> None:
         """Safe to call again with the same update: one question gets one answer."""
@@ -171,12 +173,17 @@ class Telegram:
         if len(text) > MAX_QUESTION:
             return message(chat, TOO_LONG)
         try:
+            self.guard.question(f"telegram:{chat}")
+        except LimitReached as e:
+            return message(chat, str(e))
+        try:
             self.api.call("sendChatAction", timeout=3, chat_id=chat, action="typing")
         except TelegramError:
             pass  # only decoration
         conversation = self.db.chat_conversation(chat)
         try:
-            return answer_message(chat, conversation, self.bot.reply(conversation, text))
+            return answer_message(chat, conversation, self.bot.reply(
+                conversation, text, self.guard.allowance(f"telegram:{chat}")))
         except ModelNotAllowed:
             return message(chat, NOT_PREPARED)
 
@@ -192,7 +199,9 @@ class Telegram:
                 note = COPY_ENDED
         self.db.new_chat(chat, workspace)
         questions = [*demo.SUGGESTIONS, f"Where's my order #{demo.ORDERS[0][0]}?"]
-        return message(chat, START + note, reply_markup={
+        own = (f"\n\nYou can ask {self.guard.limits.custom_visitor} questions of your own a day. "
+               "The ones below and order lookups don't count.")
+        return message(chat, START + own + note, reply_markup={
             "keyboard": [[{"text": q}] for q in questions], "resize_keyboard": True,
             "one_time_keyboard": True})
 
@@ -211,6 +220,10 @@ class Telegram:
             return [message(chat, CHAT_ENDED)]
         if self.db.chat_of(conversation) != chat:
             return []
+        try:
+            self.guard.request_person(f"telegram:{chat}")
+        except LimitReached as e:
+            return [message(chat, str(e))]
         name = (press.get("from") or {}).get("username")
         h = self.db.hand_off(conversation, f"@{name}" if name else None)
         if self.deliver(h["id"]):

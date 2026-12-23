@@ -1,6 +1,8 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RobotCheck } from "@/components/robot-check";
 import { api, ApiError, post, type Handoff, type Reply, type Space } from "./api";
+import { passRobotCheck } from "./robot";
 import { maskEmails } from "./text";
 
 export type Turn = {
@@ -9,7 +11,7 @@ export type Turn = {
   handoff?: Handoff;
 };
 type Session = {
-  ready: boolean; turns: Turn[]; busy: boolean; notice: string | null; clearNotice: () => void;
+  ready: boolean; turns: Turn[]; busy: boolean; customLeft: number | null; notice: string | null; clearNotice: () => void;
   ask: (text: string) => Promise<void>; retry: (key: string) => Promise<void>;
   handOff: (key: string, contact: string) => Promise<void>;
   /** Runs `act` with this visitor's space. A space that has ended is replaced once. */
@@ -21,6 +23,7 @@ type Session = {
 
 const Ctx = createContext<Session | null>(null);
 const KEY = "cited-answers";
+const VISITOR = "cited-visitor";
 const ENDED = "Your one-hour demo space ended, so this is a fresh one. Files you added are gone.";
 
 function load(): { space: Space | null; turns: Turn[] } {
@@ -31,6 +34,15 @@ function load(): { space: Space | null; turns: Turn[] } {
   return { space: null, turns: [] };
 }
 
+/** A random id that outlives "Start over", so that doesn't hand out new custom questions. */
+function visitor(): string | undefined {
+  try {
+    const id = localStorage.getItem(VISITOR) ?? crypto.randomUUID();
+    localStorage.setItem(VISITOR, id);
+    return id;
+  } catch { return undefined; } // the service then counts by network
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const space = useRef<Space | null>(null);
   const opening = useRef<Promise<Space> | null>(null);
@@ -39,6 +51,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [customLeft, setCustomLeft] = useState<number | null>(null);
 
   useEffect(() => {
     const saved = load();
@@ -58,7 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const open = useCallback(() => {
     if (space.current) return Promise.resolve(space.current);
-    opening.current ??= post<Space>("/sandboxes")
+    opening.current ??= passRobotCheck().then((robot_check) => post<Space>("/sandboxes", { robot_check }))
       .then((s) => (space.current = { id: s.id, expires_at: s.expires_at, conversation_id: s.conversation_id }))
       .finally(() => { opening.current = null; });
     return opening.current;
@@ -89,10 +102,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       ? list.map((t) => (t.key === key ? { key, question, status: "waiting" } : t))
       : [...list, { key, question, status: "waiting" }]);
     try {
-      const reply = await withSpace((s) => post<Reply>(`/conversations/${s.conversation_id}/messages`, { text: question }));
+      const reply = await withSpace((s) => post<Reply>(`/conversations/${s.conversation_id}/messages`, { text: question, visitor: visitor() }));
+      setCustomLeft(reply.custom_left ?? null);
       change({ status: "done", reply });
     } catch (e) {
-      change({ status: "failed", final: e instanceof ApiError && e.status === 501, error: e instanceof ApiError ? e.message : "Something went wrong. Please try again." });
+      change({ status: "failed", final: e instanceof ApiError && (e.status === 501 || e.status === 429), error: e instanceof ApiError ? e.message : "Something went wrong. Please try again." });
     } finally {
       asking.current = false;
       setBusy(false);
@@ -100,7 +114,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [withSpace]);
 
   const value = useMemo<Session>(() => ({
-    ready, turns, busy, notice, withSpace,
+    ready, turns, busy, customLeft, notice, withSpace,
     clearNotice: () => setNotice(null),
     ask: (text) => send(`${Date.now()}-${Math.random()}`, text.trim()),
     retry: (key) => { const t = turns.find((x) => x.key === key); return t ? send(key, t.question) : Promise.resolve(); },
@@ -112,9 +126,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     telegramLink: (bot) => (space.current ? `${bot}?start=${space.current.id}` : bot),
     startOver: () => { space.current = null; setTurns([]); setNotice(null); },
-  }), [ready, turns, busy, notice, withSpace, send]);
+  }), [ready, turns, busy, customLeft, notice, withSpace, send]);
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={value}>{children}<RobotCheck /></Ctx.Provider>;
 }
 
 export function useSession() {
