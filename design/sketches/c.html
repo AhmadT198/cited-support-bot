@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C. Ticket stubs</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#ff8a3d;--ink:#2a1240;--stub:#ffd84a;--white:#fff;--hole:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 "Bricolage Grotesque",sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;padding:20px 40px;font-weight:600}header b{font-size:20px;font-weight:800}nav{display:flex;gap:24px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:56px;padding:20px 40px 40px;max-width:1360px;margin:auto}
+h1{font-size:62px;line-height:.98;font-weight:800;letter-spacing:-.035em;margin:24px 0 18px;text-wrap:balance}.lead{font-size:19px;max-width:32ch;margin:0 0 24px}
+.big{display:inline-block;font:inherit;font-weight:600;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:14px 20px}
+.me{font-weight:600;font-size:21px;margin:26px 0 10px}.me:first-child{margin-top:8px}
+.t{display:grid;grid-template-columns:1fr 190px;filter:drop-shadow(0 10px 14px #7a2c0040)}
+.t>div{background:#fff;border-radius:14px 0 0 14px;padding:20px 24px}
+.stub{font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--stub);border:0;border-left:3px dashed var(--ink);border-radius:0 14px 14px 0;padding:16px 18px;line-height:1.3;transition:transform .25s cubic-bezier(.22,1,.36,1);transform-origin:0 50%}
+.stub b{display:block;font-size:17px;margin-bottom:4px}.stub span{font-size:15px}.stub:hover,.stub[aria-expanded=true]{transform:translateX(8px) rotate(1.5deg)}.stub:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.src{background:var(--ink);color:#fff;border-radius:14px;padding:18px 24px;margin-top:12px;font-size:16px}.src[hidden]{display:none}mark{background:var(--stub);color:var(--ink);padding:2px 4px;border-radius:3px}
+.no{grid-template-columns:1fr}.no>div{border-radius:14px}.no .big{margin-top:12px;padding:10px 16px}
+.ask{display:flex;gap:10px;margin-top:26px}.ask input{flex:1;min-width:0;font:inherit;border:0;border-radius:12px;padding:15px 18px}
+@media(max-width:900px){main{grid-template-columns:1fr;gap:18px;padding:12px 18px}h1{font-size:40px}.t{grid-template-columns:1fr}.t>div{border-radius:14px 14px 0 0}.stub{border-left:0;border-top:3px dashed var(--ink);border-radius:0 0 14px 14px}.no>div{border-radius:14px}nav{display:none}.stub:hover,.stub[aria-expanded=true]{transform:none}}
+</style>
+<header><b>Cited Answers</b><nav><span>Chat</span><span>Documents</span><span>Docs gaps</span><span>Results</span></nav></header>
+<main><section><h1>Support bot with a source on every answer</h1><p class="lead">It reads 4 documents from a camping shop. Pull the yellow stub to see the exact sentence.</p><button class="big">Open in Telegram</button></section>
+<section><p class="me">Can I return an opened stove after 20 days?</p>
+<div class="t"><div>Yes, if it hasn't been lit. Opened items can come back within 30 days as long as they are unused.</div><button class="stub" aria-expanded="true"><b>Returns Policy</b><span>Version 3, section 3<br>Page 2</span></button></div>
+<div class="src"><mark>You may return an opened item within 30 days of delivery if it is unused.</mark> Stoves and burners that have been lit cannot be returned, for safety reasons.</div>
+<p class="me">Where's my order #1042?</p>
+<div class="t"><div>It's out for delivery and should reach you today by 18:00.</div><button class="stub" aria-expanded="false"><b>Order #1042</b><span>Checked just now</span></button></div>
+<p class="me">Do you rent tents for festivals?</p>
+<div class="t no"><div>That isn't in the shop's documents. Want me to pass it to a person?<br><button class="big">Talk to a person</button></div></div>
+<div class="ask"><input aria-label="Your question" placeholder="Ask about returns, shipping or the stove"><button class="big">Ask</button></div></section></main>
+<script>const s=document.querySelector('.stub'),p=document.querySelector('.src');s.onclick=()=>{p.hidden=!p.hidden;s.setAttribute('aria-expanded',!p.hidden)}</script></html>

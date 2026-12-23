@@ -1,0 +1,10 @@
+api/data/
+.claude/lessons.md
+CLAUDE.local.md
+.env
+.next/
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/

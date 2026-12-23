@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A. Open document</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#dfe7ee;--ink:#18222d;--soft:#4c5b6a;--line:#b9c7d3;--mark:#ffe45c;--thread:#1f5fd0;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 36px}header b{font-size:18px}nav{display:flex;gap:22px;color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:96px;padding:12px 36px 36px;position:relative}
+h1{font-size:34px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.02em;text-wrap:balance}.lead{color:var(--soft);margin:0 0 26px;max-width:46ch}
+.q{font-weight:700;margin:22px 0 6px}.a{background:var(--paper);border-radius:6px;padding:16px 20px;border:2px solid transparent;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;display:block}
+.a[aria-pressed=true]{border-color:var(--thread)}.a:focus-visible{outline:3px solid var(--thread);outline-offset:3px}
+sup{background:var(--mark);font-weight:700;padding:1px 7px;border-radius:4px;font-size:13px;margin-left:3px}
+.unsure{background:none;border:2px dashed #8b9cab;cursor:default}.btn{font:inherit;font-weight:700;background:var(--ink);color:#fff;border:0;border-radius:6px;padding:10px 16px;margin-top:10px}
+.ask{display:flex;gap:10px;margin-top:22px}.ask input{flex:1;min-width:0;font:inherit;padding:13px 16px;border:2px solid var(--line);border-radius:6px}.ask .btn{margin:0}
+.doc{background:var(--paper);padding:52px 58px;font:17px/1.7 Literata,serif;box-shadow:0 18px 40px -22px #18222d80;align-self:start;min-height:700px}
+.doc small{font:500 14px "Schibsted Grotesk";color:var(--soft);display:flex;justify-content:space-between}.doc h2{font-size:27px;margin:14px 0 22px}.doc h3{font-size:18px;margin:26px 0 4px}.doc p{margin:0}
+mark{background:none;transition:background .3s;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 0}mark.on{background:var(--mark)}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:900px){main{grid-template-columns:1fr;gap:28px;padding:12px 18px}svg{display:none}.doc{padding:30px 24px}nav{display:none}}
+</style>
+<header><b>Cited Answers</b><nav><span>Chat</span><span>Documents</span><span>Docs gaps</span><span>Results</span></nav></header>
+<main><section><h1>A support bot that shows you where it read the answer</h1><p class="lead">Trained on nothing but this camping shop's 4 documents. Select an answer to see its source.</p>
+<p class="q">Can I return an opened stove after 20 days?</p>
+<button class="a" aria-pressed="true" data-m="m1">Yes, if it hasn't been lit. Opened items can come back within 30 days as long as they are unused.<sup>1</sup></button>
+<p class="q">Who pays for the return postage?</p>
+<button class="a" aria-pressed="false" data-m="m2">You do, unless the item arrived damaged. Then the shop sends you a prepaid label.<sup>2</sup></button>
+<p class="q">Do you rent tents for festivals?</p>
+<div class="a unsure">I can't find this in the shop's documents. Want me to pass it to a person?<br><button class="btn">Talk to a person</button></div>
+<div class="ask"><input aria-label="Your question" placeholder="Ask about returns, shipping or the stove"><button class="btn">Ask</button></div></section>
+<article class="doc"><small><span>returns-policy.pdf, version 3</span><span>Page 2 of 4</span></small><h2>Returns Policy</h2>
+<h3>3. Opened items</h3><p><mark id="m1" class="on">You may return an opened item within 30 days of delivery if it is unused.</mark> Stoves and burners that have been lit cannot be returned, for safety reasons.</p>
+<h3>4. Return postage</h3><p>The customer pays for return postage. <mark id="m2">If an item arrives damaged, we will email a prepaid label within one working day.</mark></p>
+<h3>5. Refunds</h3><p>Refunds go back to the original payment method within 5 working days of the item reaching our warehouse.</p>
+<h3>6. Exchanges</h3><p>To exchange a size or colour, return the item and place a new order.</p></article>
+<svg aria-hidden="true"><path fill="none" stroke="#1f5fd0" stroke-width="2.5"/><circle r="5" fill="#1f5fd0"/><circle r="5" fill="#1f5fd0"/></svg></main>
+<script>
+const M=document.querySelector('main'),P=document.querySelector('path'),C=document.querySelectorAll('circle');
+function draw(){const b=document.querySelector('.a[aria-pressed=true]'),m=document.getElementById(b.dataset.m),o=M.getBoundingClientRect(),r=b.getBoundingClientRect(),t=m.getClientRects()[0],d=document.querySelector('.doc').getBoundingClientRect();
+const x1=r.right-o.left,y1=r.top+r.height/2-o.top,x2=d.left-o.left+34,y2=t.top+t.height/2-o.top,c=(x1+x2)/2;P.setAttribute('d',`M${x1} ${y1}C${c} ${y1} ${c} ${y2} ${x2} ${y2}`);C[0].setAttribute('cx',x1);C[0].setAttribute('cy',y1);C[1].setAttribute('cx',x2);C[1].setAttribute('cy',y2)}
+document.querySelectorAll('button.a').forEach(b=>b.onclick=()=>{document.querySelectorAll('button.a').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('mark').forEach(m=>m.classList.toggle('on',m.id===b.dataset.m));draw()});
+addEventListener('resize',draw);document.fonts.ready.then(draw);draw();
+</script></html>

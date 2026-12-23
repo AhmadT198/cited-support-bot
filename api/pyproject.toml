@@ -1,0 +1,42 @@
+[project]
+name = "cited-support-bot"
+version = "0.1.0"
+description = "A support bot that answers from a shop's own documents and shows its source"
+requires-python = "==3.12.*"
+dependencies = [
+    "wixqa-rag-case-study",   # the measured engine, a pinned wheel in vendor/
+    "fastapi>=0.168",
+    "uvicorn>=0.58",
+    "python-multipart>=0.0.20",
+    "psycopg[binary]>=3.2",
+    "psycopg-pool>=3.3",
+    "pdfplumber>=0.11.11",
+    "python-docx>=1.2",
+    "beautifulsoup4>=4.15",
+]
+
+[project.optional-dependencies]
+model = ["wixqa-rag-case-study[embed]"]   # only where the embedding model may run
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.7", "reportlab>=5.2", "python-dotenv>=1.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bot"]
+
+[tool.uv.sources]
+wixqa-rag-case-study = { path = "vendor/wixqa_rag_case_study-0.1.0-py3-none-any.whl" }
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

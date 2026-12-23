@@ -1,0 +1,57 @@
+<!doctype html><html lang="en" data-s="tangerine"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C. Ticket stubs in glass</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<!-- Icons: Lucide (ISC licence), lucide.dev -->
+<style>
+[data-s=tangerine]{--bg:#ff8f45;--a:#ffc53d;--b:#ff7466;--c:#ffb48c;--ink:#2a1240;--stub:#ffdf62;--glass:#ffffff9e;--edge:#ffffffc9;--btn:#2a1240;--btnink:#fff;--shade:#8a340030}
+[data-s=raspberry]{--bg:#ff83a3;--a:#ffbe6e;--b:#f7638b;--c:#ffc1cf;--ink:#3a0a22;--stub:#b6f3d2;--glass:#ffffff9e;--edge:#ffffffc9;--btn:#3a0a22;--btnink:#fff;--shade:#8a003a30}
+[data-s=meadow]{--bg:#6fca78;--a:#dcec62;--b:#46b790;--c:#b3e78e;--ink:#0d2c1d;--stub:#ffbdd5;--glass:#ffffff9e;--edge:#ffffffc9;--btn:#0d2c1d;--btnink:#fff;--shade:#07402030}
+[data-s=night]{--bg:#13233f;--a:#c4581c;--b:#2b5cab;--c:#a33560;--ink:#fff6e6;--stub:#ffb95c;--glass:#0e1a30a8;--edge:#ffffff38;--btn:#ffb95c;--btnink:#13233f;--shade:#00000059}
+:root{--stubink:#2a1240}[data-s=raspberry]{--stubink:#3a0a22}[data-s=meadow]{--stubink:#0d2c1d}[data-s=night]{--stubink:#13233f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Bricolage Grotesque",sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bg{position:fixed;inset:0;height:100lvh;overflow:hidden;z-index:-1}
+.bg i{position:absolute;width:620px;height:250px;border-radius:34px;transform:rotate(var(--r));-webkit-mask:radial-gradient(circle 26px at 70% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 26px at 70% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 26px at 70% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 26px at 70% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.bg i:nth-child(1){--r:-14deg;background:var(--a);left:47%;top:-40px}.bg i:nth-child(2){--r:11deg;background:var(--b);left:66%;top:250px}
+.bg i:nth-child(3){--r:-9deg;background:var(--c);left:40%;top:470px}.bg i:nth-child(4){--r:8deg;background:var(--a);left:-190px;top:660px}.bg i:nth-child(5){--r:-12deg;background:var(--a);left:74%;top:640px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 14px 34px var(--shade)}
+header{display:flex;justify-content:space-between;align-items:center;margin:16px auto 0;padding:13px 24px;border-radius:20px;font-weight:600;width:min(1320px,calc(100% - 40px))}header b{font-size:20px;font-weight:800}nav{display:flex;gap:24px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:56px;padding:28px 44px 120px;max-width:1380px;margin:auto}
+h1{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.035em;margin:20px 0 18px;text-wrap:balance}.lead{font-size:19px;max-width:32ch;margin:0 0 24px}
+.big{font-weight:600;background:var(--btn);color:var(--btnink);border:0;border-radius:13px;padding:13px 20px;transition:transform .15s}.big:active,.view:active{transform:scale(.98)}
+.t{display:grid;grid-template-columns:1fr 212px;margin-bottom:18px;border-radius:20px}
+.a{padding:20px 24px;border-radius:20px 0 0 20px;border-right:0}.a h2{font-size:20px;line-height:1.25;font-weight:800;margin:0 0 6px}.a p{margin:0}
+.stub{background:color-mix(in srgb,var(--stub) 96%,transparent);color:var(--stubink);border-left:3px dashed color-mix(in srgb,var(--stubink) 55%,transparent);border-radius:0 20px 20px 0;padding:16px 18px;line-height:1.3;display:flex;flex-direction:column;gap:3px;transition:translate .25s cubic-bezier(.22,1,.36,1)}
+.stub b{font-size:17px}.stub span{font-size:15px}@media(hover:hover){.stub:hover{translate:6px 0}}
+.view{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;min-height:44px;font-size:15px;font-weight:600;background:var(--stubink);color:#fff;border:0;border-radius:11px;padding:8px 12px;white-space:nowrap}.stub :focus-visible{outline-color:var(--stubink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.no{grid-template-columns:1fr}.no .a{border-radius:20px;border-right:1px solid var(--edge)}.no .big{margin-top:12px}
+.ask{display:flex;gap:8px;padding:8px;border-radius:20px}.ask input{flex:1;min-width:0;font:inherit;color:inherit;background:none;border:0;border-radius:12px;padding:10px 14px}.ask input::placeholder{color:inherit;opacity:.82}
+.pick{position:fixed;left:50%;bottom:18px;translate:-50% 0;display:flex;gap:4px;padding:6px;border-radius:18px;z-index:2}
+.pick button{display:flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;border-radius:13px;padding:6px 14px;font-size:15px;font-weight:600}.pick button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.pick i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;background:var(--d)}
+dialog{color:var(--ink);border-radius:26px;padding:0;width:min(640px,calc(100% - 28px));max-height:min(760px,calc(100dvh - 28px))}dialog::backdrop{background:#0000002e}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 14px 24px}.top b{display:block;font-size:20px;line-height:1.2}.top span{font-size:15px}
+.x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink)}
+.page{background:#fffffff5;color:#23202b;border-radius:16px;margin:0 14px 14px;padding:26px 32px;font-size:16px}.page h3{font-size:17px;margin:20px 0 4px}.page h3:first-child{margin-top:0}.page p{margin:0}
+mark{background:var(--stub);color:var(--stubink);padding:2px 4px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:22px;padding:18px 16px 110px}h1{font-size:40px;margin-top:8px}nav{display:none}header{width:calc(100% - 32px)}.t{grid-template-columns:minmax(0,1fr)}.a{border-radius:20px 20px 0 0;border-right:1px solid var(--edge);border-bottom:0}.stub{border-left:1px solid var(--edge);border-top:3px dashed color-mix(in srgb,var(--stubink) 55%,transparent);border-radius:0 0 20px 20px}.stub:hover{translate:none}.bg i:nth-child(1){left:30%;top:400px}.bg i:nth-child(2){left:-40%;top:600px}.bg i:nth-child(4){display:none}.pick button{padding:6px 10px;font-size:14px}.pick i{display:none}.page{padding:20px}}
+@media(prefers-reduced-transparency:reduce){.glass{background:var(--solid,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}[data-s=night]{--solid:#13233f}.stub{background:var(--stub)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<header class="glass"><b>Cited Answers</b><nav><span>Chat</span><span>Documents</span><span>Docs gaps</span><span>Results</span></nav></header>
+<main><section><h1>Support bot with a source on every answer</h1><p class="lead">It reads 4 documents from a camping shop. Each stub names the source and opens the page.</p><button class="big">Open in Telegram</button></section>
+<section>
+<div class="t"><div class="a glass"><h2>Can I return an opened stove after 20 days?</h2><p>Yes, if it hasn't been lit. Opened items can come back within 30 days as long as they are unused.</p></div><div class="stub glass"><b>Returns Policy</b><span>Version 3, section 3</span><span>Page 2</span><button class="view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>View document</button></div></div>
+<div class="t"><div class="a glass"><h2>Where's my order #1042?</h2><p>It's out for delivery and should reach you today by 18:00.</p></div><div class="stub glass"><b>Order #1042</b><span>Checked just now</span></div></div>
+<div class="t no"><div class="a glass"><h2>Do you rent tents for festivals?</h2><p>That isn't in the shop's documents. Want me to pass it to a person?</p><button class="big">Talk to a person</button></div></div>
+<div class="ask glass"><input aria-label="Your question" placeholder="Ask the camping shop"><button class="big">Ask</button></div></section></main>
+<div class="pick glass" role="group" aria-label="Colour style"><button data-p="tangerine" style="--d:#ff8f45"><i></i>Tangerine</button><button data-p="raspberry" style="--d:#ff83a3"><i></i>Raspberry</button><button data-p="meadow" style="--d:#6fca78"><i></i>Meadow</button><button data-p="night" style="--d:#13233f"><i></i>Night</button></div>
+<dialog class="glass" aria-labelledby="dt"><div class="top"><div><b id="dt">Returns Policy</b><span>Version 3, page 2 of 4</span></div><button class="x" aria-label="Close document"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<div class="page"><h3>3. Opened items</h3><p><mark>You may return an opened item within 30 days of delivery if it is unused.</mark> Stoves and burners that have been lit cannot be returned, for safety reasons.</p><h3>4. Return postage</h3><p>The customer pays for return postage. If an item arrives damaged, we will email a prepaid label within one working day.</p><h3>5. Refunds</h3><p>Refunds go back to the original payment method within 5 working days of the item reaching our warehouse.</p></div></dialog>
+<script>
+const d=document.querySelector('dialog'),b=[...document.querySelectorAll('[data-p]')]
+const set=s=>{document.documentElement.dataset.s=s;b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===s))}
+b.forEach(x=>x.onclick=()=>set(x.dataset.p));const q=new URLSearchParams(location.search).get('s');set(b.some(x=>x.dataset.p===q)?q:'tangerine')
+document.querySelector('.view').onclick=()=>d.showModal();document.querySelector('.x').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}
+</script></html>

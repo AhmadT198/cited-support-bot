@@ -1,0 +1,515 @@
+[
+ {
+  "question": "Can I return an opened stove after 20 days?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "I lit my stove once, can I still send it back?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "split": "report"
+ },
+ {
+  "question": "how long do i have to return something i havent opened",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Who pays for the postage when I return something?",
+  "source": [
+   "Returns Policy",
+   "4."
+  ],
+  "split": "report"
+ },
+ {
+  "question": "My tent arrived with a broken pole. What now?",
+  "source": [
+   "Returns Policy",
+   "4."
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "How do I get a return code?",
+  "source": [
+   "Returns Policy",
+   "5."
+  ],
+  "split": "report"
+ },
+ {
+  "question": "When will I get my money back?",
+  "source": [
+   "Returns Policy",
+   "6."
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Do I get the express delivery fee refunded?",
+  "source": [
+   "Returns Policy",
+   "6."
+  ],
+  "split": "report"
+ },
+ {
+  "question": "Can I swap my jacket for a bigger size?",
+  "source": [
+   "Returns Policy",
+   "7."
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "can i return a gift card",
+  "source": [
+   "Returns Policy",
+   "8."
+  ],
+  "split": "report"
+ },
+ {
+  "question": "Can I use the Ember 2 inside my tent porch?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Before first use"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "How heavy is the stove?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "What size pot fits on the Ember 2?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Which gas canister do I need?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "How do I check the gas connection for leaks?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Connecting"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "The igniter clicks but there is no spark",
+  "source": [
+   "Ember 2 Stove Manual",
+   "If the igniter"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "My stove burns with a yellow flame",
+  "source": [
+   "Ember 2 Stove Manual",
+   "A weak"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Is the Ember 2 dishwasher safe?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Cleaning"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "How long is the stove guaranteed for?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Warranty"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "How much is standard delivery?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "If I order at 3 pm today, when does it ship?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Do you ship to Germany?",
+  "source": [
+   "Shipping FAQ",
+   "Do you deliver"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "Can you post gas to Northern Ireland?",
+  "source": [
+   "Shipping FAQ",
+   "Can you send"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "I typed the wrong address, can I fix it?",
+  "source": [
+   "Shipping FAQ",
+   "Can I change"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "What happens if I'm out when the courier comes?",
+  "source": [
+   "Shipping FAQ",
+   "What if"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "My package never showed up",
+  "source": [
+   "Shipping FAQ",
+   "My parcel"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "Can I wash my tent in the washing machine?",
+  "source": [
+   "Tent care guide",
+   "Washing"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Water no longer runs off my tent, what should I do?",
+  "source": [
+   "Tent care guide",
+   "When water"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "How do I patch a hole in my tent?",
+  "source": [
+   "Tent care guide",
+   "Repairing"
+  ],
+  "split": "tune"
+ },
+ {
+  "question": "Do I need to seal the seams on a new tent?",
+  "source": [
+   "Tent care guide",
+   "Before your"
+  ],
+  "split": "report"
+ },
+ {
+  "question": "Do you rent tents for festivals?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Do you price match other camping shops?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "What are your opening hours on Saturday?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Is the Ember 2 available in red?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Which sleeping bag is warm enough for minus 10?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Do you have a student discount?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Can I pay in three instalments?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "How many people fit in your largest tent?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Can I run the Ember 2 on petrol?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Do you repair rucksacks?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Is the Pinefold tent fire resistant?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Can I pay with PayPal?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Do you have jobs in your Bristol shop?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "How long do your sleeping bags last?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Where are your tents made?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Can you deliver to Australia by Friday for a wedding gift with a handwritten card?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Where can I camp for free near Bristol?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "How do I light a campfire in the rain?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Who won the match last night?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "Can you write my history essay?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "What is the capital of Peru?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "How do I reset my Netflix password?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Is it legal to wild camp in Scotland?",
+  "source": null,
+  "split": "tune"
+ },
+ {
+  "question": "What's the weather in Wales this weekend?",
+  "source": null,
+  "split": "report"
+ },
+ {
+  "question": "Can I return an opened stove after 20 days?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, if it was never lit",
+  "split": "apply-tune"
+ },
+ {
+  "question": "I opened my tent 25 days ago but never used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "apply-tune"
+ },
+ {
+  "question": "I bought a sleeping bag 40 days ago and it's still sealed. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "apply-tune"
+ },
+ {
+  "question": "My order is £60. Do I pay for standard delivery?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "expect": "no",
+  "split": "apply-tune"
+ },
+ {
+  "question": "It's Tuesday 1 pm. If I order now, will it leave today?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "apply-tune"
+ },
+ {
+  "question": "Will a 24 cm pan fit on the Ember 2?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "apply-tune"
+ },
+ {
+  "question": "My stove is 2 and a half years old. Is it still under warranty?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Warranty"
+  ],
+  "expect": "yes",
+  "split": "apply-tune"
+ },
+ {
+  "question": "I opened a rucksack 35 days ago and haven't used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "My unopened stove was delivered 70 days ago. Can I still return it?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "My basket is £45. Is standard delivery free?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "It's Wednesday 4 pm. Will my order leave today if I place it now?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "Can I cook with a 20 cm pot on the Ember 2?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "expect": "yes",
+  "split": "apply-report"
+ },
+ {
+  "question": "My Pinefold tent is 3 years old. Does the warranty cover it?",
+  "source": [
+   "Tent care guide",
+   "Tent warranty"
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "The courier took my parcel to the pick-up point 3 days ago. Is it still there?",
+  "source": [
+   "Shipping FAQ",
+   "What if"
+  ],
+  "expect": "yes",
+  "split": "apply-report"
+ },
+ {
+  "question": "I patched my tent 4 hours ago. Can I roll it up now?",
+  "source": [
+   "Tent care guide",
+   "Repairing"
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "My parcel was expected yesterday. Should I contact you already?",
+  "source": [
+   "Shipping FAQ",
+   "My parcel"
+  ],
+  "expect": "no",
+  "split": "apply-report"
+ },
+ {
+  "question": "I'm hiking at 3,500 metres. Will the igniter work?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "If the igniter"
+  ],
+  "expect": "it can fail, bring a lighter",
+  "split": "apply-report"
+ }
+]
