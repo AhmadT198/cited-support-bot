@@ -13,6 +13,9 @@ from psycopg_pool import ConnectionPool
 SCHEMA = Path(__file__).resolve().parents[2] / "sql" / "schema.sql"
 MAX_DOCUMENTS, MAX_PASSAGES = 10, 400  # per sandbox
 SANDBOX_MINUTES = 60
+NO_ROOM = "This demo has no room for more text."
+ROOM = ("SELECT count(DISTINCT d.id) AS docs, count(p.id) AS passages FROM cited.documents d "
+        "LEFT JOIN cited.passages p ON p.document_id = d.id WHERE d.workspace_id = %s")
 MAX_FAILED_LOOKUPS = 5
 CHAT_IDLE_HOURS = 12  # after this, a Telegram chat starts a new conversation
 KEEP_CHAT_DAYS = 30  # Telegram conversations; website ones go with their sandbox
@@ -137,18 +140,18 @@ class Database:
 
     # ------------------------------------------------------------ limits
 
-    def spend(self, key: str, period: str, limit: int) -> int:
-        """Count one use. Returns 0 if it is allowed, or the seconds until there is room again.
+    def spend(self, key: str, period: str, limit: int, n: int = 1) -> int:
+        """Count n uses. Returns 0 if it is allowed, or the seconds until there is room again.
 
         One statement, so uses at the same moment can't both take the last place. Days change at
         midnight in California, when Gemini's free requests start again. A "utc day" follows
         Cloudflare.
         """
         starts, unit = clock(period)
-        row = limit > 0 and self.one(f"""
-            INSERT INTO cited.usage AS u (key, starts_at, used) VALUES (%s, {starts}, 1)
-            ON CONFLICT (key, starts_at) DO UPDATE SET used = u.used + 1 WHERE u.used < %s
-            RETURNING used""", key, unit, limit)
+        row = n <= limit and self.one(f"""
+            INSERT INTO cited.usage AS u (key, starts_at, used) VALUES (%s, {starts}, %s)
+            ON CONFLICT (key, starts_at) DO UPDATE SET used = u.used + excluded.used
+            WHERE u.used + excluded.used <= %s RETURNING used""", key, unit, n, limit)
         if row:
             return 0
         return self.one(f"""SELECT greatest(1, ceil(extract(epoch FROM
@@ -207,6 +210,11 @@ class Database:
             "WHERE document_id = %s AND version = %s ORDER BY idx", document_id, version)
         return doc
 
+    def check_room(self, workspace_id: str, n: int) -> None:
+        """An early no. `save_version` checks again, when nobody else can add at the same time."""
+        if n > MAX_PASSAGES or self.one(ROOM, workspace_id)["passages"] + n > MAX_PASSAGES:
+            raise Conflict(NO_ROOM)
+
     def save_version(self, workspace_id: str, title: str, source: str, pages: int | None,
                      passages: Sequence[Passage], vectors: Sequence[Sequence[float]],
                      replaces: str | None = None, version: int | None = None) -> dict:
@@ -229,13 +237,11 @@ class Database:
                     raise NotFound("The document to replace doesn't exist.")
                 if ws["kind"] == "sandbox":
                     n = c.execute(
-                        "SELECT count(DISTINCT d.id) AS docs, count(p.id) AS passages "
-                        "FROM cited.documents d LEFT JOIN cited.passages p ON p.document_id = d.id "
-                        "WHERE d.workspace_id = %s", (workspace_id,)).fetchone()
+                        ROOM, (workspace_id,)).fetchone()
                     if not old and n["docs"] >= MAX_DOCUMENTS:
                         raise Conflict(f"This demo holds up to {MAX_DOCUMENTS} documents.")
                     if n["passages"] + len(passages) > MAX_PASSAGES:
-                        raise Conflict("This demo has no room for more text.")
+                        raise Conflict(NO_ROOM)
                 if old:
                     doc_id, new = old["id"], version or old["active_version"] + 1
                     if new <= old["active_version"]:

@@ -129,7 +129,7 @@ use it. `api/scripts/telegram.py webhook https://...` connects the live service 
 | Custom questions | 3 a day per visitor, and 10 a day per network on the website |
 | Prepared questions | Don't use up the 3. Saved answers aren't counted; live ones are, up to 30 a day per network |
 | All messages | 10 a minute and 40 an hour per network, or per chat in Telegram |
-| Uploads | 15 an hour per visitor |
+| Uploads | 15 an hour per visitor. 8,000 passages of new text a day for everyone together, so search keeps working |
 | Requests for a person | 6 an hour per visitor, 60 a day for everyone together |
 | Demo spaces | 20 an hour per network, 200 at the same time |
 | AI budget | 350 Gemini, 600 Gemma and 1,000 Nemotron calls a day |
@@ -257,6 +257,7 @@ Answers are saved in [`demo/results/`](../demo/results): no ending for the bot, 
 - **New questions without Cloudflare's keys.** Turning a question into numbers needs the search
   model, which runs at Cloudflare and never on your own computer. Without the keys, a copy knows only
   the prepared questions and files.
+- **Answer in the customer's language.** Asked in German, it finds the right rule but answers in English.
 - **Stay on Telegram without this laptop.** It has been tried on the real Telegram from here, with
   `make telegram`. The webhook, which the live service will use, is tested only against a pretend
   Telegram.

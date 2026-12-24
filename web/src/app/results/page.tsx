@@ -43,7 +43,7 @@ export default function Page() {
         <h2>How it was graded</h2>
         <p>An AI judge (Claude Sonnet) compared each answer with the expert&apos;s answer and the sources, without knowing which version wrote it. It agreed with a stronger judge (Claude Opus) on 96% of correctness grades and 92% of source grades. No person has checked the grades yet.</p>
         <p>The &quot;admits it doesn&apos;t know&quot; column comes from 25 separate questions the help center can&apos;t answer. This bot adds a few rules for a shop that these scores don&apos;t cover.</p>
-        <p className="small">Data: WixQA by Wix, MIT licence.</p>
+        <p className="small">Data: WixQA by Wix, MIT licence. <a href="/licences.txt">Licences for the icons and font</a></p>
       </section>
     </div>
   );

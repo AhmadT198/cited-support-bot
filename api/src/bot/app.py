@@ -10,9 +10,11 @@ from uuid import UUID
 import psycopg
 from cited_engine import ModelNotAllowed
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
+from starlette.exceptions import HTTPException as AnyHTTPException
 
 from bot import demo, library, saved, web_page
 from bot.chat import MAX_QUESTION, Bot
@@ -55,6 +57,7 @@ async def lifespan(app: FastAPI):
             library.seed(db, embedder)
         app.state.guard = Guard(
             db, turnstile_secret=os.environ.get("TURNSTILE_SECRET_KEY", "").strip())
+        embedder.allow = app.state.guard.new_text
         app.state.bot = make_bot(app.state.guard, embedder)
         app.state.telegram = make_telegram(app.state.bot, app.state.guard)
     yield
@@ -128,8 +131,29 @@ for down in (PoolTimeout, psycopg.OperationalError):
                                                  "again in a minute."))
 
 
+# The website shows what is in "error", so every refusal needs one
+@app.exception_handler(AnyHTTPException)
+async def refused(_: Request, e: AnyHTTPException):
+    return JSONResponse({"error": str(e.detail)}, e.status_code, e.headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def not_valid(_: Request, e: RequestValidationError):
+    return JSONResponse({"error": "That can't be sent. It may be empty or too long."}, 422)
+
+
+def storable(text: object) -> object:
+    """Half characters and NUL can't be stored, and nobody types them on purpose."""
+    if not isinstance(text, str):
+        return text
+    return text.encode("utf-8", "ignore").decode().replace("\x00", "")
+
+
+Text = Annotated[str, BeforeValidator(storable)]
+
+
 class Question(BaseModel):
-    text: str = Field(min_length=1, max_length=MAX_QUESTION, pattern=r"\S")
+    text: Text = Field(min_length=1, max_length=MAX_QUESTION, pattern=r"\S")
     # A random id the browser keeps, so starting over doesn't give new custom questions. Clearing
     # it does, up to the network's limit.
     visitor: UUID | None = None
@@ -140,7 +164,7 @@ class Opening(BaseModel):
 
 
 class Contact(BaseModel):
-    contact: str | None = Field(default=None, max_length=200)
+    contact: Text | None = Field(default=None, max_length=200)
 
 
 # Plain `def` on purpose: each request runs in a worker thread, so a slow one blocks no other.

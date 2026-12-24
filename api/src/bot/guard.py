@@ -34,6 +34,7 @@ class Limits:
     # About half of Cloudflare's free units, because search needs them too. Per UTC day.
     cloudflare_day: int = 600
     nvidia_day: int = 1000
+    text_day: int = 8000  # passages of new text, everyone together: a quarter of the free units
 
     @classmethod
     def all(cls, n: int) -> "Limits":
@@ -156,8 +157,9 @@ class Guard:
         self.db, self.limits, self.turnstile_secret = db, limits or Limits(), turnstile_secret
         self._client = client or httpx.Client(timeout=5)
 
-    def _spend(self, key: str, period: str, limit: int, message: str) -> None:
-        if seconds := self.db.spend(key, period, limit):
+    def _spend(self, key: str, period: str, limit: int, message: str,
+               n: int = 1) -> None:
+        if seconds := self.db.spend(key, period, limit, n):
             raise LimitReached(message.format(wait(seconds)), seconds)
 
     def question(self, visitor: str) -> None:
@@ -172,6 +174,11 @@ class Guard:
     def upload(self, visitor: str) -> None:
         self._spend(f"upload:{scramble(visitor)}", "hour", self.limits.uploads_hour,
                     "That's a lot of documents. You can add more in {}.")
+
+    def new_text(self, passages: int) -> None:
+        self._spend("text:all", "utc day", self.limits.text_day,
+                    "This demo has read as much new text as it can today. The sample documents "
+                    "still work. You can add your own in {}.", passages)
 
     def request_person(self, visitor: str) -> None:
         self._spend(f"person:{scramble(visitor)}", "hour", self.limits.requests_hour,

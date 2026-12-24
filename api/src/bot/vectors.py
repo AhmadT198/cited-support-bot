@@ -3,6 +3,7 @@
 import json
 import os
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import httpx
@@ -59,8 +60,10 @@ class Cloudflare:
 class Embedder:
     """Without a `model` it only knows the saved texts, and says so with ModelNotAllowed."""
 
-    def __init__(self, saved: CachedEmbedder, model: Cloudflare | None = None):
-        self.saved, self.model = saved, model
+    def __init__(self, saved: CachedEmbedder, model: Cloudflare | None = None,
+                 allow: Callable[[int], None] = lambda n: None):
+        """`allow` is told how many new passages the model would get, and may refuse."""
+        self.saved, self.model, self.allow = saved, model, allow
 
     def question(self, text: str) -> list[float]:
         return self._get("question", [text])[0]
@@ -78,6 +81,8 @@ class Embedder:
                 if not self.model:
                     raise
         missing = [t for t in dict.fromkeys(texts) if t not in found]
+        if missing and kind == "document":
+            self.allow(len(missing))
         for i in range(0, len(missing), BATCH):
             some = missing[i:i + BATCH]
             for t, v in zip(some, self.model.make(kind, some), strict=True):

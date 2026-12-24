@@ -1,0 +1,60 @@
+name: Tests
+
+# No keys here on purpose: these tests use stand-ins, so no AI is asked and no free quota is spent.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services: &database
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: bot, POSTGRES_PASSWORD: bot_local_dev, POSTGRES_DB: bot }
+        ports: ["5472:5432"]
+        options: --health-cmd "pg_isready -U bot" --health-interval 2s --health-timeout 5s --health-retries 30
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+      - name: The package list for Vercel matches the project
+        run: make -C .. packages && git diff --exit-code requirements.txt
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: *database
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: cd ../api && uv sync --locked
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build, then click through the site on desktop and phone sizes
+        run: pnpm build && pnpm test:e2e
+        env:
+          API_ORIGIN: http://127.0.0.1:8020
+          NEXT_PUBLIC_TELEGRAM_URL: https://t.me/example_bot
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: stand-in
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: browser-traces, path: web/test-results, if-no-files-found: ignore }

@@ -13,6 +13,7 @@ def add(db: Database, embedder: Embedder, workspace_id: str, parsed: Parsed, sou
     passages = to_passages(Document(source, parsed.title, version or 0, parsed.blocks))
     if not passages:
         raise BadFile("No text was found in this file.")
+    db.check_room(workspace_id, len(passages))  # before the search budget is spent on them
     # The slow part comes first: nothing changes for visitors until every vector is ready.
     vectors = embedder.documents([p.content for p in passages])
     return db.save_version(workspace_id, parsed.title, source[:300], parsed.pages, passages,

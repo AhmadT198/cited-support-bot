@@ -147,7 +147,8 @@ class Bot:
         message_id = self.db.add_message(conversation_id, "bot", r.text, kind=r.kind,
                                          citations=r.citations, **r.log)
         return {"id": message_id, "kind": r.kind, "text": r.text, "citations": list(r.citations),
-                "saved": (r.log.get("model") or "").startswith(MARK),
+                # The bot's own "I couldn't find this" is not something a model wrote
+                "saved": r.kind == "answer" and (r.log.get("model") or "").startswith(MARK),
                 "order": r.order, "offer_person": r.offer_person, "retry": r.retry,
                 "custom_left": allowance.left() if allowance else None}
 

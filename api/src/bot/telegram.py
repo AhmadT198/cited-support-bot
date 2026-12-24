@@ -94,6 +94,8 @@ def person_button(conversation: str) -> dict:
 def answer_message(chat: int, conversation: str, r: dict) -> dict:
     """The answer, then each source with the exact passage in a quote that opens on tap."""
     text, entities, cites = clip(r["text"], 3000), [], r["citations"]
+    if r.get("saved"):
+        text += "\n\n(Saved answer: the AI wrote it earlier for this suggested question.)"
     heads = []
     for c in cites:
         page = f", page {c['page']}" if c["page"] else ""
