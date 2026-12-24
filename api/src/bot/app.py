@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 from pydantic import BaseModel, Field
 
-from bot import demo, library, web_page
+from bot import demo, library, saved, web_page
 from bot.chat import MAX_QUESTION, Bot
 from bot.db import Conflict, Database, NotFound, open_pool
 from bot.guard import (
@@ -35,7 +35,7 @@ log = logging.getLogger("bot")
 
 def make_bot(guard: Guard, embedder: Embedder) -> Bot:
     return Bot(guard.db, embedder, demo.PROMPT, budgeted(demo.MODELS, guard.db, guard.limits),
-               min_score=demo.MIN_SCORE, prepared=demo.SUGGESTIONS)
+               min_score=demo.MIN_SCORE, prepared=demo.SUGGESTIONS, saved=saved.load())
 
 
 def make_telegram(b: Bot, guard: Guard) -> Telegram | None:

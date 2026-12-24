@@ -26,7 +26,7 @@
 
 ### 1. Conversation: one message in, one reply out
 - **Purpose:** decide what kind of message it is, and answer it.
-- **Key file:** `chat.py`. `Bot.reply` (`chat.py:133`) is the one function the website and Telegram both call.
+- **Key file:** `chat.py`. `Bot.reply` (`chat.py:139`) is the one function the website and Telegram both call.
 - **Order of checks:** order (`_order`, `:146`), then small talk (`_small_talk`, `:176`), then the documents (`_counted`, `:183`, and `_answer`, `:200`).
 - **Orders never reach a model.** Patterns find an order number and an email, and the database compares both. A wrong email and an unknown number give the same reply (`find_order`, `db.py:313`).
 - **After the model:** `review` (`:70`) removes remarks about gaps nobody asked about. If nothing with a source is left, the bot offers a person.
@@ -76,7 +76,7 @@
 - **The bubble** (`web/public/bubble.js`, `/bubble`) is the only page other sites may show in a frame.
 
 ### 9. Tests and checks
-- `api/tests/`: 151 tests with a real Postgres and stand-ins for the outside services.
+- `api/tests/`: 155 tests with a real Postgres and stand-ins for the outside services.
 - `web/e2e/`: 28 browser tests on desktop and phone sizes. The AI is a stand-in.
 - `api/scripts/check_answers.py`: asks the real models the question sets in `demo/questions/`. Results are saved in `demo/results/`.
 
@@ -86,7 +86,7 @@
 
 | Hub | Why everything flows through it | What breaks if it changes |
 |---|---|---|
-| `Bot.reply` (`chat.py:133`) | The website, Telegram and the answer checks all call it | The reply kinds are what the website and Telegram switch on |
+| `Bot.reply` (`chat.py:139`) | The website, Telegram and the answer checks all call it | The reply kinds are what the website and Telegram switch on |
 | `Database` (`db.py:60`) | Every read and write, including limits | A search that forgets its workspace would show one visitor's files to another |
 | `Engine.answer` (`cited_engine`) | Every AI-written answer | A looser citation check lets invented sources through |
 | `PROMPT` and `MIN_SCORE` (`demo.py`) | Shape every answer | Each change fixed one answer and broke another. Rerun every question set |
@@ -101,7 +101,7 @@
 2. `POST /conversations/{id}/messages` → short limits → `Bot.reply` with an allowance (`app.py:221`)
 3. Not an order, not small talk → any email address is replaced → vector → 8 closest passages
 4. Best score under the cut-off → `not_sure`, no model asked, nothing counted
-5. Otherwise one question is taken (`Counted`, `chat.py:100`) → Gemini, then Gemma, then Nemotron if needed, each answer's sums checked → citation check
+5. A suggested question whose rules and passages haven't changed gets its saved answer (`saved.py`). Otherwise one question is taken (`Counted`, `chat.py:101`) → Gemini, then Gemma, then Nemotron if needed, each answer's sums checked → citation check
 6. The reply is saved with its sources, and the ticket shows it
 
 ### B. Uploading a newer policy

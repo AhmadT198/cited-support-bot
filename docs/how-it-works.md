@@ -127,7 +127,7 @@ use it. `api/scripts/telegram.py webhook https://...` connects the live service 
 |---|---|
 | Robot check | Cloudflare Turnstile, once per visit. It usually passes unseen |
 | Custom questions | 3 a day per visitor, and 10 a day per network on the website |
-| Prepared questions | Don't use up the 3. At most 30 a day per network |
+| Prepared questions | Don't use up the 3. Saved answers aren't counted; live ones are, up to 30 a day per network |
 | All messages | 10 a minute and 40 an hour per network, or per chat in Telegram |
 | Uploads | 15 an hour per visitor |
 | Requests for a person | 6 an hour per visitor, 60 a day for everyone together |
@@ -159,6 +159,20 @@ for 30 days, and passes on requests that couldn't reach the support group. It al
 database from being paused.
 
 On Vercel the service won't start if one of these secrets is missing.
+
+## Saved answers for the suggested questions
+
+The four suggested questions normally get an answer that a model wrote earlier, for the old and the
+new returns policy. They come at once, cost no AI budget and still work when the models are down.
+The website says "Saved answer" under them.
+
+- **They only fit an unchanged question.** Each is stored under a fingerprint of everything the model
+  read: the rules, the passages and the question. If a visitor's upload changes the passages found,
+  the bot asks a model live. An upload that doesn't touch them keeps the saved answer.
+- **The words are the model's own**, not edited. Gemini wrote them, except the stove answer for the new
+  policy: Gemini's was right but clumsy, so Gemma's was picked by hand. The citation and number checks run on them too.
+- **They can't go stale unnoticed.** After a change to the prompt or a document, a test fails until
+  `make answers` has asked the questions again.
 
 ## Putting the service on Vercel
 

@@ -1,6 +1,6 @@
 # Run `make` to see what each command does.
 .DEFAULT_GOAL := help
-.PHONY: help setup db run telegram site test e2e lint check vectors packages live-db
+.PHONY: help setup db run telegram site test e2e lint check vectors packages live-db answers
 
 help:     ## List the commands
 	@grep -E '^[a-z-]+: .*##' $(MAKEFILE_LIST) | sed 's/: .*##/\t/' | expand -t 12
@@ -45,3 +45,6 @@ packages: ## Rewrite the package list Vercel installs, after changing pyproject.
 
 live-db: ## Prepare the live database. ADMIN=file.env holds the administrator's DATABASE_URL
 	cd api && uv run python scripts/live_db.py $(abspath $(ADMIN))
+
+answers:  ## Save answers to the suggested questions again, after a change to the prompt or documents
+	cd api && uv run python scripts/save_answers.py

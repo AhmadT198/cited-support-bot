@@ -1,0 +1,44 @@
+[
+ {
+  "question": "Can I return an opened stove after 20 days?",
+  "policy": 2,
+  "model": "gemini-3.5-flash-lite",
+  "text": "20 days is over the 14-day limit for opened items [1].",
+  "fingerprint": "989b61b3d6672b9854c5fa04f688a178501374903a06d4540dbe908dad55fec4"
+ },
+ {
+  "question": "My stove burns with a yellow flame",
+  "policy": 2,
+  "model": "gemini-3.5-flash-lite",
+  "text": "A yellow flame usually means a blocked jet [1]. Clean the jet with the pin in the carry bag [1].",
+  "fingerprint": "46ea293c60987c09f782f4f4f7d0372c203553f948c6f4bb748d272058689d0b"
+ },
+ {
+  "question": "Do you ship to Germany?",
+  "policy": 2,
+  "model": "gemini-3.5-flash-lite",
+  "text": "Yes, we deliver to Germany [1].",
+  "fingerprint": "dda00cd752d81a1493125b7c13225aae3171d2dbb2cc8d780ebe1f30e5453941"
+ },
+ {
+  "question": "Do you rent tents for festivals?",
+  "policy": 2,
+  "model": "gemini-3.5-flash-lite",
+  "text": "Our documents don't cover whether we rent tents for festivals.",
+  "fingerprint": "b318284b2fd7fa6f53dc1047032c8d067762adbdabefec936a9ab248cfcc0b7d"
+ },
+ {
+  "question": "Can I return an opened stove after 20 days?",
+  "policy": 3,
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "text": "Whether you can return an opened stove depends on if it has been used [1].\n\nIf the stove is unused, you may return it within 30 days of delivery [1]. 20 days is within the 30-day limit [1].\n\nIf the stove has been lit, it cannot be returned for safety reasons [1].",
+  "fingerprint": "11e565cf4844c3813c118e496c0ef80fb559fec1b75670c9da5a9c34ec984355"
+ },
+ {
+  "question": "Do you rent tents for festivals?",
+  "policy": 3,
+  "model": "gemini-3.5-flash-lite",
+  "text": "Our documents don't cover whether we rent tents for festivals.",
+  "fingerprint": "b2eae3db0565d07a21f6560098bae9d13113da021d971017cb98544026abd856"
+ }
+]

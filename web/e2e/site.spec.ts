@@ -68,6 +68,19 @@ test("a gap offers a person, shows what they get, and lands on the list", async 
   await expect(page.getByRole("row", { name: q })).toContainText("1");
 });
 
+test("a saved answer says so, a live one doesn't", async ({ page }) => {
+  await page.goto("/");
+  await pick(page, HEADLINE); // the stand-in AI answers this one live
+  await expect(ticket(page, HEADLINE)).toContainText("14-day limit");
+  await expect(ticket(page, HEADLINE)).not.toContainText("Saved answer");
+  await page.route("**/messages", async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, json: { ...(await res.json()), saved: true } });
+  });
+  await pick(page, "Do you ship to Germany?");
+  await expect(ticket(page, "Do you ship to Germany?")).toContainText("Saved answer: the AI wrote it earlier");
+});
+
 test("problems are explained and can be retried", async ({ page }) => {
   await page.goto("/");
   await pick(page, "My stove burns with a yellow flame"); // the stand-in AI fails here

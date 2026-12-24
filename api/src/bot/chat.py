@@ -6,7 +6,7 @@ email address, so nobody can talk it into revealing one.
 
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -19,6 +19,7 @@ from cited_engine.llm import Reply as Draft
 from bot.db import EMAIL, Database, WorkspaceStore
 from bot.guard import Allowance, UsedUp
 from bot.numbers import Checked
+from bot.saved import MARK, fingerprint
 from bot.vectors import SearchDown, SearchUsedUp
 
 log = logging.getLogger("bot")
@@ -98,13 +99,18 @@ def plain(text: str) -> str:
 
 
 class Counted:
-    """All the models as one. Takes a question from the allowance just before asking them."""
+    """All the models as one. Takes a question from the allowance just before asking them. A saved
+    answer costs nothing, so it takes none."""
     name, timeout_s = "all models", 28.0
 
-    def __init__(self, models: Sequence[Model], allowance: Allowance, prepared: bool):
+    def __init__(self, models: Sequence[Model], allowance: Allowance, prepared: bool,
+                 saved: Mapping[str, Draft]):
         self.models, self.allowance, self.prepared = models, allowance, prepared
+        self.saved = saved
 
     def ask(self, system: str, user: str, timeout_s: float) -> Draft:
+        if draft := self.saved.get(fingerprint(system, user)):
+            return draft
         self.allowance.take(self.prepared)
         return ask_live(self.models, system, user, timeout_s)
 
@@ -121,17 +127,18 @@ def is_about_a_parcel(text: str) -> bool:
 class Bot:
     def __init__(self, db: Database, embedder: Embedder, prompt: Prompt,
                  models: Sequence[Model] = LIVE_MODELS, min_score: float = 0.60,
-                 prepared: Sequence[str] = ()):
+                 prepared: Sequence[str] = (), saved: Mapping[str, Draft] | None = None):
         self.db, self.embedder, self.prompt = db, embedder, prompt
         self.models, self.min_score = tuple(Checked(m) for m in models), min_score
-        self.prepared = {plain(q): q for q in prepared}
+        self.prepared, self.saved = {plain(q): q for q in prepared}, saved or {}
 
     def engine(self, workspace_id: str, models: Sequence[Model] | None = None) -> Engine:
         return Engine(self.embedder, WorkspaceStore(self.db, workspace_id), self.prompt,
                       models or self.models, self.min_score)
 
     def reply(self, conversation_id: str, text: str, allowance: Allowance | None = None) -> dict:
-        """Without an allowance nothing is counted: for scripts and tests, never for visitors."""
+        """Without an allowance nothing is counted and no saved answer is used: for scripts and
+        tests, never for visitors."""
         conv = self.db.conversation(conversation_id)
         text = " ".join(text.split())[:MAX_QUESTION]
         self.db.add_message(conversation_id, "customer", text)
@@ -140,6 +147,7 @@ class Bot:
         message_id = self.db.add_message(conversation_id, "bot", r.text, kind=r.kind,
                                          citations=r.citations, **r.log)
         return {"id": message_id, "kind": r.kind, "text": r.text, "citations": list(r.citations),
+                "saved": (r.log.get("model") or "").startswith(MARK),
                 "order": r.order, "offer_person": r.offer_person, "retry": r.retry,
                 "custom_left": allowance.left() if allowance else None}
 
@@ -187,7 +195,8 @@ class Bot:
         if not allowance:
             return self._answer(conv, text)
         try:
-            r = self._answer(conv, text, [Counted(self.models, allowance, bool(prepared))])
+            r = self._answer(conv, text, [Counted(self.models, allowance, bool(prepared),
+                                                 self.saved)])
         except UsedUp as e:
             return Reply("used_up", str(e))
         except Exception:
