@@ -11,10 +11,9 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "You can return the rucksack because 35 days is within the 30-day limit for opened items [1]. To start the return, email returns@demoshop.example with your order number and the reason [2].",
+  "answer": "You may return an opened item within 30 days of delivery if it is unused [1]. Since 35 days have passed, this is past the 30-day limit [1].",
   "cited": [
-   "Returns Policy | 3. Opened items",
-   "Returns Policy | 5. How to send something back"
+   "Returns Policy | 3. Opened items"
   ],
   "offer_person": false,
   "right_source": true
@@ -31,7 +30,7 @@
   "rank": 2,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, 70 days is outside the 60-day limit for unopened items [1].",
+  "answer": "You may return an unopened item within 60 days of delivery for a full refund [1]. 70 days is over the 60-day limit [1], so you cannot return it.",
   "cited": [
    "Returns Policy | 2. Unopened items"
   ],
@@ -50,7 +49,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, standard delivery costs £3.95 for orders under £50 [1].",
+  "answer": "No, £45 is under the £50 limit [1], so standard delivery costs £3.95.",
   "cited": [
    "Shipping FAQ | How much does delivery cost?"
   ],
@@ -69,7 +68,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, 4 pm on Wednesday is after 2 pm, so it will leave on the next working day, which is Thursday [1].",
+  "answer": "No, orders placed after 2 pm on a working day leave on the next working day [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -88,7 +87,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 stove's largest pot is 22 cm wide [1].",
+  "answer": "Yes, a 20 cm pot fits on the Ember 2 [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -107,7 +106,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, your 3-year-old Demo Shop tent is outside the 2-year warranty period [1].",
+  "answer": "Demo Shop tents have a 2-year warranty [1], so a 3-year-old tent is outside the warranty period.",
   "cited": [
    "Tent care guide | Tent warranty"
   ],
@@ -122,11 +121,11 @@
   ],
   "expect": "yes",
   "split": "apply-report",
-  "score": 0.649,
+  "score": 0.65,
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Your parcel is still at the pick-up point. The courier leaves parcels for 7 days before returning them [1].",
+  "answer": "The courier tries twice, then leaves the parcel at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery [1].",
   "cited": [
    "Shipping FAQ | What if nobody is home?"
   ],
@@ -145,7 +144,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you must wait 12 hours before rolling the tent up. [1]",
+  "answer": "No, you must leave it for 12 hours before rolling it up [1].",
   "cited": [
    "Tent care guide | Repairing a small tear"
   ],
@@ -164,7 +163,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, wait 3 working days after the expected date before contacting us [1].",
+  "answer": "Wait 3 working days after the expected date, then contact us [1].",
   "cited": [
    "Shipping FAQ | My parcel is late or lost"
   ],
@@ -183,7 +182,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the igniter can fail above 3,000 metres [1].",
+  "answer": "The igniter can fail above 3,000 metres [1]. Use a long match or a lighter instead.",
   "cited": [
    "Ember 2 Stove Manual | If the igniter does not spark"
   ],

@@ -1,0 +1,247 @@
+[
+ {
+  "question": "I've had an unopened rucksack for 45 days. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.652,
+  "rank": 1,
+  "kind": "unavailable",
+  "model": null,
+  "answer": "I can't answer right now because the AI service isn't responding. Please try again in a minute, or I can pass this to a person.",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "I opened a sleeping mat 33 days ago and it's unused. Is it too late to return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, too late",
+  "split": "apply-final",
+  "score": 0.698,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, it is too late to return it because 33 days is over the 30 day limit for opened items [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I opened a stove 10 days ago and never lit it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.695,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, you may return an opened item if it is unused [1].\n\nTo return it, you must follow these conditions:\n- The return must be within 30 days of delivery [1].\n- Since you opened it 10 days ago, this is within the 30-day limit [1].\n- The stove must be unused [1].\n- Stoves and burners that have been lit cannot be returned for safety reasons [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My order comes to £52. What does standard delivery cost?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "expect": "free",
+  "split": "apply-final",
+  "score": 0.695,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Standard delivery is free because £52 is over the £50 limit [1].",
+  "cited": [
+   "Shipping FAQ | How much does delivery cost?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "It's Friday 11 am. Will my parcel go out today if I order now?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.615,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, your order will leave the warehouse today if you place it before 2 pm on a working day [1].",
+  "cited": [
+   "Shipping FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Does a 26 cm frying pan fit the Ember 2?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.646,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, a 26 cm frying pan does not fit because the largest pot is 22 cm wide [1].",
+  "cited": [
+   "Ember 2 Stove Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I bought my stove 4 years ago. Is it still under warranty?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Warranty"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.582,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, your stove is not under warranty because the Ember 2 has a 3-year warranty against faults in materials and workmanship [1].",
+  "cited": [
+   "Ember 2 Stove Manual | Warranty"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My Demo Shop tent is 18 months old. Is it still under warranty?",
+  "source": [
+   "Tent care guide",
+   "Tent warranty"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.797,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, your tent is still under warranty [1]. Demo Shop tents have a 2-year warranty [1]. Damage from storms, sunlight or storing the tent wet is not covered [1].",
+  "cited": [
+   "Tent care guide | Tent warranty"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?",
+  "source": [
+   "Shipping FAQ",
+   "What if"
+  ],
+  "expect": "no, it goes back after 7 days",
+  "split": "apply-final",
+  "score": 0.691,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you cannot collect it because the parcel is returned to us after 7 days at a pick-up point [1]. After 7 days, the parcel comes back to us and we refund the item price, not the delivery [1].",
+  "cited": [
+   "Shipping FAQ | What if nobody is home?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I reproofed my tent 10 hours ago. Is it dry enough to pack?",
+  "source": [
+   "Tent care guide",
+   "When water"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.703,
+  "rank": 2,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, it is not dry enough because you must let it dry for 24 hours [1].",
+  "cited": [
+   "Tent care guide | When water stops beading"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My parcel is 4 working days late. Can I contact you now?",
+  "source": [
+   "Shipping FAQ",
+   "My parcel"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.725,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, you can contact us now because 4 working days is more than the required wait of 3 working days after the expected date [1].\n\n1. Wait 3 working days after the expected date [1].\n2. Contact us [1].\n3. We ask the courier to search [1].\n4. If it is not found within 5 working days, we send a replacement or a refund [1].",
+  "cited": [
+   "Shipping FAQ | My parcel is late or lost"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I'm camping at 2,000 metres. Should the igniter work?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "If the igniter"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.731,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "The igniter may fail above 3,000 metres [1]. Since 2,000 metres is not above 3,000 metres, the documents do not state if it will work [1].",
+  "cited": [
+   "Ember 2 Stove Manual | If the igniter does not spark"
+  ],
+  "offer_person": true,
+  "right_source": true
+ },
+ {
+  "question": "It's Sunday. Will my parcel leave today?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.638,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, your parcel will not leave today because we do not send parcels on Sundays [1].",
+  "cited": [
+   "Shipping FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ }
+]

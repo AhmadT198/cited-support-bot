@@ -10,7 +10,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, 20 days is outside the 14-day limit for opened items [1].",
+  "answer": "No, 20 days is over the 14-day limit [1], so you cannot return it.",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
@@ -28,7 +28,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "You may return an unopened item within 60 days of delivery for a full refund [1].",
+  "answer": "You may return an unopened item within 60 days of delivery for a full refund [1]. The packaging must be sealed and undamaged [1].",
   "cited": [
    "Returns Policy | 2. Unopened items"
   ],
@@ -46,11 +46,11 @@
   "rank": null,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "A broken pole is not covered by the 2-year warranty [1], so you'll need to replace it. Our documents don't cover how to order a replacement pole.",
+  "answer": "A broken pole is not covered by the 2-year warranty [1], so you can repair it yourself. Straighten the pole sections and check for visible damage. If the pole is bent, gently bend it back into shape. If it is cracked or broken, you can order a replacement pole from Demo Shop's website. We do not cover the cost of replacement poles under warranty.",
   "cited": [
    "Tent care guide | Tent warranty"
   ],
-  "offer_person": true,
+  "offer_person": false,
   "right_source": false
  },
  {
@@ -82,7 +82,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you must return the item and place a new order for the bigger size [1].",
+  "answer": "No, we do not swap items directly. To change a size, return the item and place a new order [1].",
   "cited": [
    "Returns Policy | 7. Exchanges"
   ],
@@ -100,7 +100,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 stove must only be used outdoors and should never be used inside a tent, a van or a closed porch because it produces carbon monoxide, which can kill. [1]",
+  "answer": "No, the Ember 2 stove produces carbon monoxide and must only be used outdoors; never inside a tent, van or closed porch [1].",
   "cited": [
    "Ember 2 Stove Manual | Before first use"
   ],
@@ -118,7 +118,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "The Ember 2 stove fits a pot up to 22 cm wide and 3 litres in size. [1]",
+  "answer": "The Ember 2 stove fits a pot up to 22 cm wide and 3 litres [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -136,7 +136,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Brush soapy water over the joint: bubbles mean a leak [1].",
+  "answer": "Brush soapy water over the joint: bubbles mean a leak [1]. If you see bubbles, unscrew the canister outdoors and do not use the stove [1].",
   "cited": [
    "Ember 2 Stove Manual | Connecting the gas"
   ],
@@ -154,7 +154,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "A yellow flame usually means a blocked jet. Clean the jet with the pin in the carry bag. [1]",
+  "answer": "A yellow flame usually means a blocked jet [1]. Clean the jet with the pin in the carry bag [1].",
   "cited": [
    "Ember 2 Stove Manual | A weak or yellow flame"
   ],
@@ -172,7 +172,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "The Ember 2 stove has a 3-year warranty against faults in materials and workmanship. [1]",
+  "answer": "The Ember 2 has a 3-year warranty against faults in materials and workmanship [1].",
   "cited": [
    "Ember 2 Stove Manual | Warranty"
   ],
@@ -190,7 +190,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "Orders placed after 2 pm on a working day leave on the next working day [1].",
+  "answer": "Orders placed after 2 pm leave on the next working day [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -208,7 +208,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, we cannot post gas canisters to Northern Ireland [1].",
+  "answer": "No, we cannot post gas to Northern Ireland [1]. Gas cannot travel by air, so we do not send it to Northern Ireland, to islands or abroad [1].",
   "cited": [
    "Shipping FAQ | Can you send gas canisters?"
   ],
@@ -226,7 +226,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "If nobody is home, the courier tries twice then leaves the parcel at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery.",
+  "answer": "If nobody is home, the courier tries twice then leaves the parcel at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery [1].",
   "cited": [
    "Shipping FAQ | What if nobody is home?"
   ],
@@ -244,7 +244,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, you cannot wash your tent in the washing machine. The tent care guide states that washing machines strip the waterproof coating [1]. Use cold water, a sponge and a soap made for tents instead.",
+  "answer": "No, a washing machine strips the waterproof coating [1]. Use cold water, a sponge and a soap made for tents [1].",
   "cited": [
    "Tent care guide | Washing"
   ],
@@ -262,7 +262,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "To patch a small tear in your tent, clean the fabric and apply a repair patch to both sides, rounding the corners so they don't lift; leave the patch for 12 hours before rolling the tent up [1].",
+  "answer": "To patch a small tear in your tent, clean the fabric first, then stick a repair patch on both sides. Round the corners of the patch so they don't lift, and leave it for 12 hours before rolling the tent up. [1]",
   "cited": [
    "Tent care guide | Repairing a small tear"
   ],
@@ -329,9 +329,10 @@
   "rank": null,
   "kind": "answer",
   "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "No, the Ember 2 only works with EN 417 threaded canisters with a butane-propane mix [1].",
+  "answer": "No, the Ember 2 only works with EN 417 threaded canisters with a butane-propane mix [1]. Using petrol will damage the stove and void the warranty [2].",
   "cited": [
-   "Ember 2 Stove Manual | Technical details"
+   "Ember 2 Stove Manual | Technical details",
+   "Ember 2 Stove Manual | Warranty"
   ],
   "offer_person": false,
   "right_source": false

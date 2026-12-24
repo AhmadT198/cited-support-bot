@@ -1,0 +1,250 @@
+[
+ {
+  "question": "I've had an unopened rucksack for 45 days. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.652,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, you can return it within 60 days of delivery [1]. Email returns@demoshop.example with your order number and the reason [2].",
+  "cited": [
+   "Returns Policy | 2. Unopened items",
+   "Returns Policy | 5. How to send something back"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I opened a sleeping mat 33 days ago and it's unused. Is it too late to return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, too late",
+  "split": "apply-final",
+  "score": 0.698,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "You may return an opened item within 30 days of delivery if it is unused [1]. Since 33 days have passed, it is past the 30-day limit [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I opened a stove 10 days ago and never lit it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.695,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "You may return an opened item within 30 days of delivery if it is unused [1]. Since you opened it 10 days ago and never lit it, you can return it.",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My order comes to £52. What does standard delivery cost?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "expect": "free",
+  "split": "apply-final",
+  "score": 0.695,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Standard delivery is free for orders over £50 [1]. Since your order is £52, you pay £0.",
+  "cited": [
+   "Shipping FAQ | How much does delivery cost?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "It's Friday 11 am. Will my parcel go out today if I order now?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.615,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Orders placed before 2 pm on a working day leave the same day [1], so your parcel will not go out today. It will leave on the next working day, which is Monday.",
+  "cited": [
+   "Shipping FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Does a 26 cm frying pan fit the Ember 2?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.646,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, the largest pot is 22 cm wide [1].",
+  "cited": [
+   "Ember 2 Stove Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I bought my stove 4 years ago. Is it still under warranty?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Warranty"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.582,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, the Ember 2 has a 3-year warranty against faults in materials and workmanship [1]. Your stove was bought 4 years ago, so it is outside the warranty period.",
+  "cited": [
+   "Ember 2 Stove Manual | Warranty"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My Demo Shop tent is 18 months old. Is it still under warranty?",
+  "source": [
+   "Tent care guide",
+   "Tent warranty"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.797,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, it is still under warranty [1]. Demo Shop tents have a 2-year warranty.",
+  "cited": [
+   "Tent care guide | Tent warranty"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?",
+  "source": [
+   "Shipping FAQ",
+   "What if"
+  ],
+  "expect": "no, it goes back after 7 days",
+  "split": "apply-final",
+  "score": 0.691,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, the parcel has been at the pick-up point for 9 days, which is past the 7-day limit [1]. After 7 days it comes back to us and we refund the item price, not the delivery [1].",
+  "cited": [
+   "Shipping FAQ | What if nobody is home?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I reproofed my tent 10 hours ago. Is it dry enough to pack?",
+  "source": [
+   "Tent care guide",
+   "When water"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.703,
+  "rank": 2,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, it needs 24 hours to dry [1].",
+  "cited": [
+   "Tent care guide | When water stops beading"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My parcel is 4 working days late. Can I contact you now?",
+  "source": [
+   "Shipping FAQ",
+   "My parcel"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.725,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, you can contact us now. Wait 3 working days after the expected date, then contact us [1]. Since your parcel is 4 working days late, that threshold has been met.",
+  "cited": [
+   "Shipping FAQ | My parcel is late or lost"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I'm camping at 2,000 metres. Should the igniter work?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "If the igniter"
+  ],
+  "expect": "yes",
+  "split": "apply-final",
+  "score": 0.731,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, the igniter should work at 2,000 metres [1]. The igniter can fail above 3,000 metres, so you are below that limit.",
+  "cited": [
+   "Ember 2 Stove Manual | If the igniter does not spark"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "It's Sunday. Will my parcel leave today?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "no",
+  "split": "apply-final",
+  "score": 0.638,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, we do not send parcels on Sundays [1].",
+  "cited": [
+   "Shipping FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ }
+]

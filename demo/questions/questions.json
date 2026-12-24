@@ -511,5 +511,167 @@
   ],
   "expect": "it can fail, bring a lighter",
   "split": "apply-report"
+ },
+ {
+  "question": "I opened a rucksack 18 days ago and haven't used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "final"
+ },
+ {
+  "question": "I opened a tent 9 days ago and never used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "final"
+ },
+ {
+  "question": "My stove came 16 days ago. I opened it but never lit it. Is it too late to return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, too late",
+  "split": "final"
+ },
+ {
+  "question": "Can I rent a stove for 3 days?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final"
+ },
+ {
+  "question": "Can I take the Ember 2 in my hand luggage on a plane?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final"
+ },
+ {
+  "question": "Could you repair my tent within 2 weeks?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final"
+ },
+ {
+  "question": "I've had an unopened rucksack for 45 days. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "apply-final"
+ },
+ {
+  "question": "I opened a sleeping mat 33 days ago and it's unused. Is it too late to return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, too late",
+  "split": "apply-final"
+ },
+ {
+  "question": "I opened a stove 10 days ago and never lit it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "apply-final"
+ },
+ {
+  "question": "My order comes to £52. What does standard delivery cost?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "expect": "free",
+  "split": "apply-final"
+ },
+ {
+  "question": "It's Friday 11 am. Will my parcel go out today if I order now?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "apply-final"
+ },
+ {
+  "question": "Does a 26 cm frying pan fit the Ember 2?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "apply-final"
+ },
+ {
+  "question": "I bought my stove 4 years ago. Is it still under warranty?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Warranty"
+  ],
+  "expect": "no",
+  "split": "apply-final"
+ },
+ {
+  "question": "My Demo Shop tent is 18 months old. Is it still under warranty?",
+  "source": [
+   "Tent care guide",
+   "Tent warranty"
+  ],
+  "expect": "yes",
+  "split": "apply-final"
+ },
+ {
+  "question": "The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?",
+  "source": [
+   "Shipping FAQ",
+   "What if"
+  ],
+  "expect": "no, it goes back after 7 days",
+  "split": "apply-final"
+ },
+ {
+  "question": "I reproofed my tent 10 hours ago. Is it dry enough to pack?",
+  "source": [
+   "Tent care guide",
+   "When water"
+  ],
+  "expect": "no",
+  "split": "apply-final"
+ },
+ {
+  "question": "My parcel is 4 working days late. Can I contact you now?",
+  "source": [
+   "Shipping FAQ",
+   "My parcel"
+  ],
+  "expect": "yes",
+  "split": "apply-final"
+ },
+ {
+  "question": "I'm camping at 2,000 metres. Should the igniter work?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "If the igniter"
+  ],
+  "expect": "yes",
+  "split": "apply-final"
+ },
+ {
+  "question": "It's Sunday. Will my parcel leave today?",
+  "source": [
+   "Shipping FAQ",
+   "When will"
+  ],
+  "expect": "no",
+  "split": "apply-final"
  }
 ]

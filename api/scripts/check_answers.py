@@ -2,7 +2,8 @@
 
     uv run python scripts/check_answers.py tune --search   scores only, no model calls
     uv run python scripts/check_answers.py tune            real answers, saved in ../demo/results
-    ... tune --backup                                      the backup model on its own
+    ... tune --gemma                                       the first backup on its own
+    ... tune --backup                                      Nemotron, the second, on its own
 """
 
 import json
@@ -32,8 +33,10 @@ def main() -> None:
     db.migrate()
     embedder = make_embedder()
     library.seed(db, embedder)
-    backup = "--backup" in sys.argv
-    models = demo.MODELS[1:] if backup else demo.MODELS
+    gemini, gemma, nemotron = demo.MODELS
+    alone = {"--gemma": (gemma, "-gemma"), "--backup": (nemotron, "-backup")}
+    model, suffix = next((v for k, v in alone.items() if k in sys.argv), (None, ""))
+    models = (model,) if model else demo.MODELS
     bot = Bot(db, embedder, demo.PROMPT, models, min_score=demo.MIN_SCORE)
     ws = db.new_sandbox()["id"]
     if split.startswith("apply"):
@@ -47,12 +50,12 @@ def main() -> None:
                      and p.heading.startswith(src[1])), None)
         out = {**q, "score": round(found[0].score, 3), "rank": rank}
         if not search_only:
-            if not backup:
-                time.sleep(4)  # Gemini's free tier refuses faster questions
+            if model is not gemma:
+                time.sleep(4)  # Gemini's and NVIDIA's free tiers refuse faster questions
             r = bot.reply(db.new_conversation(ws, "web"), q["question"])
-            model = db.one("SELECT model FROM cited.messages WHERE id = %s", r["id"])["model"]
+            wrote = db.one("SELECT model FROM cited.messages WHERE id = %s", r["id"])["model"]
             cited = [f"{c['title']} | {c['heading']}" for c in r["citations"]]
-            out |= {"kind": r["kind"], "model": model, "answer": r["text"], "cited": cited,
+            out |= {"kind": r["kind"], "model": wrote, "answer": r["text"], "cited": cited,
                     "offer_person": r["offer_person"],
                     "right_source": bool(src) and any(c.startswith(" | ".join(src))
                                                       for c in cited)}
@@ -70,8 +73,8 @@ def main() -> None:
     if not search_only:
         out = HERE / "demo/results"
         out.mkdir(exist_ok=True)
-        name = split + ("-backup" if backup else "")
-        (out / f"{name}.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
+        (out / f"{split}{suffix}.json").write_text(
+            json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
     db.run("DELETE FROM cited.workspaces WHERE id = %s", ws)
     db.pool.close()
 

@@ -25,6 +25,13 @@ STARTS = ("date_trunc(%s, now() AT TIME ZONE 'America/Los_Angeles') "
           "AT TIME ZONE 'America/Los_Angeles'")
 
 
+def clock(period: str) -> tuple[str, str]:
+    """SQL for the start of the period, and its unit. A "utc day" starts at midnight UTC."""
+    if period == "utc day":
+        return STARTS.replace("America/Los_Angeles", "UTC"), "day"
+    return STARTS, period
+
+
 class NotFound(LookupError):
     pass
 
@@ -132,17 +139,19 @@ class Database:
         """Count one use. Returns 0 if it is allowed, or the seconds until there is room again.
 
         One statement, so uses at the same moment can't both take the last place. Days change at
-        midnight in California, when Gemini's free requests start again.
+        midnight in California, when Gemini's free requests start again. A "utc day" follows
+        Cloudflare.
         """
+        starts, unit = clock(period)
         row = limit > 0 and self.one(f"""
-            INSERT INTO cited.usage AS u (key, starts_at, used) VALUES (%s, {STARTS}, 1)
+            INSERT INTO cited.usage AS u (key, starts_at, used) VALUES (%s, {starts}, 1)
             ON CONFLICT (key, starts_at) DO UPDATE SET used = u.used + 1 WHERE u.used < %s
-            RETURNING used""", key, period, limit)
+            RETURNING used""", key, unit, limit)
         if row:
             return 0
         return self.one(f"""SELECT greatest(1, ceil(extract(epoch FROM
-            {STARTS} + %s::interval - now())))::int AS s""",
-                        period, f"1 {period}")["s"]
+            {starts} + %s::interval - now())))::int AS s""",
+                        unit, f"1 {unit}")["s"]
 
     def take(self, wanted: Sequence[tuple[str, int]]) -> tuple[int | None, object]:
         """Count one use of every (key, limit) today, or of none of them.
@@ -166,8 +175,9 @@ class Database:
                  "AND used > 0", list(keys), day)
 
     def used(self, key: str, period: str) -> int:
-        row = self.one(f"SELECT used FROM cited.usage WHERE key = %s AND starts_at = {STARTS}",
-                       key, period)
+        starts, unit = clock(period)
+        row = self.one(f"SELECT used FROM cited.usage WHERE key = %s AND starts_at = {starts}",
+                       key, unit)
         return row["used"] if row else 0
 
     # ------------------------------------------------------------ documents

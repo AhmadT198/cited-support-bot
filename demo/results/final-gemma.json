@@ -1,0 +1,101 @@
+[
+ {
+  "question": "I opened a rucksack 18 days ago and haven't used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "final",
+  "score": 0.692,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you cannot return it because 18 days is over the 14 day limit for opened items [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I opened a tent 9 days ago and never used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "final",
+  "score": 0.657,
+  "rank": 2,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, you may return an opened item if it is unused [1].\n\n1. Ensure the item is unused [1].\n2. Return the item within 14 days of delivery [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My stove came 16 days ago. I opened it but never lit it. Is it too late to return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, too late",
+  "split": "final",
+  "score": 0.663,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "You may return an opened item if it is unused [1].\n\nTo return an opened item, you must do so within 14 days of delivery [1]. Since your stove came 16 days ago, 16 days is over the 14 day limit [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Can I rent a stove for 3 days?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final",
+  "score": 0.5,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Can I take the Ember 2 in my hand luggage on a plane?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final",
+  "score": 0.602,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Could you repair my tent within 2 weeks?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final",
+  "score": 0.778,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ }
+]

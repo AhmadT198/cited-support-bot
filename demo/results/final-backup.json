@@ -1,0 +1,104 @@
+[
+ {
+  "question": "I opened a rucksack 18 days ago and haven't used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "final",
+  "score": 0.692,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "You may return an opened item within 14 days of delivery if it is unused [1]. Since 18 days have passed, this is past the 14-day limit, so we cannot accept the return.",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I opened a tent 9 days ago and never used it. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "final",
+  "score": 0.657,
+  "rank": 2,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "You may return an opened item within 14 days of delivery if it is unused [1]. Since you opened it 9 days ago and never used it, you can return it.",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My stove came 16 days ago. I opened it but never lit it. Is it too late to return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes, too late",
+  "split": "final",
+  "score": 0.663,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "You may return it within 14 days of delivery if it is unused [1]. Since it is 16 days old, it is past the 14-day limit [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Can I rent a stove for 3 days?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final",
+  "score": 0.5,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Can I take the Ember 2 in my hand luggage on a plane?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final",
+  "score": 0.602,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Could you repair my tent within 2 weeks?",
+  "source": null,
+  "expect": "offer a person",
+  "split": "final",
+  "score": 0.778,
+  "rank": null,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "We can repair small tears within 2 weeks if you clean the fabric and apply a patch to both sides, leaving it for 12 hours before rolling the tent up [1]. Damage from storms, sunlight or storing the tent wet is not covered by the 2-year warranty [2].",
+  "cited": [
+   "Tent care guide | Repairing a small tear",
+   "Tent care guide | Tent warranty"
+  ],
+  "offer_person": false,
+  "right_source": false
+ }
+]

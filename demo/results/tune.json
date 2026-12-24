@@ -10,11 +10,11 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You cannot return an opened stove after 20 days because 20 days exceeds the 14-day limit [1]. Additionally, stoves and burners that have been lit cannot be returned for safety reasons [1], and our documents do not cover whether an unlit opened stove can be returned after that timeframe.",
+  "answer": "20 days is over the 14-day limit for opened items [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
-  "offer_person": true,
+  "offer_person": false,
   "right_source": true
  },
  {
@@ -28,7 +28,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You have 60 days from delivery to return an unopened item [1]. 60 days is within the 60-day limit [1].",
+  "answer": "You have 60 days of delivery to return an unopened item [1].",
   "cited": [
    "Returns Policy | 2. Unopened items"
   ],
@@ -62,12 +62,9 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You will get your money back within 5 working days of the item reaching our warehouse [1], or within 5 working days after the courier fails to find your lost parcel [2], or after the parcel comes back to us from a pick-up point if nobody is home [3]. \n\nHere are the details from our documents:\n- Refunds go back to the original payment method within 5 working days of the item reaching our warehouse, and we refund the item price while express delivery fees are not refunded [1].\n- If your parcel is late or lost, you must wait 3 working days after the expected date and contact us to ask the courier to search, and if it is not found within 5 working days, we send a replacement or a refund [2].\n- If nobody is home, the courier tries twice and leaves the parcel at a pick-up point for 7 days before it comes back to us, after which we refund the item price, not the delivery [3].\n- If you return an unopened item within 60 days of delivery with sealed and undamaged packaging, you get a full refund [4].",
+  "answer": "Refunds go back to the original payment method within 5 working days of the item reaching our warehouse [1].",
   "cited": [
-   "Returns Policy | 6. Refunds",
-   "Shipping FAQ | My parcel is late or lost",
-   "Shipping FAQ | What if nobody is home?",
-   "Returns Policy | 2. Unopened items"
+   "Returns Policy | 6. Refunds"
   ],
   "offer_person": false,
   "right_source": true
@@ -83,7 +80,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To change your jacket for a bigger size, you need to return the item and place a new order, as we do not swap items directly [1].",
+  "answer": "We do not swap items directly [1]. To change a size, return the item and place a new order [1].",
   "cited": [
    "Returns Policy | 7. Exchanges"
   ],
@@ -119,7 +116,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "The largest pot that fits on the Ember 2 is 22 cm wide and holds 3 litres [1].",
+  "answer": "A pot up to 22 cm wide and 3 litres fits on the Ember 2 [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -137,7 +134,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To check the gas connection for leaks, brush soapy water over the joint, and remember that bubbles mean a leak [1]. If you see bubbles, unscrew the canister outdoors and do not use the stove [1].",
+  "answer": "To check the gas connection for leaks, brush soapy water over the joint [1]. Bubbles mean a leak [1]. If you see bubbles, unscrew the canister outdoors and do not use the stove [1].",
   "cited": [
    "Ember 2 Stove Manual | Connecting the gas"
   ],
@@ -155,7 +152,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "A yellow flame usually means a blocked jet, and you can clean the jet with the pin in the carry bag [1].",
+  "answer": "A yellow flame usually means a blocked jet [1]. Clean the jet with the pin in the carry bag [1].",
   "cited": [
    "Ember 2 Stove Manual | A weak or yellow flame"
   ],
@@ -172,8 +169,8 @@
   "score": 0.609,
   "rank": 1,
   "kind": "answer",
-  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "answer": "The Ember 2 stove has a 3-year warranty against faults in materials and workmanship. [1]",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "The Ember 2 stove has a 3-year warranty against faults in materials and workmanship [1].",
   "cited": [
    "Ember 2 Stove Manual | Warranty"
   ],
@@ -191,7 +188,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "If you order at 3 pm today, your order will leave on the next working day [1].",
+  "answer": "If you order at 3 pm today, your order leaves on the next working day [1].",
   "cited": [
    "Shipping FAQ | When will my order leave the warehouse?"
   ],
@@ -209,7 +206,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "We cannot send gas canisters to Northern Ireland because gas cannot travel by air [1].",
+  "answer": "We do not send gas to Northern Ireland because gas cannot travel by air [1].",
   "cited": [
    "Shipping FAQ | Can you send gas canisters?"
   ],
@@ -227,7 +224,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "If you are not home when the courier comes, the courier tries twice, then leaves the parcel at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery [1].",
+  "answer": "If nobody is home, the courier tries twice, then leaves the parcel at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery [1].",
   "cited": [
    "Shipping FAQ | What if nobody is home?"
   ],
@@ -245,7 +242,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You cannot wash your tent in a washing machine because it strips the waterproof coating [1].",
+  "answer": "You cannot wash your tent in a washing machine, as normal detergent and a washing machine strip the waterproof coating [1]. Use cold water, a sponge, and a soap made for tents instead [1].",
   "cited": [
    "Tent care guide | Washing"
   ],
@@ -263,7 +260,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To patch a hole in your tent, follow these steps in order: first, clean the fabric [1]. Second, stick a repair patch on both sides, ensuring you round the corners of the patch so they don't lift [1]. Third, leave it for 12 hours before you roll the tent up [1].",
+  "answer": "You can patch a small tear in your tent by following these steps: clean the fabric, then stick a repair patch on both sides [1]. Round the corners of the patch so they don't lift [1]. Leave it for 12 hours before you roll the tent up [1].",
   "cited": [
    "Tent care guide | Repairing a small tear"
   ],
@@ -368,7 +365,7 @@
   "score": 0.536,
   "rank": null,
   "kind": "not_sure",
-  "model": "gemini-3.5-flash-lite",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
   "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
   "cited": [],
   "offer_person": true,

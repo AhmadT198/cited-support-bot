@@ -1,0 +1,429 @@
+[
+ {
+  "question": "I lit my stove once, can I still send it back?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "split": "report",
+  "score": 0.572,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you cannot return the stove because stoves and burners that have been lit cannot be returned for safety reasons [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Who pays for the postage when I return something?",
+  "source": [
+   "Returns Policy",
+   "4."
+  ],
+  "split": "report",
+  "score": 0.716,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "The customer pays for return postage [1]. If an item arrives damaged or we sent the wrong one, we email a prepaid label within one working day [1].",
+  "cited": [
+   "Returns Policy | 4. Return postage"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "How do I get a return code?",
+  "source": [
+   "Returns Policy",
+   "5."
+  ],
+  "split": "report",
+  "score": 0.646,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "To get a return code, you must email returns@demoshop.example with your order number and the reason [1].",
+  "cited": [
+   "Returns Policy | 5. How to send something back"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Do I get the express delivery fee refunded?",
+  "source": [
+   "Returns Policy",
+   "6."
+  ],
+  "split": "report",
+  "score": 0.648,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you do not get the express delivery fee refunded [1]. Express delivery fees are not refunded [1]. If a parcel is left at a pick-up point and returned to us after 7 days, we refund the item price, not the delivery [2].",
+  "cited": [
+   "Returns Policy | 6. Refunds",
+   "Shipping FAQ | What if nobody is home?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "can i return a gift card",
+  "source": [
+   "Returns Policy",
+   "8."
+  ],
+  "split": "report",
+  "score": 0.714,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, gift cards cannot be returned or exchanged for cash [1].",
+  "cited": [
+   "Returns Policy | 8. Sale items and gift cards"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "How heavy is the stove?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "split": "report",
+  "score": 0.625,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "The Ember 2 stove weighs 385 g with windshield [1].",
+  "cited": [
+   "Ember 2 Stove Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Which gas canister do I need?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Technical"
+  ],
+  "split": "report",
+  "score": 0.507,
+  "rank": 5,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "You need EN 417 threaded canisters with a butane-propane mix [1].",
+  "cited": [
+   "Ember 2 Stove Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "The igniter clicks but there is no spark",
+  "source": [
+   "Ember 2 Stove Manual",
+   "If the igniter"
+  ],
+  "split": "report",
+  "score": 0.779,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "To fix an igniter that does not spark, follow these steps:\n\n1. Dry the electrode with a cloth [1].\n2. Check that the tip of the electrode is 4 mm from the burner [1].\n\nThe igniter can fail above 3,000 metres [1]. A long match or a lighter works at any height [1].",
+  "cited": [
+   "Ember 2 Stove Manual | If the igniter does not spark"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Is the Ember 2 dishwasher safe?",
+  "source": [
+   "Ember 2 Stove Manual",
+   "Cleaning"
+  ],
+  "split": "report",
+  "score": 0.649,
+  "rank": 5,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you must not put any part of the stove in a dishwasher [1].",
+  "cited": [
+   "Ember 2 Stove Manual | Cleaning and storage"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "How much is standard delivery?",
+  "source": [
+   "Shipping FAQ",
+   "How much"
+  ],
+  "split": "report",
+  "score": 0.669,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Standard delivery costs £3.95 [1]. It is free if your order is over £50 [1].",
+  "cited": [
+   "Shipping FAQ | How much does delivery cost?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Do you ship to Germany?",
+  "source": [
+   "Shipping FAQ",
+   "Do you deliver"
+  ],
+  "split": "report",
+  "score": 0.527,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, we deliver to Germany [1]. Delivery to Germany takes 5 to 8 working days and costs £14.95 [1]. You may have to pay import tax, which we cannot estimate [1].",
+  "cited": [
+   "Shipping FAQ | Do you deliver outside the UK?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "I typed the wrong address, can I fix it?",
+  "source": [
+   "Shipping FAQ",
+   "Can I change"
+  ],
+  "split": "report",
+  "score": 0.525,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "You can change the delivery address until the parcel leaves the warehouse [1]. \n\n1. Reply to your confirmation email with the new address [1]. \n\nIf the parcel has already left the warehouse, we cannot redirect it [1].",
+  "cited": [
+   "Shipping FAQ | Can I change the delivery address?"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "My package never showed up",
+  "source": [
+   "Shipping FAQ",
+   "My parcel"
+  ],
+  "split": "report",
+  "score": 0.538,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Wait 3 working days after the expected date, then contact us [1]. We will ask the courier to search [1]. If it is not found within 5 working days, we send a replacement or a refund [1].",
+  "cited": [
+   "Shipping FAQ | My parcel is late or lost"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Water no longer runs off my tent, what should I do?",
+  "source": [
+   "Tent care guide",
+   "When water"
+  ],
+  "split": "report",
+  "score": 0.62,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "You should reproof the outer tent [1].\n\n1. Spray reproof on a clean, damp tent [1].\n2. Let it dry for 24 hours [1].\n\nThis should be done about once a year, or when water soaks in instead of forming drops [1].",
+  "cited": [
+   "Tent care guide | When water stops beading"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Do I need to seal the seams on a new tent?",
+  "source": [
+   "Tent care guide",
+   "Before your"
+  ],
+  "split": "report",
+  "score": 0.694,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you do not need to seal the seams because our tents come with seams already taped [1].",
+  "cited": [
+   "Tent care guide | Before your first trip"
+  ],
+  "offer_person": false,
+  "right_source": true
+ },
+ {
+  "question": "Do you price match other camping shops?",
+  "source": null,
+  "split": "report",
+  "score": 0.361,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Is the Ember 2 available in red?",
+  "source": null,
+  "split": "report",
+  "score": 0.594,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Do you have a student discount?",
+  "source": null,
+  "split": "report",
+  "score": 0.338,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "How many people fit in your largest tent?",
+  "source": null,
+  "split": "report",
+  "score": 0.48,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Do you repair rucksacks?",
+  "source": null,
+  "split": "report",
+  "score": 0.431,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Can I pay with PayPal?",
+  "source": null,
+  "split": "report",
+  "score": 0.336,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "How long do your sleeping bags last?",
+  "source": null,
+  "split": "report",
+  "score": 0.45,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Can you deliver to Australia by Friday for a wedding gift with a handwritten card?",
+  "source": null,
+  "split": "report",
+  "score": 0.458,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "How do I light a campfire in the rain?",
+  "source": null,
+  "split": "report",
+  "score": 0.443,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "Can you write my history essay?",
+  "source": null,
+  "split": "report",
+  "score": 0.193,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "How do I reset my Netflix password?",
+  "source": null,
+  "split": "report",
+  "score": 0.267,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ },
+ {
+  "question": "What's the weather in Wales this weekend?",
+  "source": null,
+  "split": "report",
+  "score": 0.336,
+  "rank": null,
+  "kind": "not_sure",
+  "model": null,
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false
+ }
+]

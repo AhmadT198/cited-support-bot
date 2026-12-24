@@ -31,6 +31,8 @@ class Limits:
     all_requests_day: int = 60  # everyone together, so the support group can't be flooded
     live_sandboxes: int = 200  # each is a copy of the shop, and the free database is small
     gemini_day: int = 350  # of 500 free ones; ask-your-data uses the same key
+    # About half of Cloudflare's free units, because search needs them too. Per UTC day.
+    cloudflare_day: int = 600
     nvidia_day: int = 1000
 
     @classmethod
@@ -66,20 +68,25 @@ class NoBudget(ValueError):
 class BudgetedModel(Model):
     db: Database | None = None
     per_day: int = 0
+    period: str = "day"
 
     def ask(self, system: str, user: str, timeout_s: float) -> Reply:
-        if self.db.spend(f"ai:{self.name}", "day", self.per_day):
+        if self.db.spend(f"ai:{self.name}", self.period, self.per_day):
             raise NoBudget(self.name)
         return super().ask(system, user, timeout_s)
 
     def used_up(self) -> bool:
-        return self.db.used(f"ai:{self.name}", "day") >= self.per_day
+        return self.db.used(f"ai:{self.name}", self.period) >= self.per_day
 
 
 def budgeted(models: Sequence[Model], db: Database, limits: Limits) -> tuple[BudgetedModel, ...]:
-    per_day = {"gemini": limits.gemini_day, "nvidia": limits.nvidia_day}
+    # Each day must start when the provider's does, or two of ours could fall into one of theirs
+    per_day = {"gemini": (limits.gemini_day, "day"),
+               "cloudflare": (limits.cloudflare_day, "utc day"),
+               "nvidia": (limits.nvidia_day, "day")}
     return tuple(BudgetedModel(**{f.name: getattr(m, f.name) for f in fields(m)}, db=db,
-                               per_day=per_day[m.backend]) for m in models)
+                               per_day=per_day[m.backend][0], period=per_day[m.backend][1])
+                 for m in models)
 
 
 class Allowance:

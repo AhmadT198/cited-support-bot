@@ -10,7 +10,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You cannot return your stove because stoves and burners that have been lit cannot be returned for safety reasons [1].",
+  "answer": "When it is unused, you may return an opened item within 14 days of delivery [1]. Stoves and burners that have been lit cannot be returned, for safety reasons [1].",
   "cited": [
    "Returns Policy | 3. Opened items"
   ],
@@ -28,7 +28,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "The customer pays for return postage, except if an item arrives damaged or we sent the wrong one, in which case we email a prepaid label within one working day [1].",
+  "answer": "The customer pays for return postage [1]. If an item arrives damaged or we sent the wrong one, we email a prepaid label within one working day [1].",
   "cited": [
    "Returns Policy | 4. Return postage"
   ],
@@ -46,7 +46,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To get a return code, email returns@demoshop.example with your order number and the reason, and we will reply with a return code [1].",
+  "answer": "To get a return code, email returns@demoshop.example with your order number and the reason, and we reply with a return code [1].",
   "cited": [
    "Returns Policy | 5. How to send something back"
   ],
@@ -64,7 +64,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You do not get express delivery fees refunded [1].",
+  "answer": "Express delivery fees are not refunded [1].",
   "cited": [
    "Returns Policy | 6. Refunds"
   ],
@@ -100,7 +100,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "The Ember 2 stove weighs 385 g with the windshield [1].",
+  "answer": "The Ember 2 stove weighs 385 g with windshield [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -118,7 +118,7 @@
   "rank": 5,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You need an EN 417 threaded canister with a butane-propane mix [1].",
+  "answer": "You need EN 417 threaded canisters, butane-propane mix [1].",
   "cited": [
    "Ember 2 Stove Manual | Technical details"
   ],
@@ -136,7 +136,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To fix an igniter that does not spark, dry the electrode with a cloth and check that its tip is 4 mm from the burner [1]. The igniter can fail above 3,000 metres, but a long match or a lighter works at any height [1].",
+  "answer": "To fix an igniter that clicks without sparking, dry the electrode with a cloth and check that its tip is 4 mm from the burner [1]. The igniter can fail above 3,000 metres [1]. A long match or a lighter works at any height [1].",
   "cited": [
    "Ember 2 Stove Manual | If the igniter does not spark"
   ],
@@ -154,7 +154,7 @@
   "rank": 5,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "No, the Ember 2 is not dishwasher safe [1]. Do not put any part in a dishwasher [1].",
+  "answer": "Do not put any part in a dishwasher [1].",
   "cited": [
    "Ember 2 Stove Manual | Cleaning and storage"
   ],
@@ -190,7 +190,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "Yes, we deliver to Germany [1]. Delivery to Germany takes 5 to 8 working days and costs £14.95, and you may have to pay import tax, which we cannot estimate [1].",
+  "answer": "Yes, we deliver to Germany [1].",
   "cited": [
    "Shipping FAQ | Do you deliver outside the UK?"
   ],
@@ -208,7 +208,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "You can change the delivery address if the parcel has not left the warehouse yet [1]. \n\nTo change it, reply to your confirmation email with the new address [1]. If the parcel has already left the warehouse, it cannot be redirected [1].",
+  "answer": "You can change the delivery address until the parcel leaves the warehouse [1]. Reply to your confirmation email with the new address [1]. After that we cannot redirect it [1].",
   "cited": [
    "Shipping FAQ | Can I change the delivery address?"
   ],
@@ -226,7 +226,7 @@
   "rank": 1,
   "kind": "answer",
   "model": "gemini-3.5-flash-lite",
-  "answer": "To solve your problem with a missing package, please follow these steps:\n\n1. Wait 3 working days after the expected date, then contact us [1].\n2. We will ask the courier to search, and if it is not found within 5 working days, we send a replacement or a refund [1].",
+  "answer": "We ask that you wait 3 working days after the expected date, then contact us [1]. We ask the courier to search [1]. If it is not found within 5 working days, we send a replacement or a refund [1].",
   "cited": [
    "Shipping FAQ | My parcel is late or lost"
   ],

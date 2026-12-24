@@ -41,7 +41,7 @@
   <div class="scroll">
   <svg viewBox="0 0 1120 640" role="img" aria-labelledby="system-design-title system-design-desc">
     <title id="system-design-title">Cited Support Bot: system design</title>
-    <desc id="system-design-desc">A browser uses the website and Telegram sends messages to the bot service, both planned for Vercel; the service gets search vectors from Cloudflare, answers from Gemini or Nemotron, and keeps everything in Supabase Postgres, while a GitHub job cleans up every 6 hours.</desc>
+    <desc id="system-design-desc">A browser uses the website and Telegram sends messages to the bot service, both planned for Vercel; the service gets search vectors from Cloudflare, answers from Gemini, Gemma or Nemotron, and keeps everything in Supabase Postgres, while a GitHub job cleans up every 6 hours.</desc>
     <defs>
       <marker id="system-design-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6072"/></marker>
       <marker id="system-design-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf4520"/></marker>
@@ -94,8 +94,8 @@
       <text class="tag" x="332" y="59">CLOUDFLARE</text><text class="name" x="332" y="81">Turnstile and Workers AI</text>
       <text class="sub" x="332" y="102">Robot check; search model</text>
       <rect x="720" y="40" width="368" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
-      <text class="tag" x="732" y="59">GOOGLE, THEN NVIDIA</text><text class="name" x="732" y="81">AI models</text>
-      <text class="sub" x="732" y="102">Gemini 350 calls a day, Nemotron 1,000</text>
+      <text class="tag" x="732" y="59">GOOGLE, CLOUDFLARE, NVIDIA</text><text class="name" x="732" y="81">AI models</text>
+      <text class="sub" x="732" y="102">Calls a day: Gemini 350, Gemma 600, Nemotron 1,000</text>
       <rect x="752" y="384" width="336" height="144" rx="6" fill="#fff" stroke="#d6d7dc"/>
       <text class="tag" x="764" y="403">SUPABASE · PLANNED</text><text class="name" x="764" y="425">PostgreSQL with pgvector</text>
       <text class="sub" x="764" y="446">The shop, and a 60-minute copy per visitor</text>
@@ -116,7 +116,7 @@
     <thead><tr><th>Service</th><th>Sees</th><th>Never sees</th></tr></thead>
     <tbody>
       <tr><td>Cloudflare Workers AI</td><td>New questions, and the text of uploaded documents</td><td>Orders; email addresses typed into a question</td></tr>
-      <tr><td>Gemini or Nemotron</td><td>The question and the 8 closest passages</td><td>Orders; email addresses typed into a question; the rest of the documents</td></tr>
+      <tr><td>Gemini, Gemma (at Cloudflare) or Nemotron</td><td>The question and the 8 closest passages</td><td>Orders; email addresses typed into a question; the rest of the documents</td></tr>
       <tr><td>Telegram</td><td>Its own chats, and requests for a person with the conversation (emails masked) and the contact left</td><td>Website chats where nobody asked for a person</td></tr>
       <tr><td>Supabase</td><td>Everything the bot stores. Emails in messages are masked first; a contact left for a person is kept as typed</td><td>Visitors' internet addresses: only a scrambled form is counted</td></tr>
     </tbody>

@@ -18,6 +18,7 @@ from cited_engine.llm import Reply as Draft
 
 from bot.db import EMAIL, Database, WorkspaceStore
 from bot.guard import Allowance, UsedUp
+from bot.numbers import Checked
 from bot.vectors import SearchDown, SearchUsedUp
 
 log = logging.getLogger("bot")
@@ -122,7 +123,7 @@ class Bot:
                  models: Sequence[Model] = LIVE_MODELS, min_score: float = 0.60,
                  prepared: Sequence[str] = ()):
         self.db, self.embedder, self.prompt = db, embedder, prompt
-        self.models, self.min_score = models, min_score
+        self.models, self.min_score = tuple(Checked(m) for m in models), min_score
         self.prepared = {plain(q): q for q in prepared}
 
     def engine(self, workspace_id: str, models: Sequence[Model] | None = None) -> Engine:

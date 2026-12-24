@@ -95,16 +95,45 @@ APPLY_REPORT = [
      "it can fail, bring a lighter"),
 ]
 
+# Written before the prompt was changed on 23 December 2026, and run once after it was final.
+FINAL = [  # with version 2 of the returns policy
+    ("I opened a rucksack 18 days ago and haven't used it. Can I return it?", R, "3.", "no"),
+    ("I opened a tent 9 days ago and never used it. Can I return it?", R, "3.", "yes"),
+    ("My stove came 16 days ago. I opened it but never lit it. Is it too late to return it?", R,
+     "3.", "yes, too late"),
+    ("Can I rent a stove for 3 days?", None, None, "offer a person"),
+    ("Can I take the Ember 2 in my hand luggage on a plane?", None, None, "offer a person"),
+    ("Could you repair my tent within 2 weeks?", None, None, "offer a person"),
+]
+APPLY_FINAL = [  # with version 3
+    ("I've had an unopened rucksack for 45 days. Can I send it back?", R, "2.", "yes"),
+    ("I opened a sleeping mat 33 days ago and it's unused. Is it too late to return it?", R, "3.",
+     "yes, too late"),
+    ("I opened a stove 10 days ago and never lit it. Can I return it?", R, "3.", "yes"),
+    ("My order comes to £52. What does standard delivery cost?", F, "How much", "free"),
+    ("It's Friday 11 am. Will my parcel go out today if I order now?", F, "When will", "yes"),
+    ("Does a 26 cm frying pan fit the Ember 2?", S, "Technical", "no"),
+    ("I bought my stove 4 years ago. Is it still under warranty?", S, "Warranty", "no"),
+    ("My Demo Shop tent is 18 months old. Is it still under warranty?", T, "Tent warranty", "yes"),
+    ("The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?", F,
+     "What if", "no, it goes back after 7 days"),
+    ("I reproofed my tent 10 hours ago. Is it dry enough to pack?", T, "When water", "no"),
+    ("My parcel is 4 working days late. Can I contact you now?", F, "My parcel", "yes"),
+    ("I'm camping at 2,000 metres. Should the igniter work?", S, "If the igniter", "yes"),
+    ("It's Sunday. Will my parcel leave today?", F, "When will", "no"),
+]
+
 if __name__ == "__main__":
     qs = [{"question": q, "source": [d, h]} for q, d, h in IN]
     qs += [{"question": q, "source": None} for q in OUT]
     for kind in (True, False):  # alternate inside each kind, so both halves look alike
         for i, q in enumerate(x for x in qs if (x["source"] is None) is kind):
             q["split"] = "tune" if i % 2 == 0 else "report"
-    for split, rows in (("apply-tune", APPLY_TUNE), ("apply-report", APPLY_REPORT)):
-        qs += [{"question": q, "source": [d, h], "expect": e, "split": split}
+    for split, rows in (("apply-tune", APPLY_TUNE), ("apply-report", APPLY_REPORT),
+                        ("final", FINAL), ("apply-final", APPLY_FINAL)):
+        qs += [{"question": q, "source": [d, h] if d else None, "expect": e, "split": split}
                for q, d, h, e in rows]
     out = Path(__file__).with_name("questions.json")
     out.write_text(json.dumps(qs, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(len(IN), "answerable,", len(OUT), "not answerable,",
-          len(APPLY_TUNE + APPLY_REPORT), "to apply")
+          len(APPLY_TUNE + APPLY_REPORT), "to apply,", len(FINAL + APPLY_FINAL), "final")

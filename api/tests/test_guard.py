@@ -132,7 +132,8 @@ def test_the_ai_budget_moves_on_to_the_next_model(bot, sandbox, ask_model, db):
 def test_the_live_models_have_a_budget(db):
     from bot import demo
     models = guard.budgeted(demo.MODELS, db, Limits())
-    assert [m.per_day for m in models] == [350, 1000]
+    assert [(m.backend, m.per_day, m.period) for m in models] == [
+        ("gemini", 350, "day"), ("cloudflare", 600, "utc day"), ("nvidia", 1000, "day")]
     assert [(m.name, m.thinking) for m in models] == [(m.name, m.thinking) for m in demo.MODELS]
     assert all(isinstance(m, Model) for m in models)
 
@@ -244,6 +245,15 @@ def test_a_question_goes_back_to_the_day_it_came_from(db):
     a.give_back()
     assert [r["used"] for r in db.all("SELECT used FROM cited.usage WHERE key = %s "
                                       "ORDER BY starts_at", key)] == [0, 1]
+
+
+def test_a_utc_day_follows_cloudflare(db):
+    assert db.spend("cf", "utc day", 1) == 0 and db.used("cf", "utc day") == 1
+    left = db.spend("cf", "utc day", 1)
+    row = db.one("""SELECT starts_at = date_trunc('day', now() AT TIME ZONE 'UTC')
+        AT TIME ZONE 'UTC' AS midnight, extract(epoch FROM starts_at + interval '1 day' - now())
+        AS left FROM cited.usage WHERE key = 'cf'""")
+    assert row["midnight"] and abs(left - float(row["left"])) < 5
 
 
 def test_a_minute_is_a_minute(db):

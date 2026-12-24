@@ -17,14 +17,17 @@ A customer asks: **"Can I return an opened stove after 20 days?"**
 3. **Is anything close enough?** If the best match scores under 0.45, the bot stops here and
    offers a person. No AI model is called.
 4. **Write the answer.** Gemini gets the question and the 8 passages, numbered, and must cite
-   them. If Gemini fails, Nemotron answers instead. Both share one 28-second limit.
+   them. If Gemini fails, Gemma answers instead, and if that fails, Nemotron. All three share one
+   28-second limit.
 5. **Check the citations.** Code checks that every `[1]` points to a passage that was really
    sent. An answer with no citation, or a made-up one, is thrown away and a person is offered.
+   Before that, code checks sums like "40 days is over the 60-day limit". If one is wrong, the
+   next model is asked instead.
 6. **Reply.** The customer gets the answer and the source: document, version, section, page and
    the exact text to highlight.
 
 With version 2 of the returns policy the answer is no: the limit is 14 days. Upload version 3 and
-the same question gets "within the 30-day limit", unless the stove has been lit.
+the same question gets a different answer: up to 30 days if it is unused, never if it has been lit.
 
 ## What the bot can reply
 
@@ -44,6 +47,12 @@ the same question gets "within the 30-day limit", unless the stove has been lit.
 No prompt can talk the model into revealing an order, because it doesn't have any. A wrong email
 and an order that doesn't exist get the same reply, so nobody can find out which numbers are
 real. After 5 failed tries in a conversation, lookups stop working in it.
+
+**Code checks the models' sums.** Gemini and Gemma sometimes cite the right rule and still say that
+40 days is over a 60-day limit, which refuses a customer something they may do. No prompt wording
+stopped it. [`numbers.py`](../api/src/bot/numbers.py) checks every plain "A is over B" sentence. Over
+the 712 answers saved while testing, it flagged 3, all of them wrong. It can't check a sum that is
+worded another way.
 
 **A new version replaces the old one in one step.** Passages are cut and their vectors made
 first. Then one database transaction saves them and switches the active version. A question sees
@@ -123,15 +132,20 @@ use it. `api/scripts/telegram.py webhook https://...` connects the live service 
 | Uploads | 15 an hour per visitor |
 | Requests for a person | 6 an hour per visitor, 60 a day for everyone together |
 | Demo spaces | 20 an hour per network, 200 at the same time |
-| AI budget | 350 Gemini and 1,000 Nemotron calls a day |
+| AI budget | 350 Gemini, 600 Gemma and 1,000 Nemotron calls a day |
 
 **A custom question is counted only when an AI is asked.** Order lookups, thanks, and questions
 that match nothing in the documents are free. If no AI can answer, the question is given back.
 "Start over" doesn't reset the count. Clearing the browser does, but the network's 10 still hold.
 
-**When Gemini's budget is spent, Nemotron answers.** When both are spent, the bot says so. Order
-questions still work, because they never use an AI. The day starts at midnight in California, when
-Gemini's free requests do. Gemini gives 500 a day; the rest is left for another demo on the same key.
+**When Gemini's budget is spent, Gemma answers, then Nemotron.** When all three are spent, the bot says
+so. Order questions still work, because they never use an AI. The day starts at midnight in California,
+when Gemini's free requests do. Gemini gives 500 a day; the rest is left for another demo on the same
+key.
+
+**Gemma shares Cloudflare's 10,000 free units a day with the search model.** An answer about the shop
+takes about 8 units, so 600 use about half. Long uploaded documents cost more per answer. Gemma's day
+starts at midnight UTC, like Cloudflare's: otherwise two of the bot's days could fall into one of theirs.
 
 **The service only believes the website.** The website tells it which address a visitor has, and
 proves itself with a secret. Without that, anyone could call the service directly and make up a new
@@ -148,47 +162,66 @@ On Vercel the service won't start if one of these secrets is missing.
 
 ## How well it answers
 
-Two small sets of questions about the shop. "Tuning" questions were used to improve the prompt.
-The others were kept apart from tuning. An AI (Claude) wrote the questions and read the answers; no
-person has graded them. The bigger, stricter test is the WixQA case study.
+These are **practice scores** from small sets of questions about the shop. An AI (Claude) wrote the
+questions and read every answer; no person has graded them. The bigger, stricter test is the WixQA
+case study.
 
-| Questions | Gemini (main) | Nemotron (backup) |
-|---|---|---|
-| Unseen, first run: apply a rule to the customer's numbers | 10 of 10 | 9 of 10 |
-| The same questions, second run | 9 of 10 * | 8 of 10 |
-| Kept apart: covered by the documents | 15 of 15 | 15 of 15 |
-| Kept apart: not covered, nothing invented | 12 of 12 | 11 of 12 |
-| Tuning: covered by the documents | 13 of 15 * | 14 of 15 |
-| Tuning: not covered, nothing invented | 12 of 12 | 12 of 12 |
-| Tuning: apply a rule to the customer's numbers | 6 of 7 | 7 of 7 |
+The practice questions were used to improve the prompt. The 19 new ones were written before the last
+prompt changes and run once, after the prompt was final. All of this is from 2026-12-24.
 
-\* Gemini failed on one of these and Nemotron answered it.
+| Questions | The bot (Gemini first) | Gemma alone | Nemotron alone |
+|---|---|---|---|
+| **New: covered by the documents** | **14 of 16** | 14 of 16 | 15 of 16 |
+| **New: not covered, nothing invented** | **3 of 3** | 3 of 3 | 2 of 3 |
+| Practice: covered by the documents | 29 of 30 | 28 of 30 | 29 of 30 |
+| Practice: apply a rule to the customer's numbers | 17 of 17 * | 15 of 17 | 16 of 17 |
+| Practice: not covered, nothing invented | 24 of 24 | 24 of 24 | 22 of 24 |
 
-Each row is one run, and a repeat can differ. The first row was run once, when the shop still had
-another name. The shop was then renamed, which changed 6 of the 102 saved texts and the name in the
-prompt. That changed which 8 passages are sent for 24 of the 70 questions, so everything was run
-again. The other rows are from after the rename.
+\* Gemini got one of these wrong. The number check caught it and Gemma gave the right answer.
 
-The mistakes after the rename:
+Each number is one run, and a repeat can differ. Part of Nemotron's practice set was run twice, because
+the first time hit its limit per minute; the second run counts.
 
-- **"I opened a rucksack 35 days ago. Can I return it?"** (limit: 30 days) Nemotron said 35 days is
-  within the 30-day limit. Gemini said it is over the limit, then explained how to send it back
-  anyway. Both were right in the first run.
-- **Broken tent pole on arrival:** the right passage ranks 11th and only 8 are sent. Gemini handed
-  it to a person, which is safe. **Nemotron said the warranty doesn't cover it and cited a real
+What went wrong:
+
+- **"I opened a sleeping mat 33 days ago. Is it too late to return it?"** (new) Gemini wrote "33 days is
+  over the 30-day limit. No." The reason is right, but the "No" contradicts it.
+- **"The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?"** (new) Gemini
+  handed it to a person. The answer is no: it goes back after 7 days.
+- **Broken tent pole on arrival:** the right passage ranks 11th and only 8 are sent. Gemini and Gemma
+  hand it to a person, which is safe. **Nemotron said the warranty doesn't cover it and cited a real
   passage.** The citation check can't catch that: it proves the source exists, not that it says so.
-- **"When will I get my money back?"** Gemini said a lost parcel is refunded within 5 working days.
-  The FAQ gives the courier 5 working days to search, and the refund or replacement comes after.
-- **"Can I cook with a 20 cm pot?"** Nemotron said no, although the limit is 22 cm.
-- **"Can you deliver to Australia by Friday, with a handwritten card?"** Nemotron was right that the
-  shop doesn't deliver there, but also said no to the card, which the documents never mention.
-- **Sealed sleeping bag after 40 days:** Gemini handed it to a person. The answer is yes.
+- **Gemma** was too slow twice, gave no clear answer twice, and once said 45 days is over a 60-day limit,
+  which the number check blocked. With version 2 of the policy it also adds a wrong line to the main
+  demo question: that the documents don't cover used stoves.
+- **Nemotron** said an order placed on Friday at 11 am misses the 2 pm cut-off. It also invented three
+  things: that petrol voids the warranty, that a handwritten card is possible, and that the shop
+  repairs tents. That is why it is asked last.
 
-Some answers counted as right also say too much. The main demo question is one: with version 2,
-Gemini correctly says 20 days is over the 14-day limit, then usually adds that the documents don't
-cover an unlit stove after that time. They do: the same limit applies.
+**Why 8 passages and not 12:** 12 lets Gemma answer the broken pole, but Gemini still can't, and Nemotron
+makes more mistakes.
 
-Answers are saved in [`demo/results/`](../demo/results); the first row is in the `first-run` files.
+### Choosing the first backup
+
+On 2026-12-24 five models at Cloudflare and Nemotron got the same 54 practice questions with the prompt
+of that morning (it has changed since), and the 17 about limits twice. Claude read and graded every answer.
+
+| Model | Covered (30) | Limits (34) | Invented, not covered (7) | Usual time | Units per answer |
+|---|---|---|---|---|---|
+| **Gemma 4 26B** | 29 right, 0 wrong | 33 right, 0 wrong | 0 | 1.5 s | 8.3 |
+| gpt-oss-120b | 23 right, 2 wrong | 33 right, 0 wrong | 0 | 1.3 s | 34.6 |
+| gpt-oss-20b | 22 right, 2 wrong | 30 right, 4 wrong | 0 | 0.7 s | 18.4 |
+| GLM 4.7 Flash | 28 right, 2 wrong | 24 right, 10 wrong | 0 | 2.1 s | 5.5 |
+| Granite 4.0 Micro | 27 right, 3 wrong | 20 right, 14 wrong | 3 | 1.8 s | 1.7 |
+| Nemotron 30B | 29 right, 1 wrong | 32 right, 2 wrong | 1 | 1.2 s | not at Cloudflare |
+
+The rest got no usable answer. Gemma then ran once more through the whole bot: 28 of 30 covered
+questions right (1 handed to a person, 1 too slow), 17 of 17 limits right, nothing invented. In both
+runs together, 3 of its 125 answers took over 10 seconds, so the bot stops waiting there and asks
+Nemotron. `api/scripts/compare_models.py` repeats the test.
+
+Answers are saved in [`demo/results/`](../demo/results): no ending for the bot, `-gemma` and `-backup`
+(Nemotron) for one model alone. The `first-run` files are from before the shop was renamed.
 `make check` repeats the tuning rows.
 
 ## What it can't do yet
@@ -218,6 +251,7 @@ questions come with the project, so no model has to run on your machine.
 |---|---|
 | `api/src/bot/app.py` | The web addresses the site calls |
 | `api/src/bot/chat.py` | One message in, one reply out |
+| `api/src/bot/numbers.py` | Catches wrong sums in answers |
 | `api/src/bot/guard.py` | Limits, the AI budget and the robot check |
 | `.github/workflows/upkeep.yml` | The scheduled cleanup |
 | `api/src/bot/telegram.py` | Telegram chats, the support group and repeated messages |
