@@ -66,7 +66,7 @@ def test_bold_lines_the_same_size_as_the_text_are_headings():
     ("x.docx", b"not a zip", "can't be opened as a Word"),
     ("x.pdf", b"", "can't be opened"),
     ("x.html", b"<html><body><nav>Menu</nav></body></html>", "No text"),
-    ("x.html", b"a" * (parsing.MAX_BYTES + 1), "larger than 5 MB")])
+    ("x.html", b"a" * (parsing.MAX_BYTES + 1), "larger than 4 MB")])
 def test_a_bad_file_gets_a_clear_message(name, data, message):
     with pytest.raises(BadFile, match=message):
         read(data, name)

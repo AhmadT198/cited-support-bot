@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cited Support Bot · how a question becomes an answer</title>
+<style>
+  :root { --paper: #f5f5f5; --ink: #2d3142; --muted: #5a6072; --rule: #d6d7dc; --accent: #bf4520; --link: #2f5d9e; --sans: Geist, system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+  main { max-width: 1160px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1 { font: 400 32px/1.2 var(--serif); margin: 0 0 8px; text-wrap: balance; }
+  p.lead { margin: 0 0 28px; max-width: 72ch; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  svg { display: block; min-width: 1120px; width: 100%; height: auto; }
+  .name { font: 600 15px var(--sans); fill: var(--ink); }
+  .sub { font: 400 12.5px var(--sans); fill: var(--muted); }
+  .mono { font: 400 12px var(--mono); fill: var(--muted); }
+  .tag { font: 600 10.5px var(--sans); letter-spacing: .04em; fill: var(--muted); }
+  .lbl { font: 400 12px var(--sans); fill: var(--muted); }
+  .lbl.accent { fill: var(--accent); font-weight: 600; }
+  .lbl.link { fill: var(--link); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 24px 0 0; font-size: 14px; }
+  dt { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  dd { margin: 0; color: var(--muted); }
+  .swatch { width: 26px; height: 0; border-top: 2px solid; display: inline-block; }
+  .swatch.dash { border-top-style: dashed; }
+  h2 { font: 600 17px/1.3 var(--sans); margin: 32px 0 8px; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14px; min-width: 640px; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; }
+  code { font: 12.5px var(--mono); }
+  @media print { .scroll { overflow: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>How a question becomes a cited answer</h1>
+  <p class="lead">The website and Telegram reach the same bot code. Orders are handled by code alone. For everything else, an AI writes from the 8 closest passages, and the answer goes out only if every source it cites was really sent to it.</p>
+  <div class="scroll">
+  <svg viewBox="0 64 1120 560" role="img" aria-labelledby="overview-title overview-desc">
+    <title id="overview-title">How a question becomes a cited answer</title>
+    <desc id="overview-desc">Browser questions pass through the website and Telegram messages arrive directly at the service routes, which check limits in Postgres; the bot code finds passages in Postgres using vectors from Cloudflare, an AI model drafts an answer, and a citation check decides whether the customer sees it.</desc>
+    <defs>
+      <marker id="overview-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6072"/></marker>
+      <marker id="overview-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf4520"/></marker>
+      <marker id="overview-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d9e"/></marker>
+    </defs>
+
+    <!-- arrows first, so they sit behind boxes -->
+    <g fill="none" stroke-width="1.6">
+      <path d="M208 124 H270" stroke="#2f5d9e" marker-end="url(#overview-link)"/>
+      <path d="M440 124 H464 Q472 124 472 132 V196 Q472 204 480 204 H502" stroke="#2f5d9e" marker-end="url(#overview-link)"/>
+      <path d="M208 340 H464 Q472 340 472 332 V252 Q472 244 480 244 H502" stroke="#2f5d9e" marker-end="url(#overview-link)"/>
+      <path d="M680 204 H782" stroke="#5a6072" marker-end="url(#overview-muted)"/>
+      <path d="M592 280 V366" stroke="#5a6072" marker-end="url(#overview-muted)"/>
+      <path d="M680 388 H712 Q720 388 720 380 V232 Q720 224 728 224 H782" stroke="#5a6072" marker-end="url(#overview-muted)"/>
+      <path d="M680 412 H736 Q744 412 744 404 V332 Q744 324 752 324 H782" stroke="#2f5d9e" marker-end="url(#overview-link)"/>
+      <path d="M680 444 H782" stroke="#bf4520" stroke-width="2.2" marker-end="url(#overview-accent)"/>
+      <path d="M936 480 V526" stroke="#bf4520" stroke-width="2.2" marker-end="url(#overview-accent)"/>
+      <path d="M784 564 H600 Q592 564 592 556 V498" stroke="#bf4520" stroke-width="2.2" marker-end="url(#overview-accent)"/>
+    </g>
+    <g>
+      <rect x="479" y="139" width="82" height="18" fill="#f5f5f5"/><text class="lbl link" x="482" y="152">with a secret</text>
+      <rect x="229" y="313" width="56" height="18" fill="#f5f5f5"/><text class="lbl link" x="232" y="326">webhook</text>
+      <rect x="693" y="179" width="40" height="18" fill="#f5f5f5"/><text class="lbl " x="696" y="192">limits</text>
+      <rect x="599" y="333" width="48" height="18" fill="#f5f5f5"/><text class="lbl " x="602" y="346">allowed</text>
+      <rect x="625" y="293" width="88" height="18" fill="#f5f5f5"/><text class="lbl " x="710" y="306" text-anchor="end">orders, search</text>
+      <rect x="695" y="453" width="60" height="18" fill="#f5f5f5"/><text class="lbl accent" x="698" y="466">passages</text>
+      <rect x="943" y="495" width="36" height="18" fill="#f5f5f5"/><text class="lbl accent" x="946" y="508">draft</text>
+      <rect x="633" y="537" width="104" height="18" fill="#f5f5f5"/><text class="lbl accent" x="636" y="550">answer or person</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="32" y="88" width="176" height="72" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="44" y="107">CLIENT</text><text class="name" x="44" y="129">Visitor's browser</text>
+      <rect x="272" y="88" width="168" height="72" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="284" y="107">NEXT.JS</text><text class="name" x="284" y="129">Website</text>
+      <text class="mono" x="284" y="150">web/src/proxy.ts</text>
+      <rect x="32" y="304" width="176" height="72" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="44" y="323">CLIENT</text><text class="name" x="44" y="345">Telegram chat</text>
+      <rect x="504" y="168" width="176" height="112" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="516" y="187">SERVICE</text><text class="name" x="516" y="209">Routes and limits</text>
+      <text class="mono" x="516" y="230">app.py</text>
+      <text class="mono" x="516" y="249">telegram.py</text>
+      <text class="mono" x="516" y="268">guard.py</text>
+      <rect x="504" y="368" width="176" height="128" rx="6" fill="#fff" stroke="#2d3142"/>
+      <text class="tag" x="516" y="387">SERVICE</text><text class="name" x="516" y="409">Bot code</text>
+      <text class="mono" x="516" y="430">chat.py</text>
+      <text class="sub" x="516" y="449">Orders and small talk</text>
+      <text class="sub" x="516" y="468">never reach an AI</text>
+      <rect x="784" y="168" width="304" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="796" y="187">POSTGRES</text><text class="name" x="796" y="209">Shop, copies, chats, counters</text>
+      <text class="sub" x="796" y="230">Search looks only at this visitor's copy</text>
+      <rect x="784" y="288" width="304" height="72" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="796" y="307">CLOUDFLARE</text><text class="name" x="796" y="329">Search model</text>
+      <text class="sub" x="796" y="350">Turns new texts into 768 numbers</text>
+      <rect x="784" y="400" width="304" height="80" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="796" y="419">GOOGLE, THEN NVIDIA</text><text class="name" x="796" y="441">AI model</text>
+      <text class="sub" x="796" y="462">Gemini; Nemotron if it fails</text>
+      <rect x="784" y="528" width="304" height="72" rx="6" fill="#fff" stroke="#bf4520" stroke-width="1.8"/>
+      <text class="tag" x="796" y="547">ENGINE, CODE</text><text class="name" x="796" y="569">Citation check</text>
+      <text class="sub" x="796" y="590">Is every [1] a passage we sent?</text>
+    </g>
+  </svg>
+  </div>
+  <dl>
+    <dt><span class="swatch" style="border-color:#bf4520"></span>Accent</dt><dd>The path every AI-written answer takes. A draft with no source, or a made-up one, is thrown away and a person is offered.</dd>
+    <dt><span class="swatch" style="border-color:#2f5d9e"></span>Blue</dt><dd>Calls over the internet. The website adds a secret, so the service knows who is asking.</dd>
+    <dt><span class="swatch" style="border-color:#5a6072"></span>Grey</dt><dd>The service's own steps and database queries.</dd>
+  </dl>
+  <footer>Drawn from the code as of 2026-12-24. What runs where: <code>system-design.html</code>. File and line references: <code>ARCHITECTURE.md</code>.</footer>
+</main>
+</body>
+</html>

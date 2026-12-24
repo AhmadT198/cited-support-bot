@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cited Support Bot · system design</title>
+<style>
+  :root { --paper: #f5f5f5; --ink: #2d3142; --muted: #5a6072; --rule: #d6d7dc; --accent: #bf4520; --link: #2f5d9e; --sans: Geist, system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+  main { max-width: 1160px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1 { font: 400 32px/1.2 var(--serif); margin: 0 0 8px; text-wrap: balance; }
+  p.lead { margin: 0 0 28px; max-width: 72ch; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  svg { display: block; min-width: 1120px; width: 100%; height: auto; }
+  .name { font: 600 15px var(--sans); fill: var(--ink); }
+  .sub { font: 400 12.5px var(--sans); fill: var(--muted); }
+  .mono { font: 400 12px var(--mono); fill: var(--muted); }
+  .tag { font: 600 10.5px var(--sans); letter-spacing: .04em; fill: var(--muted); }
+  .lbl { font: 400 12px var(--sans); fill: var(--muted); }
+  .lbl.accent { fill: var(--accent); font-weight: 600; }
+  .lbl.link { fill: var(--link); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 24px 0 0; font-size: 14px; }
+  dt { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  dd { margin: 0; color: var(--muted); }
+  .swatch { width: 26px; height: 0; border-top: 2px solid; display: inline-block; }
+  .swatch.dash { border-top-style: dashed; }
+  h2 { font: 600 17px/1.3 var(--sans); margin: 32px 0 8px; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14px; min-width: 640px; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; }
+  code { font: 12.5px var(--mono); }
+  @media print { .scroll { overflow: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cited Support Bot: system design</h1>
+  <p class="lead">What runs where, as planned for the live version. <strong>It isn't live yet:</strong> on 2026-12-24 the website, the service and the database still run on one laptop. Telegram, the search model and the AI models are already the real ones; the robot check has only been tried with Cloudflare's test keys. No AI model runs on our side.</p>
+  <div class="scroll">
+  <svg viewBox="0 0 1120 640" role="img" aria-labelledby="system-design-title system-design-desc">
+    <title id="system-design-title">Cited Support Bot: system design</title>
+    <desc id="system-design-desc">A browser uses the website and Telegram sends messages to the bot service, both planned for Vercel; the service gets search vectors from Cloudflare, answers from Gemini or Nemotron, and keeps everything in Supabase Postgres, while a GitHub job cleans up every 6 hours.</desc>
+    <defs>
+      <marker id="system-design-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6072"/></marker>
+      <marker id="system-design-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf4520"/></marker>
+      <marker id="system-design-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d9e"/></marker>
+    </defs>
+    <rect x="328" y="184" width="280" height="408" rx="8" fill="#2d3142" fill-opacity="0.03" stroke="#2d3142" stroke-opacity="0.25"/>
+    <text class="tag" x="360" y="205">VERCEL · PLANNED</text>
+
+    <!-- arrows first, so they sit behind boxes -->
+    <g fill="none" stroke-width="1.6">
+      <path d="M132 216 V92 Q132 84 140 84 H318" stroke="#2f5d9e" marker-end="url(#system-design-link)"/>
+      <path d="M232 260 H358" stroke="#2f5d9e" marker-end="url(#system-design-link)"/>
+      <path d="M468 304 V382" stroke="#2f5d9e" marker-end="url(#system-design-link)"/>
+      <path d="M234 428 H358" stroke="#2f5d9e" marker-start="url(#system-design-link)" marker-end="url(#system-design-link)"/>
+      <path d="M232 572 H460 Q468 572 468 564 V530" stroke="#2f5d9e" stroke-dasharray="5,4" marker-end="url(#system-design-link)"/>
+      <path d="M576 412 H632 Q640 412 640 404 V92 Q640 84 632 84 H578" stroke="#2f5d9e" marker-end="url(#system-design-link)"/>
+      <path d="M576 444 H672 Q680 444 680 436 V92 Q680 84 688 84 H718" stroke="#bf4520" stroke-width="2.2" marker-end="url(#system-design-accent)"/>
+      <path d="M576 488 H750" stroke="#5a6072" marker-end="url(#system-design-muted)"/>
+    </g>
+    <g>
+      <rect x="177" y="57" width="72" height="18" fill="#f5f5f5"/><text class="lbl link" x="180" y="70">robot check</text>
+      <rect x="247" y="233" width="44" height="18" fill="#f5f5f5"/><text class="lbl link" x="250" y="246">HTTPS</text>
+      <text class="lbl link" x="478" y="350">with a secret</text>
+      <rect x="243" y="401" width="58" height="18" fill="#f5f5f5"/><text class="lbl link" x="246" y="414">messages</text>
+      <rect x="241" y="545" width="82" height="18" fill="#f5f5f5"/><text class="lbl link" x="244" y="558">every 6 hours</text>
+      <rect x="573" y="143" width="60" height="18" fill="#f5f5f5"/><text class="lbl link" x="630" y="156" text-anchor="end">new texts</text>
+      <rect x="687" y="237" width="116" height="18" fill="#f5f5f5"/><text class="lbl accent" x="690" y="250">question, passages</text>
+      <rect x="623" y="461" width="60" height="18" fill="#f5f5f5"/><text class="lbl " x="626" y="474">own login</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="32" y="216" width="200" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="44" y="235">CLIENT</text><text class="name" x="44" y="257">Visitor's browser</text>
+      <text class="sub" x="44" y="278">Chat, documents, results</text>
+      <rect x="32" y="384" width="200" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="44" y="403">TELEGRAM</text><text class="name" x="44" y="425">Customers and agents</text>
+      <text class="sub" x="44" y="446">Private chats, support group</text>
+      <rect x="32" y="528" width="200" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="44" y="547">GITHUB ACTIONS</text><text class="name" x="44" y="569">Cleanup job</text>
+      <text class="mono" x="44" y="590">upkeep.yml</text>
+      <rect x="360" y="216" width="216" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="372" y="235">NEXT.JS</text><text class="name" x="372" y="257">Website</text>
+      <text class="sub" x="372" y="278">Pages, passes calls on</text>
+      <rect x="360" y="384" width="216" height="144" rx="6" fill="#fff" stroke="#bf4520" stroke-width="1.8"/>
+      <text class="tag" x="372" y="403">FASTAPI, PYTHON</text><text class="name" x="372" y="425">Bot service</text>
+      <text class="sub" x="372" y="446">Limits and orders</text>
+      <text class="sub" x="372" y="465">Reads files in a locked-down</text>
+      <text class="sub" x="372" y="484">process</text>
+      <text class="sub" x="372" y="503">Checks every citation</text>
+      <rect x="320" y="40" width="256" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="332" y="59">CLOUDFLARE</text><text class="name" x="332" y="81">Turnstile and Workers AI</text>
+      <text class="sub" x="332" y="102">Robot check; search model</text>
+      <rect x="720" y="40" width="368" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="732" y="59">GOOGLE, THEN NVIDIA</text><text class="name" x="732" y="81">AI models</text>
+      <text class="sub" x="732" y="102">Gemini 350 calls a day, Nemotron 1,000</text>
+      <rect x="752" y="384" width="336" height="144" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="764" y="403">SUPABASE · PLANNED</text><text class="name" x="764" y="425">PostgreSQL with pgvector</text>
+      <text class="sub" x="764" y="446">The shop, and a 60-minute copy per visitor</text>
+      <text class="sub" x="764" y="465">Conversations and requests for a person</text>
+      <text class="sub" x="764" y="484">Counters for limits and AI budgets</text>
+      <text class="sub" x="764" y="503">Everything in its own schema, cited</text>
+    </g>
+  </svg>
+  </div>
+  <dl>
+    <dt><span class="swatch" style="border-color:#bf4520"></span>Accent</dt><dd>The only way to an AI that writes answers. The service checks what comes back before anyone sees it.</dd>
+    <dt><span class="swatch" style="border-color:#2f5d9e"></span>Blue</dt><dd>Calls over the internet. Telegram goes both ways: messages in, replies and requests for a person out.</dd>
+    <dt><span class="swatch" style="border-color:#5a6072"></span>Grey</dt><dd>The service's own database queries.</dd>
+    <dt><span class="swatch dash" style="border-color:#2f5d9e"></span>Dashed</dt><dd>A scheduled job. It deletes what has expired, sends requests that got stuck, and keeps the free database awake.</dd>
+  </dl>
+  <h2>What each outside service gets to see</h2>
+  <div class="table"><table>
+    <thead><tr><th>Service</th><th>Sees</th><th>Never sees</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare Workers AI</td><td>New questions, and the text of uploaded documents</td><td>Orders; email addresses typed into a question</td></tr>
+      <tr><td>Gemini or Nemotron</td><td>The question and the 8 closest passages</td><td>Orders; email addresses typed into a question; the rest of the documents</td></tr>
+      <tr><td>Telegram</td><td>Its own chats, and requests for a person with the conversation (emails masked) and the contact left</td><td>Website chats where nobody asked for a person</td></tr>
+      <tr><td>Supabase</td><td>Everything the bot stores. Emails in messages are masked first; a contact left for a person is kept as typed</td><td>Visitors' internet addresses: only a scrambled form is counted</td></tr>
+    </tbody>
+  </table></div>
+  <footer>Drawn from the code as of 2026-12-24; Vercel and Supabase are from the deployment plan. The path of one question: <code>overview.html</code>. File references: <code>ARCHITECTURE.md</code>.</footer>
+</main>
+</body>
+</html>

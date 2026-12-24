@@ -12,14 +12,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from cited_engine import CachedEmbedder
 from dotenv import load_dotenv
 
 from bot import demo, library
-from bot.app import VECTORS
 from bot.chat import Bot
 from bot.db import Database, open_pool
 from bot.parsing import read
+from bot.vectors import make_embedder
 
 HERE = Path(__file__).resolve().parents[2]
 
@@ -31,7 +30,7 @@ def main() -> None:
           if q["split"] == split]
     db = Database(open_pool(os.environ["DATABASE_URL"]))
     db.migrate()
-    embedder = CachedEmbedder(VECTORS)
+    embedder = make_embedder()
     library.seed(db, embedder)
     backup = "--backup" in sys.argv
     models = demo.MODELS[1:] if backup else demo.MODELS

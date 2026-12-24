@@ -19,7 +19,7 @@ from pathlib import PurePath
 
 from cited_engine import Block
 
-MAX_BYTES = 5_000_000
+MAX_BYTES = 4_000_000  # Vercel stops requests over 4.5 MB
 MAX_PAGES = 60
 MAX_TEXT = 300_000  # characters, about 100 pages
 SECONDS, MEMORY = 20, 1_500_000_000

@@ -198,10 +198,11 @@ class Guard:
 
 
 def check_settings() -> None:
-    """On Cloud Run every protection must be on, so a missing setting stops the start."""
-    if not os.environ.get("K_SERVICE"):
+    """On Vercel every protection must be on, so a missing setting stops the start."""
+    if not os.environ.get("VERCEL"):
         return
-    needed = ["SITE_SECRET", "TURNSTILE_SECRET_KEY", "CRON_SECRET"]
+    needed = ["SITE_SECRET", "TURNSTILE_SECRET_KEY", "CRON_SECRET", "CLOUDFLARE_ACCOUNT_ID",
+              "CLOUDFLARE_AI_TOKEN"]
     if os.environ.get("TELEGRAM_BOT_TOKEN", "").strip():
         needed.append("TELEGRAM_WEBHOOK_SECRET")
     if missing := [n for n in needed if not os.environ.get(n, "").strip()]:

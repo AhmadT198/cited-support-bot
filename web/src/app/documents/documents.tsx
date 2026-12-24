@@ -28,7 +28,7 @@ export function Documents() {
   };
   const sendFile = (f: File | undefined) => {
     if (!f) return;
-    if (f.size > MAX_FILE) { setDone(null); setError("This file is over 5 MB. Please choose a smaller one."); return; }
+    if (f.size > MAX_FILE) { setDone(null); setError("This file is over 4 MB. Please choose a smaller one."); return; }
     void send(f.name, (b) => b.set("file", f));
   };
   const sample = () => send("returns-policy-v3.pdf", async (b) => {
@@ -72,7 +72,7 @@ export function Documents() {
         <div className={over ? "drop over" : "drop"} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); sendFile(e.dataTransfer.files[0]); }}>
           <button className="btn" disabled={!!working} onClick={() => file.current?.click()}><UploadIcon aria-hidden />Choose a file</button>
-          <span>or drop it here. PDF, Word or HTML, up to 5 MB and 60 pages.</span>
+          <span>or drop it here. PDF, Word or HTML, up to 4 MB and 60 pages.</span>
           <input ref={file} type="file" hidden accept=".pdf,.docx,.html,.htm" aria-label="File to upload"
             onChange={(e) => { sendFile(e.target.files?.[0]); e.target.value = ""; }} />
         </div>

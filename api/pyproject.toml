@@ -5,6 +5,8 @@ description = "A support bot that answers from a shop's own documents and shows 
 requires-python = "==3.12.*"
 dependencies = [
     "wixqa-rag-case-study",   # the measured engine, a pinned wheel in vendor/
+    "numpy",
+    "httpx",
     "fastapi>=0.168",
     "uvicorn>=0.58",
     "python-multipart>=0.0.20",
@@ -14,9 +16,6 @@ dependencies = [
     "python-docx>=1.2",
     "beautifulsoup4>=4.15",
 ]
-
-[project.optional-dependencies]
-model = ["wixqa-rag-case-study[embed]"]   # only where the embedding model may run
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.7", "reportlab>=5.2", "python-dotenv>=1.0"]

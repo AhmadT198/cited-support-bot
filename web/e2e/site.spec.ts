@@ -182,7 +182,7 @@ test("a visitor can't pretend to be someone else, and a big file gets through", 
   const space = await request.post("/api/sandboxes", { headers: forged, data: { robot_check: `pass-${Math.random()}` } });
   expect(space.status()).toBe(201);
   expect((await request.post("http://127.0.0.1:8020/sandboxes", { headers: forged })).status()).toBe(403);
-  const html = `<h1>Big</h1><p>One tent.</p><!--${"x".repeat(4_900_000)}-->`;
+  const html = `<h1>Big</h1><p>One tent.</p><!--${"x".repeat(3_900_000)}-->`;
   const up = await request.post(`/api/sandboxes/${(await space.json()).id}/documents`, { multipart: { file: { name: "big.html", mimeType: "text/html", buffer: Buffer.from(html) } } });
   expect([201, 501]).toContain(up.status()); // 501: read in full, but this copy has no search model
 });

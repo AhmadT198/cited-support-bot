@@ -11,6 +11,7 @@ A customer asks: **"Can I return an opened stove after 20 days?"**
 1. **Is it about an order?** [`chat.py`](../api/src/bot/chat.py) checks this first, with plain
    code. It isn't, so the question goes to the documents.
 2. **Search.** The question becomes a list of 768 numbers (a vector) that stands for its meaning.
+   The search model (Qwen3 Embedding 0.6B) runs at Cloudflare; texts seen before are reused.
    The database compares it with every passage in this visitor's documents and returns the 8
    closest.
 3. **Is anything close enough?** If the best match scores under 0.45, the bot stops here and
@@ -53,7 +54,7 @@ link to them.
 visitor's workspace, so one visitor can't see another's files.
 
 **Uploaded files are not trusted.** They are opened in a separate process that has no keys, with
-limits on size (5 MB), pages (60), time (20 seconds) and memory. When a web page is added, the bot
+limits on size (4 MB), pages (60), time (20 seconds) and memory. When a web page is added, the bot
 refuses addresses inside its own network.
 
 **Search compares every passage.** There is no vector index, on purpose. A workspace holds at most
@@ -143,7 +144,7 @@ allowed through. With Cloudflare down, the visitor is asked to try again, not ca
 for 30 days, and passes on requests that couldn't reach the support group. It also keeps the free
 database from being paused.
 
-On Google Cloud Run the service won't start if one of these secrets is missing.
+On Vercel the service won't start if one of these secrets is missing.
 
 ## How well it answers
 
@@ -194,8 +195,9 @@ Answers are saved in [`demo/results/`](../demo/results); the first row is in the
 
 - **Follow-up questions.** Each question is answered alone, so "what if it's been lit?" has no
   memory of the one before. Only the order steps are remembered.
-- **New questions on a laptop.** Turning a question into numbers needs a model of over 1 GB, which
-  is switched off locally. A local copy knows only the prepared questions and files.
+- **New questions without Cloudflare's keys.** Turning a question into numbers needs the search
+  model, which runs at Cloudflare and never on your own computer. Without the keys, a copy knows only
+  the prepared questions and files.
 - **Stay on Telegram without this laptop.** It has been tried on the real Telegram from here, with
   `make telegram`. The webhook, which the live service will use, is tested only against a pretend
   Telegram.

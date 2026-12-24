@@ -4,13 +4,11 @@ import hmac
 import logging
 import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
 import psycopg
-from cited_engine import CachedEmbedder, ModelNotAllowed
-from cited_engine.embedding import load_qwen
+from cited_engine import ModelNotAllowed
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
@@ -30,18 +28,12 @@ from bot.guard import (
 )
 from bot.parsing import MAX_BYTES, BadFile, read
 from bot.telegram import Api, Busy, Telegram
+from bot.vectors import Embedder, SearchDown, make_embedder
 
 log = logging.getLogger("bot")
-VECTORS = Path(os.environ.get("VECTOR_CACHE", Path(__file__).parents[2] / "data" / "vectors.db"))
 
 
-def make_embedder() -> CachedEmbedder:
-    allowed = os.environ.get("ALLOW_EMBEDDING_MODEL") == "1"
-    VECTORS.parent.mkdir(parents=True, exist_ok=True)
-    return CachedEmbedder(VECTORS, load_qwen if allowed else None)
-
-
-def make_bot(guard: Guard, embedder: CachedEmbedder) -> Bot:
+def make_bot(guard: Guard, embedder: Embedder) -> Bot:
     return Bot(guard.db, embedder, demo.PROMPT, budgeted(demo.MODELS, guard.db, guard.limits),
                min_score=demo.MIN_SCORE, prepared=demo.SUGGESTIONS)
 
@@ -84,7 +76,7 @@ def visitor(request: Request) -> str:
     """Who is asking. Only the website can say so, by proving itself with the shared secret.
     Without that, anyone calling the service directly could make up a new address each time."""
     secret = os.environ.get("SITE_SECRET", "").strip()
-    if not secret:  # a local copy; check_settings() doesn't allow this on Cloud Run
+    if not secret:  # a local copy; check_settings() doesn't allow this on Vercel
         return "local"
     if not same(request.headers.get("X-Site-Secret", ""), secret):
         raise HTTPException(403, "Please use the website.")
@@ -116,6 +108,9 @@ app.add_exception_handler(BadFile, problem(422, ""))
 app.add_exception_handler(Refused, problem(403, ""))
 app.add_exception_handler(CheckDown, problem(503, "The robot check isn't responding. Please try "
                                                   "again in a minute."))
+app.add_exception_handler(SearchDown, problem(503, "The document wasn't added, because the search "
+                                                   "service isn't responding. Please try again "
+                                                   "later."))
 
 
 @app.exception_handler(LimitReached)

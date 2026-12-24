@@ -159,12 +159,13 @@ def test_upkeep(web, db, monkeypatch):
     db.run("DELETE FROM cited.conversations WHERE id = %s", busy)
 
 
-def test_cloud_run_refuses_to_start_unprotected(monkeypatch):
-    for n in ("SITE_SECRET", "TURNSTILE_SECRET_KEY", "CRON_SECRET", "K_SERVICE"):
+def test_the_live_service_refuses_to_start_unprotected(monkeypatch):
+    for n in ("SITE_SECRET", "TURNSTILE_SECRET_KEY", "CRON_SECRET", "CLOUDFLARE_AI_TOKEN",
+              "VERCEL"):
         monkeypatch.delenv(n, raising=False)
     guard.check_settings()
-    monkeypatch.setenv("K_SERVICE", "bot")
-    with pytest.raises(RuntimeError, match="SITE_SECRET, TURNSTILE_SECRET_KEY, CRON_SECRET"):
+    monkeypatch.setenv("VERCEL", "1")
+    with pytest.raises(RuntimeError, match="SITE_SECRET, TURNSTILE.*CRON.*AI_TOKEN"):
         guard.check_settings()
 
 

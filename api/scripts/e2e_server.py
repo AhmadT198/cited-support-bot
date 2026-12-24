@@ -15,10 +15,11 @@ from cited_engine import llm
 from cited_engine.llm import Model, Reply
 
 from bot import demo, library
-from bot.app import app, make_embedder
+from bot.app import app
 from bot.chat import Bot
 from bot.db import Database, open_pool
 from bot.guard import Guard, Limits
+from bot.vectors import make_embedder
 
 SERVER, NAME = "postgresql://bot:bot_local_dev@127.0.0.1:5472", "bot_e2e"
 

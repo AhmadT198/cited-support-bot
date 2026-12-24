@@ -4,6 +4,7 @@ Order questions are handled by code, not by the model: the model never sees an o
 email address, so nobody can talk it into revealing one.
 """
 
+import logging
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -17,7 +18,9 @@ from cited_engine.llm import Reply as Draft
 
 from bot.db import EMAIL, Database, WorkspaceStore
 from bot.guard import Allowance, UsedUp
+from bot.vectors import SearchDown, SearchUsedUp
 
+log = logging.getLogger("bot")
 Kind = Literal["answer", "not_sure", "order", "question", "chat", "unavailable", "used_up"]
 MAX_QUESTION = 500
 
@@ -46,6 +49,8 @@ DOWN = "I can't answer right now because the AI service isn't responding. Please
        "minute, or I can pass this to a person."
 SPENT = "Today's free AI budget for this demo is used up. Order questions still work, or I can " \
         "pass this to a person."
+SEARCH_SPENT = "Today's free search budget for this demo is used up. The suggested questions and " \
+               "order lookups still work, or I can pass this to a person."
 PERSON_OFFER = "Of course. I can pass this conversation to a person."
 HI = "Hi! Ask me about returns, delivery, the Ember 2 stove or tent care."
 WELCOME = "You're welcome. Is there anything else?"
@@ -193,22 +198,29 @@ class Bot:
 
     def _answer(self, conv: dict, text: str, models: Sequence[Model] | None = None) -> Reply:
         # An email address typed into a question has no business at an AI provider
-        a = self.engine(conv["workspace_id"], models).answer(EMAIL.sub("(email address)", text))
-        log = {"reason": a.reason, "draft": a.draft or None, "model": a.model,
-               "confidence": a.confidence}
+        try:
+            a = self.engine(conv["workspace_id"], models).answer(
+                EMAIL.sub("(email address)", text))
+        except SearchDown as e:
+            log.error("search is down: %s", e or type(e).__name__)
+            spent = isinstance(e, SearchUsedUp)
+            return Reply("unavailable", SEARCH_SPENT if spent else DOWN, offer_person=True,
+                         retry=not spent, log={"reason": "unavailable"})
+        notes = {"reason": a.reason, "draft": a.draft or None, "model": a.model,
+                 "confidence": a.confidence}
         if a.reason == "unavailable":
             spent = all(getattr(m, "used_up", bool)() for m in self.models)
             return Reply("unavailable", SPENT if spent else DOWN, offer_person=True,
-                         retry=not spent, log=log)
+                         retry=not spent, log=notes)
         if a.handoff:
-            return Reply("not_sure", a.text + NOT_SURE, offer_person=True, log=log)
+            return Reply("not_sure", a.text + NOT_SURE, offer_person=True, log=notes)
         answer, missing = review(a.text)
         if not renumber(GAP.sub("", answer))[1]:  # nothing with a source is left
-            log |= {"reason": "uncited", "draft": a.text}
-            return Reply("not_sure", self.prompt.refusal + NOT_SURE, offer_person=True, log=log)
+            notes |= {"reason": "uncited", "draft": a.text}
+            return Reply("not_sure", self.prompt.refusal + NOT_SURE, offer_person=True, log=notes)
         answer, used = renumber(answer)
         cites = [{"number": i, "document_id": p.document_id, "title": p.title,
                   "version": p.version, "heading": p.heading, "page": p.page,
                   "last_page": p.last_page, "passage_id": p.id, "text": p.text}
                  for i, p in enumerate((a.citations[n - 1].passage for n in used), 1)]
-        return Reply("answer", answer, cites, offer_person=missing, log=log)
+        return Reply("answer", answer, cites, offer_person=missing, log=notes)
