@@ -1,4 +1,6 @@
 import io
+import os
+import sys
 import zipfile
 
 import pytest
@@ -107,3 +109,17 @@ def test_the_reader_process_gets_no_secrets(monkeypatch):
     monkeypatch.setattr(parsing.subprocess, "run", spy)
     read(b"<p>Hello there</p>", "a.html")
     assert "GOOGLE_API_KEY" not in seen
+
+
+def test_the_reader_process_finds_its_packages_where_this_one_does(monkeypatch):
+    """As on Vercel, where a plain Python doesn't know the installed packages."""
+    monkeypatch.setattr(parsing.sys, "executable", os.path.realpath(sys.executable))
+    assert read(b"<p>Hello there</p>", "a.html").blocks[0].text == "Hello there"
+
+
+def test_a_broken_reader_process_is_logged(monkeypatch, caplog):
+    monkeypatch.setattr(parsing.sys, "path", [])
+    monkeypatch.setattr(parsing.sys, "executable", os.path.realpath(sys.executable))
+    with pytest.raises(BadFile, match="too complex"):
+        read(b"<p>Hello there</p>", "a.html")
+    assert "No module named" in caplog.text

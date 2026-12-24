@@ -8,6 +8,8 @@ memory. If a file breaks the reader, only that process ends.
 
 import io
 import json
+import logging
+import os
 import re
 import resource
 import subprocess
@@ -18,6 +20,8 @@ from dataclasses import asdict, dataclass
 from pathlib import PurePath
 
 from cited_engine import Block
+
+log = logging.getLogger("bot")
 
 MAX_BYTES = 4_000_000  # Vercel stops requests over 4.5 MB
 MAX_PAGES = 60
@@ -257,7 +261,12 @@ def read(data: bytes, filename: str) -> Parsed:
     try:
         done = subprocess.run([sys.executable, "-m", "bot.parsing", kind], input=data,
                               capture_output=True, timeout=SECONDS + 5,
-                              env={"PYTHONIOENCODING": "utf-8"})
+                              env={"PYTHONIOENCODING": "utf-8",
+                                   # Vercel keeps packages where a new Python wouldn't look
+                                   "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)})
+        if done.returncode:  # stopped by a limit, or our own setup is broken
+            log.error("the file reader ended with %s: %s", done.returncode,
+                      done.stderr.decode(errors="replace")[-300:])
         out = json.loads(done.stdout)
     except (subprocess.TimeoutExpired, json.JSONDecodeError):
         raise BadFile("This file is too complex to read.") from None

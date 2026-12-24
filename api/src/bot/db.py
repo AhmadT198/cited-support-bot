@@ -52,7 +52,9 @@ def open_pool(url: str, size: int = 5) -> ConnectionPool:
     # `check` replaces connections the database has closed in the meantime
     return ConnectionPool(url, min_size=1, max_size=size, timeout=5, open=True,
                           check=ConnectionPool.check_connection,
-                          kwargs={"row_factory": dict_row, "connect_timeout": 5})
+                          # Supabase's shared connections can't keep prepared statements
+                          kwargs={"row_factory": dict_row, "connect_timeout": 5,
+                                  "prepare_threshold": None})
 
 
 class Database:

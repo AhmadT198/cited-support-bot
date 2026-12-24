@@ -160,6 +160,18 @@ database from being paused.
 
 On Vercel the service won't start if one of these secrets is missing.
 
+## Putting the service on Vercel
+
+`api/vercel.json` sends every path to `api/api/index.py`. The order is:
+
+1. `make live-db ADMIN=file.env` makes the bot's own database login, its tables and the shop's
+   documents. The file holds the administrator's `DATABASE_URL`. The database is shared with other
+   projects, and this login can only use its own part.
+2. `make packages`, if `pyproject.toml` changed.
+3. `npx vercel@latest deploy` in `api/` makes a private copy that asks for a Vercel login.
+
+A new Vercel project's first deployment is always public, even when a private one is asked for.
+
 ## How well it answers
 
 These are **practice scores** from small sets of questions about the shop. An AI (Claude) wrote the

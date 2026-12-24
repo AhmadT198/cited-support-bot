@@ -49,9 +49,10 @@ async def lifespan(app: FastAPI):
     if not hasattr(app.state, "bot"):  # the tests bring their own
         check_settings()
         db = Database(open_pool(os.environ["DATABASE_URL"]))
-        db.migrate()
         embedder = make_embedder()
-        library.seed(db, embedder)
+        if not os.environ.get("VERCEL"):  # there, scripts/live_db.py does this before a deployment
+            db.migrate()
+            library.seed(db, embedder)
         app.state.guard = Guard(
             db, turnstile_secret=os.environ.get("TURNSTILE_SECRET_KEY", "").strip())
         app.state.bot = make_bot(app.state.guard, embedder)

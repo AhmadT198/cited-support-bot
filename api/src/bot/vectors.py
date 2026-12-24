@@ -10,9 +10,7 @@ import numpy as np
 from cited_engine import CachedEmbedder, ModelNotAllowed
 from cited_engine.embedding import DIMENSIONS
 
-from bot.demo import FILES
-
-SAVED = FILES.parent / "saved-vectors"
+SAVED = Path(__file__).parent / "saved-vectors"  # inside the package, so Vercel gets it too
 URL = "https://api.cloudflare.com/client/v4/accounts/{}/ai/run/@cf/qwen/qwen3-embedding-0.6b"
 BATCH = 32  # the most Cloudflare takes at once
 QUESTION_S, DOCUMENTS_S = 8, 20

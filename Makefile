@@ -1,9 +1,9 @@
 # Run `make` to see what each command does.
 .DEFAULT_GOAL := help
-.PHONY: help setup db run telegram site test e2e lint check vectors
+.PHONY: help setup db run telegram site test e2e lint check vectors packages live-db
 
 help:     ## List the commands
-	@grep -E '^[a-z]+: .*##' $(MAKEFILE_LIST) | sed 's/: .*##/\t/' | expand -t 12
+	@grep -E '^[a-z-]+: .*##' $(MAKEFILE_LIST) | sed 's/: .*##/\t/' | expand -t 12
 
 setup:    ## Install the packages, load the saved vectors, create .env
 	cd api && uv sync && uv run python ../demo/vectors.py import
@@ -39,3 +39,9 @@ check: db ## Ask the tuning questions for real (uses the free AI quota, 2 to 3 m
 
 vectors:  ## Remake the search vectors on Colab, after changing a document or question
 	demo/vectors.sh
+
+packages: ## Rewrite the package list Vercel installs, after changing pyproject.toml
+	cd api && uv export --no-dev --no-hashes --no-editable --format requirements-txt -o requirements.txt
+
+live-db: ## Prepare the live database. ADMIN=file.env holds the administrator's DATABASE_URL
+	cd api && uv run python scripts/live_db.py $(abspath $(ADMIN))

@@ -8,10 +8,10 @@ from cited_engine import CachedEmbedder, Document, to_passages
 
 from bot.demo import FILES, SUGGESTIONS
 from bot.parsing import read
-from bot.vectors import cache_path, load_saved
+from bot.vectors import SAVED, cache_path, load_saved
 
 HERE = Path(__file__).parent
-TEXTS = HERE / "saved-vectors/texts.json"
+TEXTS = SAVED / "texts.json"
 
 
 def texts() -> dict[str, list[str]]:

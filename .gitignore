@@ -2,6 +2,9 @@ api/data/
 .claude/lessons.md
 CLAUDE.local.md
 .env
+.env.*
+!.env.example
+.vercel
 .next/
 node_modules/
 __pycache__/
