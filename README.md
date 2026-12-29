@@ -18,8 +18,8 @@ reveal someone else's order. A prompt that says "please don't" isn't protection.
 - **No source, no answer.** Code checks that every answer cites a passage that was really found. Otherwise the bot
   says it couldn't find it and offers a person.
 - **Only the current version counts.** Upload a new returns policy and the old one stops being used at once.
-- **Wrong sums are caught.** Two of the three AI models wrote that 40 or 45 days is over a 60-day limit, which refuses
-  a return the customer is allowed. Code now checks sentences like that and asks another model.
+- **Wrong sums are caught.** An AI can write that 40 days is over a 60-day limit, which refuses a return the customer is
+  allowed. Code checks sentences like that and asks another model.
 - **The AI never sees an order.** Code looks orders up, and only with the right email address. A wrong email and an
   unknown order number get the same reply.
 - **An outage doesn't stop it.** If one AI service is down or out of free requests, the next one answers.
@@ -42,8 +42,8 @@ The practice questions were used to improve the bot, so the 19 new ones are the 
 was handed to a person and one gave the right reason followed by a confusing "No."
 [Every mistake is listed here](docs/how-it-works.md#how-well-it-answers).
 
-The search and answering part was measured separately on 50 real questions from Wix customers, where it went
-from 54% to 80% correct after four fixes. Those are practice questions too. The larger test hasn't been run yet.
+With so few new questions, the score could be quite different on a larger set. A larger test is being prepared, and a
+person will check a sample of its grades.
 
 **What it doesn't solve.** The check proves that a source exists, not that the source says so: one of the backup models
 once gave a wrong answer with a real source. The number check only understands plain sentences such as "A is over B".
@@ -86,5 +86,4 @@ free keys listed in `.env.example`. No AI model runs on your machine.
 ## Credits
 
 [Lucide](https://lucide.dev) icons (ISC) and the [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) font
-(SIL Open Font License). Their licences are in [web/public/licences.txt](web/public/licences.txt). The 50 Wix questions
-come from the [WixQA](https://huggingface.co/datasets/Wix/WixQA) dataset (MIT).
+(SIL Open Font License). Their licences are in [web/public/licences.txt](web/public/licences.txt).

@@ -28,10 +28,11 @@ describe("copies stay the same as their originals", () => {
     for (const s of SUGGESTIONS) expect(demo).toContain(`"${s}"`);
   });
   it("sample policy", () => expect(read("web/public/demo/returns-policy-v3.pdf").equals(read("demo/files/returns-policy-v3.pdf"))).toBe(true));
-  it("headline matches the table", () => {
-    const kept = results.fixes.filter((f) => f.kept);
-    expect(kept).toHaveLength(results.kept);
-    expect(kept.at(-1)!.correct).toBe(results.headline.after);
-    expect(results.fixes[0]!.correct).toBe(results.headline.before);
+  it("the results count the saved answers", () => {
+    for (const r of results.rows) {
+      const saved = r.files.flatMap((f) => JSON.parse(read(`demo/results/${f}.json`).toString()) as { source: unknown }[]);
+      expect(saved.filter((q) => Boolean(q.source) === r.covered)).toHaveLength(r.of);
+      expect(r.right).toBeLessThanOrEqual(r.of);
+    }
   });
 });

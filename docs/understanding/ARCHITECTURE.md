@@ -1,6 +1,6 @@
 # Cited Support Bot: architecture map
 
-**What it is.** A portfolio demo of a customer support bot for an invented camping shop, Demo Shop. It answers only from the shop's documents and shows the exact passage behind each answer. It looks up orders, and offers a person when it isn't sure. People use it on a website, in a chat bubble on other sites, and in Telegram. The search and prompt design come from a separate case study that measures answers on the WixQA questions.
+**What it is.** A portfolio demo of a customer support bot for an invented camping shop, Demo Shop. It answers only from the shop's documents and shows the exact passage behind each answer. It looks up orders, and offers a person when it isn't sure. People use it on a website, in a chat bubble on other sites, and in Telegram.
 
 **How a message flows, end to end.**
 1. A website visitor passes a robot check and gets a private copy of the shop for 60 minutes. A Telegram chat uses the shop itself, or the visitor's copy if they came from the website.
@@ -114,7 +114,7 @@
 Button → `POST /conversations/{id}/handoff` or a Telegram button → the request is saved → sent to the support group → an agent replies → a Telegram customer gets the reply. Website visitors can only be reached through the contact they left.
 
 ### E. Cleanup
-Every 6 hours GitHub calls `/upkeep` (`app.py:282`): expired copies, old counters and quiet Telegram chats are deleted, and requests that got stuck are sent again. It isn't running yet, because there is no live service.
+Every 6 hours GitHub calls `/upkeep` (`app.py:282`): expired copies, old counters and quiet Telegram chats are deleted, and requests that got stuck are sent again.
 
 ---
 

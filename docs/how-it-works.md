@@ -48,11 +48,10 @@ No prompt can talk the model into revealing an order, because it doesn't have an
 and an order that doesn't exist get the same reply, so nobody can find out which numbers are
 real. After 5 failed tries in a conversation, lookups stop working in it.
 
-**Code checks the models' sums.** Gemini and Gemma sometimes cite the right rule and still say that
-40 days is over a 60-day limit, which refuses a customer something they may do. No prompt wording
-stopped it. [`numbers.py`](../api/src/bot/numbers.py) checks every plain "A is over B" sentence. Over
-the 712 answers saved while testing, it flagged 3, all of them wrong. It can't check a sum that is
-worded another way.
+**Code checks the models' sums.** A model can cite the right rule and still say that
+40 days is over a 60-day limit, which refuses a customer something they may do.
+[`numbers.py`](../api/src/bot/numbers.py) checks every plain "A is over B" sentence. It can't check a sum
+that is worded another way.
 
 **A new version replaces the old one in one step.** Passages are cut and their vectors made
 first. Then one database transaction saves them and switches the active version. A question sees
@@ -189,8 +188,8 @@ A new Vercel project's first deployment is always public, even when a private on
 ## How well it answers
 
 These are **practice scores** from small sets of questions about the shop. An AI (Claude) wrote the
-questions and read every answer; no person has graded them. The bigger, stricter test is the WixQA
-case study.
+questions and read every answer; no person has graded them. A larger test is being
+prepared, and a person will check a sample of its grades.
 
 The practice questions were used to improve the prompt. The 19 new ones were written before the last
 prompt changes and run once, after the prompt was final. All of this is from 2026-12-24.
@@ -203,7 +202,7 @@ prompt changes and run once, after the prompt was final. All of this is from 202
 | Practice: apply a rule to the customer's numbers | 17 of 17 * | 15 of 17 | 16 of 17 |
 | Practice: not covered, nothing invented | 24 of 24 | 24 of 24 | 22 of 24 |
 
-\* Gemini got one of these wrong. The number check caught it and Gemma gave the right answer.
+\* One of these came from Gemma, because the bot rejected Gemini's answer.
 
 Each number is one run, and a repeat can differ. Part of Nemotron's practice set was run twice, because
 the first time hit its limit per minute; the second run counts.
@@ -217,8 +216,8 @@ What went wrong:
 - **Broken tent pole on arrival:** the right passage ranks 11th and only 8 are sent. Gemini and Gemma
   hand it to a person, which is safe. **Nemotron said the warranty doesn't cover it and cited a real
   passage.** The citation check can't catch that: it proves the source exists, not that it says so.
-- **Gemma** was too slow twice, gave no clear answer twice, and once said 45 days is over a 60-day limit,
-  which the number check blocked. With version 2 of the policy it also adds a wrong line to the main
+- **Gemma** was too slow twice, gave no clear answer twice, and had one answer stopped by the number
+  check. With version 2 of the policy it also adds a wrong line to the main
   demo question: that the documents don't cover used stoves.
 - **Nemotron** said an order placed on Friday at 11 am misses the 2 pm cut-off. It also invented three
   things: that petrol voids the warranty, that a handwritten card is possible, and that the shop
@@ -229,22 +228,10 @@ makes more mistakes.
 
 ### Choosing the first backup
 
-On 2026-12-24 five models at Cloudflare and Nemotron got the same 54 practice questions with the prompt
-of that morning (it has changed since), and the 17 about limits twice. Claude read and graded every answer.
-
-| Model | Covered (30) | Limits (34) | Invented, not covered (7) | Usual time | Units per answer |
-|---|---|---|---|---|---|
-| **Gemma 4 26B** | 29 right, 0 wrong | 33 right, 0 wrong | 0 | 1.5 s | 8.3 |
-| gpt-oss-120b | 23 right, 2 wrong | 33 right, 0 wrong | 0 | 1.3 s | 34.6 |
-| gpt-oss-20b | 22 right, 2 wrong | 30 right, 4 wrong | 0 | 0.7 s | 18.4 |
-| GLM 4.7 Flash | 28 right, 2 wrong | 24 right, 10 wrong | 0 | 2.1 s | 5.5 |
-| Granite 4.0 Micro | 27 right, 3 wrong | 20 right, 14 wrong | 3 | 1.8 s | 1.7 |
-| Nemotron 30B | 29 right, 1 wrong | 32 right, 2 wrong | 1 | 1.2 s | not at Cloudflare |
-
-The rest got no usable answer. Gemma then ran once more through the whole bot: 28 of 30 covered
-questions right (1 handed to a person, 1 too slow), 17 of 17 limits right, nothing invented. In both
-runs together, 3 of its 125 answers took over 10 seconds, so the bot stops waiting there and asks
-Nemotron. `api/scripts/compare_models.py` repeats the test.
+Gemma 4 26B was picked after trying five Cloudflare models on the practice questions. The answers, times and
+units are saved in `demo/results/cloudflare-models.json`, but the grades weren't, so no comparison is
+published here. One of Gemma's 71 answers took over 20 seconds and one never arrived, so the bot stops
+waiting after 10 and asks Nemotron. `api/scripts/compare_models.py` repeats the run.
 
 Answers are saved in [`demo/results/`](../demo/results): no ending for the bot, `-gemma` and `-backup`
 (Nemotron) for one model alone. The `first-run` files are from before the shop was renamed.
@@ -258,9 +245,6 @@ Answers are saved in [`demo/results/`](../demo/results): no ending for the bot, 
   model, which runs at Cloudflare and never on your own computer. Without the keys, a copy knows only
   the prepared questions and files.
 - **Answer in the customer's language.** Asked in German, it finds the right rule but answers in English.
-- **Stay on Telegram without this laptop.** It has been tried on the real Telegram from here, with
-  `make telegram`. The webhook, which the live service will use, is tested only against a pretend
-  Telegram.
 
 ## Run it
 
