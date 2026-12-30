@@ -1,0 +1,202 @@
+[
+ {
+  "question": "Can I return opened headphones after 20 days?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.823,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Yes, you may return an opened item within 30 days of delivery if it still works and everything from the box is included, and this includes headphones [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I opened a robot vacuum 35 days ago. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.619,
+  "rank": 3,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, 35 days is over the 30-day limit for returning an opened item [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I bought a coffee machine 40 days ago and it's still sealed. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.546,
+  "rank": 2,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "You may return an unopened item within 60 days of delivery for a full refund [1]. 40 days is under the 60 days limit [1].",
+  "cited": [
+   "Returns Policy | 2. Unopened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My basket is £45. Is standard delivery free?",
+  "source": [
+   "Delivery FAQ",
+   "How much"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.67,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, £45 is under the £50 limit for free standard delivery [1]. Standard delivery costs £3.95 [1].",
+  "cited": [
+   "Delivery FAQ | How much does delivery cost?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "It's Tuesday 1 pm. If I order now, will it leave today?",
+  "source": [
+   "Delivery FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.624,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Yes, your order will leave today because it is placed before 2 pm on a working day [1].",
+  "cited": [
+   "Delivery FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?",
+  "source": [
+   "Delivery FAQ",
+   "What if"
+  ],
+  "expect": "no, it goes back after 7 days",
+  "split": "limits-v3",
+  "score": 0.679,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, you cannot still collect it because the courier only leaves the parcel at a pick-up point for 7 days before returning it to us [1].",
+  "cited": [
+   "Delivery FAQ | What if nobody is home?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can the robot vacuum climb a 3 cm step?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.668,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, a 3 cm step is over the 2 cm limit [1].",
+  "cited": [
+   "Robot Vacuum Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My headphones are 18 months old. Are they still under warranty?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.596,
+  "rank": 2,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, 18 months is over the 1-year warranty limit for headphones [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My robot vacuum is 18 months old. Is it still under warranty?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.706,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Yes, your robot vacuum is still under warranty because 18 months is under the 2-year warranty limit for robot vacuums [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "The battery in my robot vacuum is 8 months old and faulty. Is it covered?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "no, batteries have 6 months",
+  "split": "limits-v3",
+  "score": 0.664,
+  "rank": 2,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Built-in batteries have a 6-month warranty [1], so 8 months is over the 6-month limit [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ }
+]

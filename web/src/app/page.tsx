@@ -8,11 +8,11 @@ export default function Page() {
       <section className="intro">
         <h1>Support bot with a source on every answer</h1>
         <div className="glass card">
-          <p>It answers from 4 documents of an invented camping shop. If they don&apos;t cover your question, it says so and offers a person.</p>
-          <p className="row"><Link className="btn" href="/results">See the results</Link><TelegramButton /></p>
+          <p>It answers from the documents and orders of an invented electronics shop, shows its source, and hands over to a person when it isn&apos;t sure. Six short steps show you how.</p>
+          <p className="row"><Link className="btn quiet" href="/results">See the results</Link><TelegramButton /></p>
         </div>
       </section>
-      <Chat />
+      <Chat guided />
     </div>
   );
 }

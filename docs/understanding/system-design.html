@@ -37,18 +37,18 @@
 <body>
 <main>
   <h1>Cited Support Bot: system design</h1>
-  <p class="lead">What runs where, as planned for the live version. <strong>It isn't live yet:</strong> on 2026-12-24 the website, the service and the database still run on one laptop. Telegram, the search model and the AI models are already the real ones; the robot check has only been tried with Cloudflare's test keys. No AI model runs on our side.</p>
+  <p class="lead">What runs where. The website and the service are on Vercel, the database is at Supabase. No AI model runs on our side.</p>
   <div class="scroll">
-  <svg viewBox="0 0 1120 640" role="img" aria-labelledby="system-design-title system-design-desc">
+  <svg viewBox="0 0 1120 656" role="img" aria-labelledby="system-design-title system-design-desc">
     <title id="system-design-title">Cited Support Bot: system design</title>
-    <desc id="system-design-desc">A browser uses the website and Telegram sends messages to the bot service, both planned for Vercel; the service gets search vectors from Cloudflare, answers from Gemini, Gemma or Nemotron, and keeps everything in Supabase Postgres, while a GitHub job cleans up every 6 hours.</desc>
+    <desc id="system-design-desc">A browser uses the website and Telegram sends messages to the bot service, both on Vercel; the service gets search vectors from Cloudflare, answers from Gemini, Gemma or Nemotron, and keeps everything in Supabase Postgres, while a GitHub job starts the clean-up and the reading of a Google Drive folder every hour.</desc>
     <defs>
       <marker id="system-design-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6072"/></marker>
       <marker id="system-design-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf4520"/></marker>
       <marker id="system-design-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d9e"/></marker>
     </defs>
     <rect x="328" y="184" width="280" height="408" rx="8" fill="#2d3142" fill-opacity="0.03" stroke="#2d3142" stroke-opacity="0.25"/>
-    <text class="tag" x="360" y="205">VERCEL · PLANNED</text>
+    <text class="tag" x="360" y="205">VERCEL</text>
 
     <!-- arrows first, so they sit behind boxes -->
     <g fill="none" stroke-width="1.6">
@@ -60,13 +60,15 @@
       <path d="M576 412 H632 Q640 412 640 404 V92 Q640 84 632 84 H578" stroke="#2f5d9e" marker-end="url(#system-design-link)"/>
       <path d="M576 444 H672 Q680 444 680 436 V92 Q680 84 688 84 H718" stroke="#bf4520" stroke-width="2.2" marker-end="url(#system-design-accent)"/>
       <path d="M576 488 H750" stroke="#5a6072" marker-end="url(#system-design-muted)"/>
+      <path d="M540 528 V564 Q540 572 548 572 H750" stroke="#2f5d9e" stroke-dasharray="5,4" marker-end="url(#system-design-link)"/>
     </g>
     <g>
       <rect x="177" y="57" width="72" height="18" fill="#f5f5f5"/><text class="lbl link" x="180" y="70">robot check</text>
       <rect x="247" y="233" width="44" height="18" fill="#f5f5f5"/><text class="lbl link" x="250" y="246">HTTPS</text>
       <text class="lbl link" x="478" y="350">with a secret</text>
       <rect x="243" y="401" width="58" height="18" fill="#f5f5f5"/><text class="lbl link" x="246" y="414">messages</text>
-      <rect x="241" y="545" width="82" height="18" fill="#f5f5f5"/><text class="lbl link" x="244" y="558">every 6 hours</text>
+      <rect x="241" y="545" width="72" height="18" fill="#f5f5f5"/><text class="lbl link" x="244" y="558">every hour</text>
+      <rect x="623" y="545" width="96" height="18" fill="#f5f5f5"/><text class="lbl link" x="626" y="558">changed files</text>
       <rect x="573" y="143" width="60" height="18" fill="#f5f5f5"/><text class="lbl link" x="630" y="156" text-anchor="end">new texts</text>
       <rect x="687" y="237" width="116" height="18" fill="#f5f5f5"/><text class="lbl accent" x="690" y="250">question, passages</text>
       <rect x="623" y="461" width="60" height="18" fill="#f5f5f5"/><text class="lbl " x="626" y="474">own login</text>
@@ -97,11 +99,14 @@
       <text class="tag" x="732" y="59">GOOGLE, CLOUDFLARE, NVIDIA</text><text class="name" x="732" y="81">AI models</text>
       <text class="sub" x="732" y="102">Calls a day: Gemini 350, Gemma 600, Nemotron 1,000</text>
       <rect x="752" y="384" width="336" height="144" rx="6" fill="#fff" stroke="#d6d7dc"/>
-      <text class="tag" x="764" y="403">SUPABASE · PLANNED</text><text class="name" x="764" y="425">PostgreSQL with pgvector</text>
+      <text class="tag" x="764" y="403">SUPABASE</text><text class="name" x="764" y="425">PostgreSQL with pgvector</text>
       <text class="sub" x="764" y="446">The shop, and a 60-minute copy per visitor</text>
       <text class="sub" x="764" y="465">Conversations and requests for a person</text>
       <text class="sub" x="764" y="484">Counters for limits and AI budgets</text>
       <text class="sub" x="764" y="503">Everything in its own schema, cited</text>
+      <rect x="752" y="552" width="336" height="88" rx="6" fill="#fff" stroke="#d6d7dc"/>
+      <text class="tag" x="764" y="571">GOOGLE DRIVE</text><text class="name" x="764" y="593">One shared folder</text>
+      <text class="sub" x="764" y="614">Read only. Edited files become new versions</text>
     </g>
   </svg>
   </div>
@@ -109,7 +114,7 @@
     <dt><span class="swatch" style="border-color:#bf4520"></span>Accent</dt><dd>The only way to an AI that writes answers. The service checks what comes back before anyone sees it.</dd>
     <dt><span class="swatch" style="border-color:#2f5d9e"></span>Blue</dt><dd>Calls over the internet. Telegram goes both ways: messages in, replies and requests for a person out.</dd>
     <dt><span class="swatch" style="border-color:#5a6072"></span>Grey</dt><dd>The service's own database queries.</dd>
-    <dt><span class="swatch dash" style="border-color:#2f5d9e"></span>Dashed</dt><dd>A scheduled job. It deletes what has expired, sends requests that got stuck, and keeps the free database awake.</dd>
+    <dt><span class="swatch dash" style="border-color:#2f5d9e"></span>Dashed</dt><dd>A scheduled job. It deletes what has expired, sends requests that got stuck, reads the Drive folder, and keeps the free database awake.</dd>
   </dl>
   <h2>What each outside service gets to see</h2>
   <div class="table"><table>
@@ -117,11 +122,12 @@
     <tbody>
       <tr><td>Cloudflare Workers AI</td><td>New questions, and the text of uploaded documents</td><td>Orders; email addresses typed into a question</td></tr>
       <tr><td>Gemini, Gemma (at Cloudflare) or Nemotron</td><td>The question and the 8 closest passages</td><td>Orders; email addresses typed into a question; the rest of the documents</td></tr>
+      <tr><td>Google Drive</td><td>That the robot user reads the shared folder</td><td>Visitors, questions, orders</td></tr>
       <tr><td>Telegram</td><td>Its own chats, and requests for a person with the conversation (emails masked) and the contact left</td><td>Website chats where nobody asked for a person</td></tr>
       <tr><td>Supabase</td><td>Everything the bot stores. Emails in messages are masked first; a contact left for a person is kept as typed</td><td>Visitors' internet addresses: only a scrambled form is counted</td></tr>
     </tbody>
   </table></div>
-  <footer>Drawn from the code as of 2026-12-24; Vercel and Supabase are from the deployment plan. The path of one question: <code>overview.html</code>. File references: <code>ARCHITECTURE.md</code>.</footer>
+  <footer>Drawn from the code as of 2026-12-29. The path of one question: <code>overview.html</code>. File references: <code>ARCHITECTURE.md</code>.</footer>
 </main>
 </body>
 </html>

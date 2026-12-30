@@ -1,9 +1,9 @@
 """Check the bot on the shop's documents.
 
-    uv run python scripts/check_answers.py tune --search   scores only, no model calls
-    uv run python scripts/check_answers.py tune            real answers, saved in ../demo/results
-    ... tune --gemma                                       the first backup on its own
-    ... tune --backup                                      Nemotron, the second, on its own
+    uv run python scripts/check_answers.py covered --search   scores only, no model calls
+    uv run python scripts/check_answers.py covered         real answers, saved in ../demo/results
+    ... covered --gemma                                       the first backup on its own
+    ... covered --backup                                      Nemotron, the second, on its own
 """
 
 import json
@@ -39,7 +39,7 @@ def main() -> None:
     models = (model,) if model else demo.MODELS
     bot = Bot(db, embedder, demo.PROMPT, models, min_score=demo.MIN_SCORE)
     ws = db.new_sandbox()["id"]
-    if split.startswith("apply"):
+    if split == "limits-v3":
         newer = demo.FILES / demo.NEWER_POLICY
         library.add(db, embedder, ws, read(newer.read_bytes(), newer.name), newer.name)
 

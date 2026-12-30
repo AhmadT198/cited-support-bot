@@ -70,8 +70,9 @@ def test_spaces_uploads_and_requests_are_limited(web):
     assert v.post("/sandboxes").status_code == 429
 
     def upload():
+        page = b"<h1>Note</h1><p>wash the filter</p>"
         return v.post(f"/sandboxes/{s['id']}/documents",
-                      files={"file": ("a.html", b"<h1>Tent</h1><p>wash the tent</p>")}).status_code
+                      files={"file": ("a.html", page)}).status_code
     assert (upload(), upload()) == (201, 429)
     path = f"/conversations/{s['conversation_id']}/handoff"
     assert [v.post(path, json={}).status_code for _ in range(2)] == [201, 429]
@@ -118,7 +119,7 @@ def test_the_ai_budget_moves_on_to_the_next_model(bot, sandbox, ask_model, db):
     conv = db.new_conversation(sandbox, "web")
 
     def ask():
-        r = bot.reply(conv, "Can I return an opened stove?")
+        r = bot.reply(conv, "Can I return opened headphones?")
         return r["kind"], r["retry"], db.one(
             "SELECT model FROM cited.messages WHERE id = %s", r["id"])["model"], r["text"]
     assert ask()[:3] == ("answer", False, "first")
@@ -176,7 +177,7 @@ def test_a_limit_is_a_429_not_a_crash():
 
 
 def test_custom_questions(web, bot, ask_model, db):
-    bot.prepared = {"can i return an opened stove": "Can I return an opened stove?"}
+    bot.prepared = {"can i return opened headphones": "Can I return opened headphones?"}
     v = web(replace(ROOMY, custom_visitor=2, prepared_network=2))
     me = str(uuid4())
 
@@ -193,24 +194,24 @@ def test_custom_questions(web, bot, ask_model, db):
     assert ask("sam@example.com") == ("order", 2)
     assert ask("thanks") == ("chat", 2)
     assert ask("Who won the cup?") == ("not_sure", 2)
-    assert ask("can I return an OPENED stove") == ("answer", 2)
-    assert "Question: Can I return an opened stove?" in ask_model.seen[-1]
+    assert ask("can I return OPENED headphones") == ("answer", 2)
+    assert "Question: Can I return opened headphones?" in ask_model.seen[-1]
     # An outage or a crash gives the question back
     ask_model.answer = httpx.ConnectError("down")
-    assert ask("Can I wash the tent?") == ("unavailable", 2)
+    assert ask("Can I wash the filter?") == ("unavailable", 2)
     ask_model.answer = RuntimeError("bug")
     with pytest.raises(RuntimeError):
-        ask("Can I wash the tent?")
+        ask("Can I wash the filter?")
     ask_model.answer = "Yes [1]."
-    assert ask("Can I wash the tent?") == ("answer", 1)
+    assert ask("Can I wash the filter?") == ("answer", 1)
     conv = start()  # starting over doesn't reset the count
-    assert ask("Is the stove under warranty?") == ("answer", 0)
+    assert ask("Are the headphones under warranty?") == ("answer", 0)
     asked = len(ask_model.seen)
-    assert ask("Is the tent under warranty?") == ("used_up", 0) and len(ask_model.seen) == asked
-    assert ask("Can I return an opened stove?") == ("answer", 0)
-    assert ask("Can I return an opened stove?") == ("used_up", 0)  # the prepared ones' own limit
+    assert ask("Is the filter under warranty?") == ("used_up", 0) and len(ask_model.seen) == asked
+    assert ask("Can I return opened headphones?") == ("answer", 0)
+    assert ask("Can I return opened headphones?") == ("used_up", 0)  # the prepared ones' own limit
     assert ask("Where's my order #1042?") == ("question", 0)
-    assert ask("Can I wash the tent?", str(uuid4())) == ("answer", 1)  # another browser
+    assert ask("Can I wash the filter?", str(uuid4())) == ("answer", 1)  # another browser
 
 
 def test_a_network_has_a_limit_for_custom_questions(db):

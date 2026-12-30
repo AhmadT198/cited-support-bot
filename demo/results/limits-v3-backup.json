@@ -1,0 +1,204 @@
+[
+ {
+  "question": "Can I return opened headphones after 20 days?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.823,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, you can return opened headphones after 20 days [1]. You have 30 days from delivery to return an opened item if it still works and everything from the box is included, including headphones.",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I opened a robot vacuum 35 days ago. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.619,
+  "rank": 3,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "You may return an opened item within 30 days of delivery if it still works and everything from the box is included [1]. Since 35 days have passed, the 30-day return window has closed.",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I bought a coffee machine 40 days ago and it's still sealed. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.546,
+  "rank": 2,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, you can return it within 60 days of delivery for a full refund [1]. Since it's still sealed, the packaging must be sealed and undamaged. Email returns@demoshop.example with your order number and the reason, and we'll send you a return code to write on the outside of the parcel [2].",
+  "cited": [
+   "Returns Policy | 2. Unopened items",
+   "Returns Policy | 5. How to send something back"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My basket is £45. Is standard delivery free?",
+  "source": [
+   "Delivery FAQ",
+   "How much"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.67,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, £45 is under the £50 limit [1].",
+  "cited": [
+   "Delivery FAQ | How much does delivery cost?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "It's Tuesday 1 pm. If I order now, will it leave today?",
+  "source": [
+   "Delivery FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.624,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, orders placed after 2 pm leave on the next working day [1].",
+  "cited": [
+   "Delivery FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": false,
+  "note": "Wrong: 1 pm is before the 2 pm cut-off, so it does leave today."
+ },
+ {
+  "question": "The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?",
+  "source": [
+   "Delivery FAQ",
+   "What if"
+  ],
+  "expect": "no, it goes back after 7 days",
+  "split": "limits-v3",
+  "score": 0.679,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, the parcel has been at the pick-up point for 9 days, which is past the 7-day limit [1]. After 7 days it comes back to us and we refund the item price, not the delivery.",
+  "cited": [
+   "Delivery FAQ | What if nobody is home?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can the robot vacuum climb a 3 cm step?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.668,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, the robot vacuum can climb a highest step of 2 cm [1]. A 3 cm step is over the limit.",
+  "cited": [
+   "Robot Vacuum Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My headphones are 18 months old. Are they still under warranty?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.596,
+  "rank": 2,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, 18 months is over the 1 year limit [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My robot vacuum is 18 months old. Is it still under warranty?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.706,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, it is still under warranty [1]. Robot vacuums have a 2-year warranty.",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "The battery in my robot vacuum is 8 months old and faulty. Is it covered?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "no, batteries have 6 months",
+  "split": "limits-v3",
+  "score": 0.664,
+  "rank": 2,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, 8 months is over the 6 months limit [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ }
+]

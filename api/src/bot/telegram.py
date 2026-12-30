@@ -23,10 +23,10 @@ MAX_TEXT = 4096
 MAX_ATTEMPTS = 5
 MAX_PASSAGE = 600
 REQUEST = re.compile(r"Request #(\d+)\b")
-START = (f"Hi! I'm the support bot of {demo.SHOP}, an invented camping shop. I answer from the "
-         "shop's documents and show you where each answer comes from. Tap a question or type your "
-         "own.\n\nThis is a demo: please don't send private information. To try an order, use "
-         f"#{demo.ORDERS[0][0]} with {demo.ORDERS[0][1]}.")
+START = (f"Hi! I'm the support bot of {demo.SHOP}, an invented home electronics shop. I answer "
+         "from the shop's documents and show you where each answer comes from. Tap a question or "
+         "type your own.\n\nThis is a demo: please don't send private information. To try an "
+         f"order, use #{demo.ORDERS[0][0]} with {demo.ORDERS[0][1]}.")
 OWN_COPY = "\n\nYou're using your own copy of the shop from the website, with your documents."
 COPY_ENDED = "\n\nYour copy of the shop from the website has ended, so this is the normal shop."
 TEXT_ONLY = "I can only read text for now. Please type your question."

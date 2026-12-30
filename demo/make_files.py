@@ -44,6 +44,22 @@ def pdf(name: str, title: str, footer: str, parts: list) -> None:
                       invariant=1).build(flow, onFirstPage=frame, onLaterPages=frame)
 
 
+def word(name: str, title: str, parts: list[tuple[str, str | list]]) -> None:
+    d = Document()
+    d.core_properties.title = title
+    d.add_heading(title, 0)
+    for heading, body in parts:
+        d.add_heading(heading, 1)
+        if isinstance(body, str):
+            d.add_paragraph(body)
+            continue
+        t = d.add_table(0, len(body[0]))
+        for r in body:
+            for cell, text in zip(t.add_row().cells, r, strict=True):
+                cell.text = text
+    d.save(OUT / name)
+
+
 def returns(version: int, days: int) -> list:
     return [
         "# 1. About this policy",
@@ -54,22 +70,23 @@ def returns(version: int, days: int) -> list:
         "packaging must be sealed and undamaged.",
         "PAGE",
         "# 3. Opened items",
-        f"You may return an opened item within {days} days of delivery if it is unused. Stoves "
-        "and burners that have been lit cannot be returned, for safety reasons. Sleeping bags "
-        "must still have their hygiene seal.",
+        f"You may return an opened item within {days} days of delivery if it still works and "
+        "everything from the box is included. This includes headphones. In-ear earbuds cannot be "
+        "returned once their hygiene seal is broken.",
         "# 4. Return postage",
         "The customer pays for return postage. If an item arrives damaged or we sent the wrong "
         "one, we email a prepaid label within one working day.",
         "# 5. How to send something back",
         "Email returns@demoshop.example with your order number and the reason. We reply with a "
-        "return code. Write the code on the outside of the parcel, not on the product box.",
+        "return code. Write the code on the outside of the parcel, not on the product box. Remove "
+        "your accounts and personal data from the device first.",
         "PAGE",
         "# 6. Refunds",
         "Refunds go back to the original payment method within 5 working days of the item "
         "reaching our warehouse. We refund the item price. Express delivery fees are not "
         "refunded.",
         "# 7. Exchanges",
-        "We do not swap items directly. To change a size or colour, return the item and place a "
+        "We do not swap items directly. To change a colour or model, return the item and place a "
         "new order.",
         "# 8. Sale items and gift cards",
         "Sale items can be returned like any other item. Gift cards cannot be returned or "
@@ -77,96 +94,102 @@ def returns(version: int, days: int) -> list:
     ]
 
 
-STOVE = [
+VACUUM = [
     "# Before first use",
-    "Read this manual before you light the Ember 2 stove. Use the stove outdoors only. Never use "
-    "it inside a tent, a van or a closed porch: it produces carbon monoxide, which can kill.",
+    "Charge the robot vacuum for 4 hours before its first run. Pick up cables, socks and small "
+    "toys from the floor. Use it indoors only, and never on wet floors.",
     "# What is in the box",
-    "One Ember 2 burner, one folding pot support, one windshield, one carry bag. Gas is not "
-    "included.",
+    "One robot vacuum, one charging dock, one side brush, one spare filter, one cleaning tool. "
+    "Batteries are built in.",
     "# Technical details",
-    [["Detail", "Value"], ["Weight", "385 g with windshield"], ["Power", "2.9 kW"],
-     ["Boils 1 litre", "about 3 min 40 s in still air"], ["Largest pot", "22 cm wide, 3 litres"],
-     ["Gas", "EN 417 threaded canisters, butane-propane mix"]],
+    [["Detail", "Value"], ["Height", "9.5 cm"], ["Weight", "3.2 kg with battery"],
+     ["Running time", "up to 110 minutes per charge"], ["Dust box", "0.4 litres"],
+     ["Highest step it can climb", "2 cm"], ["Wi-Fi", "2.4 GHz only"]],
     "PAGE",
-    "# Connecting the gas",
-    "Close the valve by turning it clockwise. Screw the canister on by hand, upright, until it is "
-    "snug. Do not use tools. Brush soapy water over the joint: bubbles mean a leak. If you see "
-    "bubbles, unscrew the canister outdoors and do not use the stove.",
-    "# Lighting the stove",
-    "Open the valve a quarter turn and press the igniter button. If it does not light within 5 "
-    "seconds, close the valve and wait one minute before you try again.",
-    "# If the igniter does not spark",
-    "Dry the electrode with a cloth and check that its tip is 4 mm from the burner. The igniter "
-    "can fail above 3,000 metres. A long match or a lighter works at any height.",
+    "# Setting up the dock",
+    "Put the dock against a wall, on a hard floor. Leave 50 cm free on both sides and 1 metre in "
+    "front. Keep it out of direct sunlight, which can confuse the sensors.",
+    "# Connecting to Wi-Fi",
+    "Hold the Home button for 5 seconds until the light blinks blue, then follow the steps in the "
+    "app. The robot vacuum works with 2.4 GHz networks and not with 5 GHz ones.",
+    "# What the lights mean",
+    "Solid white means ready. Slow orange means the battery is low. A blinking red light means "
+    "the main brush is stuck. A solid red light means the dust box is missing or full.",
     "PAGE",
-    "# Cleaning and storage",
-    "Let the stove cool for 15 minutes. Wipe the burner with a damp cloth. Do not put any part in "
-    "a dishwasher. Remove the canister before you store or transport the stove.",
-    "# A weak or yellow flame",
-    "A yellow flame usually means a blocked jet. Clean the jet with the pin in the carry bag. In "
-    "the cold, a weak flame is normal: warm the canister in your hands or inside your jacket, "
-    "never over a flame.",
-    "# Warranty",
-    "The Ember 2 has a 3-year warranty against faults in materials and workmanship. It does not "
-    "cover damage from dropping, from the wrong gas or from repairs by anyone else.",
+    "# If the red light blinks",
+    "Switch the robot vacuum off and turn it over. Lift out the main brush and remove any hair or "
+    "threads from both ends. Click the brush back in and switch the robot vacuum on.",
+    "# Cleaning and filters",
+    "Empty the dust box after every run. Tap the filter clean once a week and replace it every 3 "
+    "months. Do not wash the filter: water damages it. The dust box can be rinsed with cold water.",
+    "# Battery and storage",
+    "The battery loses capacity over time, which is normal. If you do not use the robot vacuum "
+    "for more than 30 days, charge it fully, switch it off and store it in a dry place.",
 ]
 
+DELIVERY = [
+    ("How much does delivery cost?", [
+        ("Service", "Price", "Time"), ("Standard", "£3.95, free over £50", "3 to 5 working days"),
+        ("Express", "£8.95", "next working day"), ("Collect in Bristol", "free",
+                                                   "ready in 2 hours")]),
+    ("When will my order leave the warehouse?",
+     "Orders placed before 2 pm on a working day leave the same day. Later orders leave on "
+     "the next working day. We do not send parcels on Sundays or UK bank holidays."),
+    ("Do you deliver outside the UK?",
+     "Yes, to Ireland, France, Germany and the Netherlands. Delivery takes 5 to 8 working "
+     "days and costs £14.95. You may have to pay import tax, which we cannot estimate."),
+    ("Can you send spare batteries?",
+     "Only to addresses in mainland Britain, and only by standard delivery. Loose lithium "
+     "batteries cannot travel by air, so we do not send them to Northern Ireland, to islands or "
+     "abroad."),
+    ("Can I change the delivery address?",
+     "Yes, until the parcel leaves the warehouse. Reply to your confirmation email with the "
+     "new address. After that we cannot redirect it."),
+    ("What if nobody is home?",
+     "The courier tries twice, then leaves the parcel at a pick-up point for 7 days. After 7 "
+     "days it comes back to us and we refund the item price, not the delivery."),
+    ("My parcel is late or lost",
+     "Wait 3 working days after the expected date, then contact us. We ask the courier to "
+     "search. If it is not found within 5 working days, we send a replacement or a refund."),
+]
 
-def shipping() -> None:
-    d = Document()
-    d.core_properties.title = "Shipping FAQ"
-    d.add_heading("Shipping FAQ", 0)
-    for q, a in [
-        ("How much does delivery cost?", None),
-        ("When will my order leave the warehouse?",
-         "Orders placed before 2 pm on a working day leave the same day. Later orders leave on "
-         "the next working day. We do not send parcels on Sundays or UK bank holidays."),
-        ("Do you deliver outside the UK?",
-         "Yes, to Ireland, France, Germany and the Netherlands. Delivery takes 5 to 8 working "
-         "days and costs £14.95. You may have to pay import tax, which we cannot estimate."),
-        ("Can you send gas canisters?",
-         "Only to addresses in mainland Britain, and only by standard delivery. Gas cannot travel "
-         "by air, so we do not send it to Northern Ireland, to islands or abroad."),
-        ("Can I change the delivery address?",
-         "Yes, until the parcel leaves the warehouse. Reply to your confirmation email with the "
-         "new address. After that we cannot redirect it."),
-        ("What if nobody is home?",
-         "The courier tries twice, then leaves the parcel at a pick-up point for 7 days. After 7 "
-         "days it comes back to us and we refund the item price, not the delivery."),
-        ("My parcel is late or lost",
-         "Wait 3 working days after the expected date, then contact us. We ask the courier to "
-         "search. If it is not found within 5 working days, we send a replacement or a refund."),
-    ]:
-        d.add_heading(q, 1)
-        if a:
-            d.add_paragraph(a)
-            continue
-        rows = [("Service", "Price", "Time"), ("Standard", "£3.95, free over £50",
-                "3 to 5 working days"), ("Express", "£8.95", "next working day"),
-                ("Collect in Bristol", "free", "ready in 2 hours")]
-        t = d.add_table(0, 3)
-        for r in rows:
-            for cell, text in zip(t.add_row().cells, r, strict=True):
-                cell.text = text
-    d.save(OUT / "shipping-faq.docx")
+# This one is the document that lives in Google Drive. The copy here is for running without Google.
+WARRANTY = [
+    ("How long is the warranty?", [
+        ("Product", "Warranty"), ("Robot vacuums", "2 years"), ("Coffee machines", "2 years"),
+        ("Headphones and earbuds", "1 year"), ("Built-in batteries", "6 months")]),
+    ("What the warranty covers",
+     "The warranty covers faults in materials and workmanship from the day of delivery. It does "
+     "not cover drops, water damage, limescale, or repairs by anyone else."),
+    ("How to report a fault",
+     "Email repairs@demoshop.example with your order number, a short description and a photo or "
+     "video of the fault. We answer within 2 working days."),
+    ("Repair, replacement or refund",
+     "We repair the item first. If we cannot repair it within 14 days, we replace it. If we have "
+     "no replacement, we refund the item price."),
+    ("Repairs after the warranty",
+     "We still repair robot vacuums and coffee machines after the warranty has ended. Checking "
+     "the machine costs £25. We send you a price before we repair anything."),
+]
 
-
-TENT = f"""<!doctype html><html lang="en"><head><title>Tent care guide | {SHOP}</title></head><body>
-<nav><a href="/">Home</a> <a href="/tents">Tents</a> <a href="/basket">Basket (0)</a></nav>
-<main><h1>Tent care guide</h1>
-<h2>Before your first trip</h2><p>Pitch the tent once at home. Check that every pole and peg is
-there. Our tents come with seams already taped, so you don't need to seal them.</p>
-<h2>Drying your tent</h2><p>Never store a tent wet. Mould can start within 24 hours. If you have to
-pack it wet, hang it up at home until both layers are completely dry.</p>
-<h2>Washing</h2><p>Use cold water, a sponge and a soap made for tents. Don't use a washing machine,
-a dryer or normal detergent: they strip the waterproof coating.</p>
-<h2>When water stops beading</h2><p>Reproof the outer tent about once a year, or when water soaks in
-instead of forming drops. Spray it on a clean, damp tent and let it dry for 24 hours.</p>
-<h2>Repairing a small tear</h2><p>Clean the fabric, then stick a repair patch on both sides. Round
-the corners of the patch so they don't lift. Leave it for 12 hours before you roll the tent up.</p>
-<h2>Tent warranty</h2><p>Demo Shop tents have a 2-year warranty. Damage from storms, sunlight or
-storing the tent wet is not covered.</p></main>
+COFFEE = f"""<!doctype html><html lang="en"><head><title>Coffee machine care | {SHOP}</title></head>
+<body>
+<nav><a href="/">Home</a> <a href="/coffee">Coffee machines</a> <a href="/basket">Basket (0)</a></nav>
+<main><h1>Coffee machine care</h1>
+<h2>Before your first coffee</h2><p>Rinse the water tank, fill it with cold water and run two full
+cycles without coffee. This removes dust from the factory.</p>
+<h2>Cleaning every day</h2><p>Empty the drip tray and the grounds box. Wipe the milk nozzle with a
+damp cloth straight after use. Don't put the water tank or the drip tray in a dishwasher: the heat
+bends them.</p>
+<h2>Descaling</h2><p>Descale the machine every 2 months, or when the orange light stays on. Use
+descaling liquid made for coffee machines. Don't use vinegar: it damages the seals. Descaling takes
+about 25 minutes. Afterwards, run two full tanks of clean water through the machine.</p>
+<h2>Water under the machine</h2><p>First check that the drip tray isn't full and that the water tank
+is pushed in all the way. If the machine still leaks, unplug it and contact us.</p>
+<h2>Weak or cold coffee</h2><p>Use a finer grind and fill the basket to the line. Warm the cup with
+hot water first. If the coffee stays cold, descale the machine.</p>
+<h2>Which coffee to use</h2><p>Use whole beans or ground coffee. Don't use beans coated with sugar or
+caramel: they block the grinder.</p></main>
 <footer>© {SHOP}. Newsletter: 10% off your first order.</footer></body></html>"""
 
 if __name__ == "__main__":
@@ -175,7 +198,9 @@ if __name__ == "__main__":
         returns(2, 14))
     pdf("returns-policy-v3.pdf", "Returns Policy", "Version 3, valid from 1 December 2026",
         returns(3, 30))
-    pdf("ember-2-manual.pdf", "Ember 2 Stove Manual", "Ember 2 manual, 2026 edition", STOVE)
-    shipping()
-    (OUT / "tent-care-guide.html").write_text(TENT, encoding="utf-8")
+    pdf("robot-vacuum-manual.pdf", "Robot Vacuum Manual", "Robot vacuum manual, 2026 edition",
+        VACUUM)
+    word("delivery-faq.docx", "Delivery FAQ", DELIVERY)
+    word("warranty-and-repairs.docx", "Warranty and Repairs", WARRANTY)
+    (OUT / "coffee-machine-care.html").write_text(COFFEE, encoding="utf-8")
     print(*sorted(p.name for p in OUT.iterdir()), sep="\n")

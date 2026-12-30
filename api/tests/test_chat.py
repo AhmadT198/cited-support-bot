@@ -16,7 +16,7 @@ def talk(bot, db, sandbox):
 
 def test_an_answer_carries_its_source(talk, ask_model):
     ask_model.answer = "Within 14 days [1]."
-    r = talk("Can I return an opened stove?")
+    r = talk("Can I return opened headphones?")
     c = r["citations"][0]
     assert r["kind"] == "answer" and not r["offer_person"]
     assert (c["title"], c["version"], c["heading"], c["page"]) == (
@@ -61,7 +61,7 @@ def test_order_questions_in_other_shapes(talk):
 def test_changing_the_subject_leaves_the_order(talk, ask_model):
     talk("Where's my order #1042?")
     ask_model.answer = "Cold water [1]."
-    assert talk("How do I wash a tent?")["kind"] == "answer"
+    assert talk("How do I wash a filter?")["kind"] == "answer"
     assert talk("sam@example.com")["kind"] != "order"
 
 
@@ -71,7 +71,7 @@ def test_changing_the_subject_leaves_the_order(talk, ask_model):
     ("Where is my refund for order #1042?", False), ("Order #1042 arrived broken", False),
     ("When will my order leave if I change the address?", False),
     ("Where do you deliver?", False), ("Can I return an order?", False),
-    ("How much is delivery?", False), ("The igniter fails above 3000 metres", False)])
+    ("How much is delivery?", False), ("The filter lasts 3000 hours", False)])
 def test_which_questions_are_about_a_parcel(text, parcel):
     assert is_about_a_parcel(text) is parcel
 
@@ -79,20 +79,20 @@ def test_which_questions_are_about_a_parcel(text, parcel):
 def test_not_sure_offers_a_person_and_becomes_a_gap(talk, ask_model, db, sandbox):
     r = talk("Do you sell kayaks?")
     assert (r["kind"], r["offer_person"], r["citations"]) == ("not_sure", True, [])
-    ask_model.answer = "Our documents do not cover whether we rent tents [1][2]."
-    assert talk("Do you rent a tent?")["kind"] == "not_sure"
+    ask_model.answer = "Our documents do not cover whether we rent filters [1][2]."
+    assert talk("Do you rent filters?")["kind"] == "not_sure"
     assert {g["question"] for g in db.gaps(sandbox)} == {"Do you sell kayaks?",
-                                                         "Do you rent a tent?"}
+                                                         "Do you rent filters?"}
 
 
 def test_an_outage_is_not_a_gap(talk, ask_model, db, sandbox):
     ask_model.answer = httpx.ConnectError("down")
-    r = talk("How do I wash a tent?")
+    r = talk("How do I wash a filter?")
     assert r["kind"] == "unavailable" and "try again" in r["text"] and not db.gaps(sandbox)
 
 
 def test_emails_are_masked_when_saved_and_never_sent_to_the_model(talk, ask_model, db):
-    talk("Can sam@example.com return a stove?")
+    talk("Can sam@example.com return headphones?")
     assert "sam@" not in ask_model.seen[0]
     assert "s***@example.com" in db.transcript(talk.conversation)[0]["text"]
 
@@ -105,7 +105,7 @@ def test_small_talk_needs_no_model(talk, ask_model):
 @pytest.mark.parametrize(("answer", "text", "missing"), [
     ("Use soapy water [1]. Our documents do not cover other methods of leak testing.",
      "Use soapy water [1].", False),
-    ("20 days is fine [1]. Our documents do not cover whether the stove has been lit or used.",
+    ("20 days is fine [1]. Our documents do not cover whether the seal has been broken or removed.",
      "20 days is fine [1].", False),
     ("Based on our documents, it uses gas [1]. Our documents do not cover petrol.",
      "It uses gas [1]. Our documents do not cover petrol.", True),

@@ -1,10 +1,10 @@
 name: Demo upkeep
 
-# Deletes expired demo spaces and passes on requests that got stuck. It also keeps the free
-# Supabase database awake, which would be paused after 7 quiet days.
+# Deletes expired demo spaces, passes on requests that got stuck and reads the Google Drive folder.
+# It also keeps the free Supabase database awake, which would be paused after 7 quiet days.
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:

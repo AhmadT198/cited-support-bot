@@ -18,13 +18,12 @@ from dotenv import load_dotenv
 from bot import demo, library, saved
 from bot.chat import Bot
 from bot.db import Database, open_pool
-from bot.gemma import GEMMA
 from bot.numbers import Checked
 from bot.parsing import read
 from bot.vectors import make_embedder
 
-# Gemini's answer here was right but clumsy, so Gemma's was picked by hand. (policy, question)
-CHOSEN = {(3, demo.SUGGESTIONS[0]): GEMMA}
+# To pick another model's answer by hand: (policy, question): model
+CHOSEN = {}
 
 
 def main() -> None:

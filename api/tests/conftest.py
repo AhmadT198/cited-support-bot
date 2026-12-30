@@ -1,6 +1,7 @@
 """Tests use a real Postgres, in a database of their own that is rebuilt every time."""
 
 import os
+from functools import cache
 
 import psycopg
 import pytest
@@ -12,9 +13,10 @@ from bot.chat import Bot
 from bot.db import Database, open_pool
 
 NAME = os.environ.get("TEST_DB", "bot_test")
+library.read = cache(library.read)  # the shop is set up again in many tests
 SERVER = os.environ.get("TEST_SERVER", "postgresql://bot:bot_local_dev@127.0.0.1:5472")
-WORDS = ("return", "opened", "stove", "flame", "deliver", "germany", "tent", "wash", "refund",
-         "gas", "warranty", "tear", "leaks", "address")
+WORDS = ("return", "opened", "headphones", "red light", "deliver", "germany", "filter", "wash",
+         "refund", "batter", "warranty", "vinegar", "leaks", "address")
 
 
 class WordEmbedder:

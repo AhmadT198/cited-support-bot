@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type OpenedDoc } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { POLICY } from "@/lib/shop";
 import { place } from "@/lib/text";
 
 type Target = { document_id: string; version: number; title: string; passage_id?: number };
@@ -11,7 +12,7 @@ export const useViewer = () => useContext(Ctx);
 
 /** The document itself, with the cited passage marked. */
 export function ViewerProvider({ children }: { children: ReactNode }) {
-  const { withSpace } = useSession();
+  const { withSpace, change } = useSession();
   const box = useRef<HTMLDialogElement>(null), mark = useRef<HTMLElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [doc, setDoc] = useState<OpenedDoc | null>(null);
@@ -21,9 +22,9 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
     setTarget(t); setDoc(null); setError(null);
     box.current?.showModal();
     withSpace((s) => api<OpenedDoc>(`/sandboxes/${s.id}/documents/${t.document_id}/versions/${t.version}`))
-      .then(setDoc, (e) => setError(e instanceof ApiError && e.status === 404
+      .then((d) => { setDoc(d); if (d.title === POLICY) change({ viewed: true }); }, (e) => setError(e instanceof ApiError && e.status === 404
         ? "This document belonged to a demo space that has ended." : (e as Error).message));
-  }, [withSpace]);
+  }, [withSpace, change]);
   useEffect(() => { if (doc) mark.current?.scrollIntoView({ block: "center" }); }, [doc]);
 
   const cited = doc?.passages.find((p) => p.id === target?.passage_id);

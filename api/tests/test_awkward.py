@@ -30,8 +30,8 @@ def visit(web):
 @pytest.mark.parametrize("bad", ["\\ud800", "\\u0000"])
 def test_characters_that_cannot_be_stored_are_dropped(web, visit, ask_model, bad):
     conv, json = f"/conversations/{visit['conversation_id']}", {"content-type": "application/json"}
-    r = web.post(f"{conv}/messages", content=f'{{"text": "wash {bad}tent"}}', headers=json)
-    assert r.status_code == 200 and "wash tent" in ask_model.seen[-1]
+    r = web.post(f"{conv}/messages", content=f'{{"text": "wash {bad}filter"}}', headers=json)
+    assert r.status_code == 200 and "wash filter" in ask_model.seen[-1]
     r = web.post(f"{conv}/handoff", content=f'{{"contact": "sam{bad}"}}', headers=json)
     assert r.status_code == 201 and r.json()["contact"] == "sam"
     assert web.post(f"{conv}/messages", content=f'{{"text": "{bad}"}}',
@@ -74,7 +74,7 @@ def test_a_document_that_does_not_fit_costs_no_search_budget(web, visit, bot, mo
     asked = []
     monkeypatch.setattr(bot.embedder, "documents", asked.append, raising=False)
     monkeypatch.setattr(database, "MAX_PASSAGES", 31)
-    page = b"".join(b"<h2>H%d</h2><p>tent</p>" % i for i in range(5))
+    page = b"".join(b"<h2>H%d</h2><p>filter</p>" % i for i in range(5))
     r = web.post(f"/sandboxes/{visit['id']}/documents", files={"file": ("a.html", page)})
     assert r.status_code == 409 and not asked
 

@@ -1,0 +1,382 @@
+[
+ {
+  "question": "how long do i have to return something i havent opened",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "split": "covered",
+  "score": 0.721,
+  "rank": 1,
+  "kind": "unavailable",
+  "model": null,
+  "answer": "I can't answer right now because the AI service isn't responding. Please try again in a minute, or I can pass this to a person.",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false,
+  "right": false,
+  "note": "No answer in time."
+ },
+ {
+  "question": "I opened my earbuds and tried them. Can I send them back?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "split": "covered",
+  "score": 0.708,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, in-ear earbuds cannot be returned once their hygiene seal is broken [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Who pays for the postage when I return something?",
+  "source": [
+   "Returns Policy",
+   "4."
+  ],
+  "split": "covered",
+  "score": 0.713,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "The customer pays for return postage [1].",
+  "cited": [
+   "Returns Policy | 4. Return postage"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "How do I get a return code?",
+  "source": [
+   "Returns Policy",
+   "5."
+  ],
+  "split": "covered",
+  "score": 0.628,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Email returns@demoshop.example with your order number and the reason [1].",
+  "cited": [
+   "Returns Policy | 5. How to send something back"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "When will I get my money back?",
+  "source": [
+   "Returns Policy",
+   "6."
+  ],
+  "split": "covered",
+  "score": 0.51,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Refunds go back to the original payment method within 5 working days of the item reaching our warehouse [1].",
+  "cited": [
+   "Returns Policy | 6. Refunds"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "can i return a gift card",
+  "source": [
+   "Returns Policy",
+   "8."
+  ],
+  "split": "covered",
+  "score": 0.716,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, gift cards cannot be returned or exchanged for cash [1].",
+  "cited": [
+   "Returns Policy | 8. Sale items and gift cards"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My robot vacuum is blinking red",
+  "source": [
+   "Robot Vacuum Manual",
+   "If the red"
+  ],
+  "split": "covered",
+  "score": 0.735,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "The red light blinks because the main brush is stuck [1]. Switch the robot vacuum off and turn it over. Lift out the main brush and remove any hair or threads from both ends [2]. Click the brush back in and switch the robot vacuum on.",
+  "cited": [
+   "Robot Vacuum Manual | What the lights mean",
+   "Robot Vacuum Manual | If the red light blinks"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "What does a solid red light on the vacuum mean?",
+  "source": [
+   "Robot Vacuum Manual",
+   "What the lights"
+  ],
+  "split": "covered",
+  "score": 0.747,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "A solid red light means the dust box is missing or full [1].",
+  "cited": [
+   "Robot Vacuum Manual | What the lights mean"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Does the robot vacuum work with 5 GHz wifi?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Connecting"
+  ],
+  "split": "covered",
+  "score": 0.751,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, it only works with 2.4 GHz networks [1].",
+  "cited": [
+   "Robot Vacuum Manual | Connecting to Wi-Fi"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can I wash the vacuum's filter?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Cleaning"
+  ],
+  "split": "covered",
+  "score": 0.733,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, water damages the filter [1]. Use the cleaning tool to tap it clean.",
+  "cited": [
+   "Robot Vacuum Manual | Cleaning and filters"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Do you ship to Germany?",
+  "source": [
+   "Delivery FAQ",
+   "Do you deliver"
+  ],
+  "split": "covered",
+  "score": 0.495,
+  "rank": 1,
+  "kind": "unavailable",
+  "model": null,
+  "answer": "I can't answer right now because the AI service isn't responding. Please try again in a minute, or I can pass this to a person.",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false,
+  "right": false,
+  "note": "No answer in time."
+ },
+ {
+  "question": "Can you post a spare battery to Northern Ireland?",
+  "source": [
+   "Delivery FAQ",
+   "Can you send"
+  ],
+  "split": "covered",
+  "score": 0.721,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, we cannot post a spare battery to Northern Ireland [1]. Loose lithium batteries cannot travel by air, so we only send them to mainland Britain by standard delivery.",
+  "cited": [
+   "Delivery FAQ | Can you send spare batteries?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I typed the wrong address, can I fix it?",
+  "source": [
+   "Delivery FAQ",
+   "Can I change"
+  ],
+  "split": "covered",
+  "score": 0.519,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, you can fix it if the parcel has not left the warehouse yet. Reply to your confirmation email with the new address. If it has already left, we cannot redirect it. [1]",
+  "cited": [
+   "Delivery FAQ | Can I change the delivery address?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My package never showed up",
+  "source": [
+   "Delivery FAQ",
+   "My parcel"
+  ],
+  "split": "covered",
+  "score": 0.531,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Your package is considered lost if it has not arrived 3 working days after the expected date [1]. Wait 3 working days after the expected date, then contact us so we can ask the courier to search for it [1]. If the courier does not find it within 5 working days, we will send a replacement or a refund [1].",
+  "cited": [
+   "Delivery FAQ | My parcel is late or lost"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can I descale the coffee machine with vinegar?",
+  "source": [
+   "Coffee machine care",
+   "Descaling"
+  ],
+  "split": "covered",
+  "score": 0.77,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, don't use vinegar: it damages the seals [1].",
+  "cited": [
+   "Coffee machine care | Descaling"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "There's water under my coffee machine",
+  "source": [
+   "Coffee machine care",
+   "Water under"
+  ],
+  "split": "covered",
+  "score": 0.649,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Check that the drip tray isn't full and that the water tank is pushed in all the way [1]. If the machine still leaks, unplug it and contact us [1].",
+  "cited": [
+   "Coffee machine care | Water under the machine"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Is the water tank dishwasher safe?",
+  "source": [
+   "Coffee machine care",
+   "Cleaning"
+  ],
+  "split": "covered",
+  "score": 0.404,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, the water tank is not dishwasher safe [1]. The heat bends it.",
+  "cited": [
+   "Coffee machine care | Cleaning every day"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "How long is the warranty on headphones?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "split": "covered",
+  "score": 0.644,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Headphones have a 1-year warranty [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I dropped my coffee machine. Is that covered?",
+  "source": [
+   "Warranty and Repairs",
+   "What the"
+  ],
+  "split": "covered",
+  "score": 0.548,
+  "rank": null,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "No, accidental damage isn't covered [1]. Our documents don't cover how to claim it anyway.",
+  "cited": [
+   "Coffee machine care | Weak or cold coffee"
+  ],
+  "offer_person": true,
+  "right_source": false,
+  "right": false,
+  "note": "The answer is right, but the source it shows says nothing about it."
+ },
+ {
+  "question": "My vacuum's warranty is over. Can you still repair it?",
+  "source": [
+   "Warranty and Repairs",
+   "Repairs after"
+  ],
+  "split": "covered",
+  "score": 0.679,
+  "rank": 1,
+  "kind": "answer",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "answer": "Yes, we can still repair it after the warranty has ended [1]. Checking the machine costs £25, and we send you a price before we repair anything [1].",
+  "cited": [
+   "Warranty and Repairs | Repairs after the warranty"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "question": "Can I return opened headphones after 20 days?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no, the limit is 14 days",
+  "split": "limits-v2",
+  "score": 0.821,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, 20 days is over the 14-day limit for opened items [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I opened a coffee machine 9 days ago. It works. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "limits-v2",
+  "score": 0.57,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "You may return an opened item within 14 days of delivery if it still works and everything from the box is included [1]. 9 days is under the 14 day limit [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ }
+]

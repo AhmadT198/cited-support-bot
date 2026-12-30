@@ -24,16 +24,16 @@ def visit(web):
 
 def test_the_whole_visit(web, visit, ask_model):
     ws, conv = visit["id"], visit["conversation_id"]
-    assert len(visit["documents"]) == 4 and visit["shop"] == demo.SHOP
+    assert len(visit["documents"]) == 5 and visit["shop"] == demo.SHOP
 
     def ask(text):
         return web.post(f"/conversations/{conv}/messages", json={"text": text}).json()
     ask_model.answer = "Yes [1]."
-    first = ask("Can I return an opened stove?")["citations"][0]
+    first = ask("Can I return opened headphones?")["citations"][0]
     with open(demo.FILES / demo.NEWER_POLICY, "rb") as f:
         up = web.post(f"/sandboxes/{ws}/documents", files={"file": ("new.pdf", f)})
     assert up.status_code == 201 and (up.json()["version"], up.json()["replaced"]) == (3, 2)
-    second = ask("Can I return an opened stove?")["citations"][0]
+    second = ask("Can I return opened headphones?")["citations"][0]
     assert (first["version"], second["version"]) == (2, 3)
     for c in (first, second):  # "View document" works for the old answer too
         d = web.get(f"/sandboxes/{ws}/documents/{c['document_id']}/versions/{c['version']}").json()

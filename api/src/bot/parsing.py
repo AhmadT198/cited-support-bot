@@ -17,7 +17,9 @@ import sys
 import zipfile
 from collections import Counter
 from dataclasses import asdict, dataclass
+from itertools import pairwise
 from pathlib import PurePath
+from statistics import median
 
 from cited_engine import Block
 
@@ -26,6 +28,7 @@ log = logging.getLogger("bot")
 MAX_BYTES = 4_000_000  # Vercel stops requests over 4.5 MB
 MAX_PAGES = 60
 MAX_TEXT = 300_000  # characters, about 100 pages
+MAX_SHAPES = 10_000  # on one page: more is a drawing, not a table
 SECONDS, MEMORY = 20, 1_500_000_000
 KINDS = {".pdf": "pdf", ".docx": "docx", ".html": "html", ".htm": "html"}
 
@@ -77,14 +80,8 @@ class Line:
     table: bool = False
 
 
-def _lines(page, number: int) -> list[Line]:
-    tables = page.find_tables()
-    out = [Line(table_text(t.extract()), 0, False, t.bbox[1], t.bbox[3], number, True)
-           for t in tables]
-    words = [w for w in page.extract_words(extra_attrs=["fontname", "size"], use_text_flow=False)
-             if not any(t.bbox[0] <= (w["x0"] + w["x1"]) / 2 <= t.bbox[2]
-                        and t.bbox[1] <= (w["top"] + w["bottom"]) / 2 <= t.bbox[3]
-                        for t in tables)]
+def _rows(words: list[dict]) -> list[list[dict]]:
+    """Words that stand on the same line, from left to right."""
     rows: list[list[dict]] = []
     for w in sorted(words, key=lambda w: (w["bottom"], w["x0"])):
         if rows and abs(rows[-1][0]["bottom"] - w["bottom"]) < 3:
@@ -93,10 +90,111 @@ def _lines(page, number: int) -> list[Line]:
             rows.append([w])
     for r in rows:
         r.sort(key=lambda w: w["x0"])
-        out.append(Line(clean(" ".join(w["text"] for w in r)), max(w["size"] for w in r),
-                        all(re.search("bold|black|heavy", w["fontname"], re.I) for w in r),
-                        min(w["top"] for w in r), max(w["bottom"] for w in r), number))
-    return sorted((x for x in out if x.text), key=lambda x: x.top)
+    return rows
+
+
+def _is_column(rows: list[list[dict]]) -> bool:
+    """Running text: several lines of a few words, most of them about as wide as the column. Keeps
+    list numbers, and names with their values, together with what stands beside them."""
+    if len(rows) < 5 or median(len(r) for r in rows) < 3:
+        return False
+    widths = [r[-1]["x1"] - r[0]["x0"] for r in rows]
+    full = max(r[-1]["x1"] for r in rows) - min(r[0]["x0"] for r in rows)
+    return sum(w > full * 0.6 for w in widths) >= len(rows) * 0.4
+
+
+def _cuts(words: list[dict]) -> list[float]:
+    """Where the page's text columns are divided: the middle of each empty strip between them."""
+    if len(words) < 40:
+        return []
+    rows, size = _rows(words), median(w["size"] for w in words)
+    left, right = min(w["x0"] for w in words), max(w["x1"] for w in words)
+    crossed = [0] * (int((right - left) / 2) + 1)  # how many lines have a word here, every 2 points
+    for r in rows:
+        for i in {i for w in r for i in range(int((w["x0"] - left) / 2),
+                                              int((w["x1"] - left) / 2) + 1)}:
+            if i < len(crossed):
+                crossed[i] += 1
+    strips, start = [], None
+    for i, n in enumerate([*crossed, len(rows)]):
+        if n <= len(rows) * 0.12:  # titles may run across
+            start = i if start is None else start
+        elif start is not None:
+            if (i - start) * 2 >= max(6, size * 0.8):
+                strips.append(left + start + i)
+            start = None
+    cuts, edge = [], left - 1
+    for n, x in enumerate(strips):
+        after = strips[n + 1] if n + 1 < len(strips) else right + 1
+        here = [w for w in words if edge <= (w["x0"] + w["x1"]) / 2 < x]
+        rest = [w for w in words if x <= (w["x0"] + w["x1"]) / 2]
+        beside = [w for w in rest if (w["x0"] + w["x1"]) / 2 < after]
+        if _is_column(_rows(here)) and (_is_column(_rows(beside)) or _is_column(_rows(rest))):
+            cuts.append(x)
+            edge = x
+    return cuts
+
+
+def _tables(page) -> list[tuple[tuple, str]]:
+    """The tables on a page as (place, text). A frame that is no table would lose the words its
+    lines cut through, so that one is read as ordinary text."""
+    if sum(len(page.objects.get(k, [])) for k in ("curve", "line", "rect")) >= MAX_SHAPES:
+        return []
+    out = []
+    for t in page.find_tables():
+        cells = t.extract()
+        inside = page.within_bbox(t.bbox, strict=False).chars
+        kept = len(re.sub(r"\s", "", "".join(c or "" for r in cells for c in r)))
+        if kept >= 0.97 * sum(not c["text"].isspace() for c in inside):
+            out.append((t.bbox, table_text(cells)))
+    return out
+
+
+def _lines(page, number: int) -> list[Line]:
+    """The page's lines in reading order: down one column, then the next. A line or table that runs
+    across the columns comes between what is above it and what is below it."""
+    tables = _tables(page)
+    words = [w for w in page.extract_words(extra_attrs=["fontname", "size"], use_text_flow=False)
+             if not any(t[0] <= (w["x0"] + w["x1"]) / 2 <= t[2]
+                        and t[1] <= (w["top"] + w["bottom"]) / 2 <= t[3] for t, _ in tables)]
+    cuts = _cuts(words)
+
+    def line(r: list[dict]) -> Line:
+        return Line(clean(" ".join(w["text"] for w in r)), max(w["size"] for w in r),
+                    all(re.search("bold|black|heavy", w["fontname"], re.I) for w in r),
+                    min(w["top"] for w in r), max(w["bottom"] for w in r), number)
+
+    def column(x0: float, x1: float) -> int:
+        return sum(c <= (x0 + x1) / 2 for c in cuts)
+
+    across: list[Line] = []
+    columns: list[list[Line]] = [[] for _ in range(len(cuts) + 1)]
+    for t, text in tables:
+        x = Line(text, 0, False, t[1], t[3], number, True)
+        wide = any(t[0] < c - 5 and t[2] > c + 5 for c in cuts)
+        (across if wide else columns[column(t[0], t[2])]).append(x)
+    rest: list[list[dict]] = [[] for _ in columns]
+    for r in _rows(words):
+        gaps = [(b["x0"] - a["x1"], a, b) for a, b in pairwise(r)]
+        runs = any(w["x0"] < c < w["x1"] for w in r for c in cuts) or any(
+            a["x1"] <= c <= b["x0"] and gap < max(a["size"], b["size"]) * 0.6
+            for gap, a, b in gaps for c in cuts)
+        if runs:
+            across.append(line(r))
+        else:
+            for w in r:
+                rest[column(w["x0"], w["x1"])].append(w)
+    for lines, some in zip(columns, rest, strict=True):
+        lines += [line(r) for r in _rows(some)]
+    out: list[Line] = []
+    for x in [*sorted(across, key=lambda x: x.top), None]:
+        for lines in columns:
+            lines.sort(key=lambda x: x.top)
+            while lines and (not x or lines[0].top < x.top):
+                out.append(lines.pop(0))
+        if x:
+            out.append(x)
+    return [x for x in out if x.text]
 
 
 def _drop_running_lines(pages: list[list[Line]], height: float) -> list[Line]:
@@ -111,10 +209,62 @@ def _drop_running_lines(pages: list[list[Line]], height: float) -> list[Line]:
         seen[key(x)] < 2 and not re.fullmatch(r"(page )?\d+( (of|/) \d+)?", x.text, re.I))]
 
 
+def _bold_sentences(lines: list[Line]) -> set[int]:
+    """The ids of bold lines that are part of a sentence, like a warning, and so no headings."""
+    def joined(a: Line, b: Line) -> bool:
+        return (not a.table and not b.table and a.page == b.page and a.top < b.top
+                and b.top - a.bottom < b.size * 0.7)
+
+    def goes_on(a: Line, b: Line) -> bool:
+        return b.text[0].islower() or a.text.endswith("-")
+
+    out, i = set(), 0
+    while i < len(lines):
+        j = i + 1
+        while lines[i].bold and j < len(lines) and lines[j].bold and joined(lines[j - 1], lines[j]):
+            j += 1
+        if lines[i].bold:
+            before = i > 0 and joined(lines[i - 1], lines[i]) and goes_on(lines[i - 1], lines[i])
+            after = j < len(lines) and joined(lines[j - 1], lines[j]) and goes_on(
+                lines[j - 1], lines[j])
+            if before or after or lines[i].text[0].islower():
+                out |= {id(x) for x in lines[i:j]}
+        i = j
+    return out
+
+
+def _paragraph(lines: list[Line]) -> str:
+    """One text again: a word that was split at the end of a line is put back together."""
+    text = lines[0].text
+    for x in lines[1:]:
+        if re.search(r"[a-z] ?[-\u00ad\u2010]$", text) and x.text[0].islower():
+            text = re.sub(r" ?[-\u00ad\u2010]$", "", text) + x.text
+        else:
+            text += " " + x.text
+    return text
+
+
+def _few_shapes() -> None:
+    """Technical drawings can hold 100,000 strokes on one page. Only the first ones are kept: text
+    is not affected, and the shapes are only used to find tables."""
+    from pdfplumber.page import PDFPageAggregatorWithMarkedContent as Reader
+
+    if hasattr(Reader, "few"):
+        return
+    paint = Reader.paint_path
+
+    def paint_path(self, *a):
+        self.drawn = getattr(self, "drawn", 0) + 1
+        if self.drawn <= MAX_SHAPES:
+            paint(self, *a)
+    Reader.paint_path, Reader.few = paint_path, True
+
+
 def read_pdf(data: bytes, fallback: str) -> Parsed:
     import pdfplumber
     from pdfminer.pdfdocument import PDFPasswordIncorrect
 
+    _few_shapes()
     try:
         doc = pdfplumber.open(io.BytesIO(data))
     except Exception as e:
@@ -132,20 +282,23 @@ def read_pdf(data: bytes, fallback: str) -> Parsed:
             pages.append(_lines(page, i))
             page.close()
     lines = _drop_running_lines(pages, height)
-    text = [x for x in lines if not x.table]
-    if not text:
+    if not any(x.text for x in lines):
         raise BadFile("No text was found in this PDF. If it is a scan, it needs text recognition "
                       "(OCR) first.")
+    text = [x for x in lines if not x.table]
     sizes = Counter()
     for x in text:
         sizes[(round(x.size, 1), x.bold)] += len(x.text)
-    body, body_bold = sizes.most_common(1)[0][0]
+    body, body_bold = sizes.most_common(1)[0][0] if sizes else (0, False)  # nothing but tables
+
+    emphasis = _bold_sentences(lines)
 
     def is_heading(x: Line) -> bool:
         if x.table or len(x.text) > 120 or not re.search(r"[^\W\d_]", x.text):
             return False
         return x.size > body * 1.12 or (x.bold and not body_bold and x.size >= body * 0.98
-                                        and not x.text.endswith((".", ",", ";")))
+                                        and not x.text.endswith((".", ",", ";"))
+                                        and id(x) not in emphasis)
 
     title, first = fallback, [x for x in text if x.page == 1]
     big = max((x.size for x in first), default=0)
@@ -158,7 +311,7 @@ def read_pdf(data: bytes, fallback: str) -> Parsed:
 
     def flush():
         if para:
-            blocks.append(Block(" ".join(x.text for x in para), heading, para[0].page))
+            blocks.append(Block(_paragraph(para), heading, para[0].page))
             para.clear()
 
     last = None
@@ -169,10 +322,12 @@ def read_pdf(data: bytes, fallback: str) -> Parsed:
         elif is_heading(x):
             flush()
             wraps = (last and is_heading(last) and last.page == x.page
-                     and abs(last.size - x.size) < 0.2 and x.top - last.bottom < x.size * 0.5)
+                     and abs(last.size - x.size) < 0.2 and last.top < x.top
+                     and x.top - last.bottom < x.size * 0.5)
             heading = f"{heading} {x.text}" if wraps else x.text
         else:
-            gap = para and (x.page != para[-1].page or x.top - para[-1].bottom > x.size * 0.7)
+            gap = para and (x.page != para[-1].page or x.top < para[-1].top  # the next column
+                            or x.top - para[-1].bottom > x.size * 0.7)
             if gap or re.match(r"[•▪●–-] |\d+[.)] ", x.text):
                 flush()
             para.append(x)

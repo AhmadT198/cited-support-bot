@@ -14,9 +14,15 @@ Chosen on 2026-12-23. Working sketch: `design/sketches/chosen.html`.
 | Stub / text on it | `#cdeaff` / `#1a1f4a` | `#ffb95c` / `#13233f` |
 | Glass | white, 62% | `#0e1a30`, 66% |
 | Button / its text | `#1a1f4a` / white | `#ffb95c` / `#13233f` |
-
 | Citation mark | same as button | same as button |
 
-Built in `web/src/app/globals.css`, where glass is 72% (light) and 76% (dark) solid so text stays readable over the shapes. The question box sits after the newest answer and sticks to the bottom once the visitor scrolls.
+Built in `web/src/app/globals.css`, where glass is 72% (light) and 76% (dark) solid so text stays readable over the shapes. The question box sits after the newest answer. In the chat bubble it sticks to the bottom once the visitor scrolls; next to the guided demo it never does, because it would cover the next step.
 
 Rules: stubs stay about 96% solid. A stub gets a button only when there is a document to open. Solid panels when the device asks for less transparency, no movement when it asks for less motion.
+
+## The guided demo
+
+- One plain sentence and one main button, always right under the newest answer. Six dots show the progress.
+- One main button at a time: the ticket hides its own when the guide offers the same thing.
+- Buttons name what they do ("Upload version 3"), and a step can be skipped only after it failed.
+- The page glides just far enough to show the result and the next button, then the result glows. It stops as soon as the visitor touches the page, and never moves on a reload.

@@ -16,7 +16,7 @@ from psycopg_pool import PoolTimeout
 from pydantic import BaseModel, BeforeValidator, Field
 from starlette.exceptions import HTTPException as AnyHTTPException
 
-from bot import demo, library, saved, web_page
+from bot import demo, drive, library, saved, web_page
 from bot.chat import MAX_QUESTION, Bot
 from bot.db import Conflict, Database, NotFound, open_pool
 from bot.guard import (
@@ -29,15 +29,18 @@ from bot.guard import (
     network,
 )
 from bot.parsing import MAX_BYTES, BadFile, read
+from bot.refresh import refresh, until
 from bot.telegram import Api, Busy, Telegram
 from bot.vectors import Embedder, SearchDown, make_embedder
 
 log = logging.getLogger("bot")
+NEW_WORK_S = 50  # the upkeep starts nothing slow after this: its caller waits 90 seconds
 
 
 def make_bot(guard: Guard, embedder: Embedder) -> Bot:
     return Bot(guard.db, embedder, demo.PROMPT, budgeted(demo.MODELS, guard.db, guard.limits),
-               min_score=demo.MIN_SCORE, prepared=demo.SUGGESTIONS, saved=saved.load())
+               min_score=demo.MIN_SCORE, prepared=demo.SUGGESTIONS,
+               saved=saved.Store(saved.load(), guard.db))
 
 
 def make_telegram(b: Bot, guard: Guard) -> Telegram | None:
@@ -60,6 +63,7 @@ async def lifespan(app: FastAPI):
         embedder.allow = app.state.guard.new_text
         app.state.bot = make_bot(app.state.guard, embedder)
         app.state.telegram = make_telegram(app.state.bot, app.state.guard)
+        app.state.drive = drive.connect()
     yield
     app.state.bot.db.pool.close()
 
@@ -280,13 +284,21 @@ def telegram_update(request: Request, update: dict):
 
 @app.post("/upkeep")
 def upkeep(request: Request):
-    """Called every few hours. Deletes what has expired, passes on requests that got stuck, and
-    keeps the free database from being paused."""
+    """Called every hour. Deletes what has expired, passes on requests that got stuck, reads the
+    Google Drive folder, and keeps the free database from being paused."""
     secret = os.environ.get("CRON_SECRET", "").strip()
     if not secret:
         raise HTTPException(404)
     if not same(request.headers.get("Authorization", ""), f"Bearer {secret}"):
         raise HTTPException(403)
-    db, tg = bot(request).db, telegram(request)
-    return {"deleted": db.delete_expired(),
-            "delivered": sum(tg.deliver(i) for i in db.undelivered()) if tg else 0}
+    b, tg, more_time = bot(request), telegram(request), until(NEW_WORK_S)
+    out = {"deleted": b.db.delete_expired(),
+           "delivered": sum(tg.deliver(i) for i in b.db.undelivered()) if tg else 0}
+    if folder := getattr(request.app.state, "drive", None):
+        try:
+            out["drive"] = drive.sync(b.db, b.embedder, folder)
+            out["answers"] = refresh(b, more_time)
+        except Exception as e:  # the rest of the upkeep is done, and the next hour tries again
+            log.exception("the Drive sync stopped")
+            out["drive"] = {"state": "failed", "reason": type(e).__name__}
+    return out

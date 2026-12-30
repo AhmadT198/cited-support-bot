@@ -111,3 +111,27 @@ CREATE TABLE IF NOT EXISTS cited.usage (
     used      integer NOT NULL,
     PRIMARY KEY (key, starts_at)
 );
+
+-- Documents that come from a Google Drive folder. drive_stamp changes when the file does.
+ALTER TABLE cited.documents ADD COLUMN IF NOT EXISTS drive_id text;
+ALTER TABLE cited.documents ADD COLUMN IF NOT EXISTS drive_stamp text;
+ALTER TABLE cited.documents ADD COLUMN IF NOT EXISTS drive_checked_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS one_drive_file ON cited.documents (workspace_id, drive_id);
+
+-- One row: the state of the Drive sync. busy_until keeps two from running at once.
+CREATE TABLE IF NOT EXISTS cited.drive_sync (
+    one         boolean PRIMARY KEY DEFAULT true CHECK (one),
+    busy_until  timestamptz NOT NULL,
+    ended_at    timestamptz,
+    result      jsonb,
+    answers_due boolean NOT NULL DEFAULT false
+);
+
+-- Answers to the suggested questions, made after a document in Drive changed. See saved.py.
+CREATE TABLE IF NOT EXISTS cited.saved_answers (
+    fingerprint text PRIMARY KEY,
+    question    text NOT NULL,
+    model       text NOT NULL,
+    text        text NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now()
+);

@@ -1,0 +1,203 @@
+[
+ {
+  "question": "Can I return opened headphones after 20 days?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.823,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, you may return opened headphones within 30 days of delivery if they still work and everything from the box is included [1]. However, in-ear earbuds cannot be returned once their hygiene seal is broken [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I opened a robot vacuum 35 days ago. Can I return it?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.619,
+  "rank": 3,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you cannot return an opened robot vacuum because you may only return an opened item within 30 days of delivery if it still works and everything from the box is included [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I bought a coffee machine 40 days ago and it's still sealed. Can I send it back?",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.546,
+  "rank": 2,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, you can return an unopened item within 60 days of delivery for a full refund, provided the packaging is sealed and undamaged [1]. Since 40 days is under the 60 day limit [1], you may proceed.\n\nTo send it back:\n1. Email returns@demoshop.example with your order number and the reason [2].\n2. Wait for us to reply with a return code [2].\n3. Remove your accounts and personal data from the device [2].\n4. Write the return code on the outside of the parcel, not on the product box [2].",
+  "cited": [
+   "Returns Policy | 2. Unopened items",
+   "Returns Policy | 5. How to send something back"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My basket is £45. Is standard delivery free?",
+  "source": [
+   "Delivery FAQ",
+   "How much"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.67,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, standard delivery is not free because £45 is under the £50 limit for free delivery [1].",
+  "cited": [
+   "Delivery FAQ | How much does delivery cost?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "It's Tuesday 1 pm. If I order now, will it leave today?",
+  "source": [
+   "Delivery FAQ",
+   "When will"
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.624,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, your order will leave today [1]. Orders placed before 2 pm on a working day leave the same day [1].",
+  "cited": [
+   "Delivery FAQ | When will my order leave the warehouse?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?",
+  "source": [
+   "Delivery FAQ",
+   "What if"
+  ],
+  "expect": "no, it goes back after 7 days",
+  "split": "limits-v3",
+  "score": 0.679,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you cannot collect it because the parcel is left at a pick-up point for 7 days [1]. After 7 days it comes back to us and we refund the item price, not the delivery [1].",
+  "cited": [
+   "Delivery FAQ | What if nobody is home?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can the robot vacuum climb a 3 cm step?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Technical"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.668,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, the robot vacuum cannot climb a 3 cm step because the highest step it can climb is 2 cm [1].",
+  "cited": [
+   "Robot Vacuum Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My headphones are 18 months old. Are they still under warranty?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "no",
+  "split": "limits-v3",
+  "score": 0.596,
+  "rank": 2,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, your headphones are not under warranty because the warranty for headphones and earbuds is 1 year [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My robot vacuum is 18 months old. Is it still under warranty?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "yes",
+  "split": "limits-v3",
+  "score": 0.706,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, your robot vacuum is still under warranty [1]. Robot vacuums have a warranty of 2 years [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "The battery in my robot vacuum is 8 months old and faulty. Is it covered?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "expect": "no, batteries have 6 months",
+  "split": "limits-v3",
+  "score": 0.664,
+  "rank": 2,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, the battery is not covered because built-in batteries have a warranty of 6 months [1]. Our documents do not cover how to handle a faulty battery.",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": true,
+  "right_source": true,
+  "right": true
+ }
+]

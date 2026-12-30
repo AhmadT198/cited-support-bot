@@ -51,7 +51,7 @@ def test_every_suggested_question_has_an_answer_that_still_fits(ask, real, db, s
         for q in demo.SUGGESTIONS:
             r = ask(q)
             assert r["custom_left"] == 3, (version, q)
-            assert r["kind"] == ("not_sure" if "rent" in q else "answer"), (version, q)
+            assert r["kind"] == ("not_sure" if q == demo.NOT_COVERED else "answer"), (version, q)
             assert r["saved"] == (r["kind"] == "answer")  # the "not sure" text is the bot's own
             assert bool(r["citations"]) == (r["kind"] == "answer")
         assert ask(demo.SUGGESTIONS[0])["citations"][0]["version"] == version

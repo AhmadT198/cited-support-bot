@@ -92,7 +92,7 @@ class Embedder:
 
 
 def load_saved(cache: CachedEmbedder) -> dict[str, int]:
-    """The demo's own texts, made on Colab."""
+    """The demo's own texts, made by demo/vectors.py."""
     texts = json.loads((SAVED / "texts.json").read_text(encoding="utf-8"))
     vectors = np.load(SAVED / "vectors.npz")
     for kind, items in texts.items():

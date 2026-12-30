@@ -1,55 +1,47 @@
 {
-  "source": "demo/results/",
-  "rows": [
+  "shop": [
     {
-      "name": "New questions the documents cover",
-      "right": 14,
-      "of": 16,
+      "name": "Questions the documents answer",
       "files": [
-        "final",
-        "apply-final"
+        "covered"
       ],
-      "covered": true
+      "right": 19,
+      "of": 20
     },
     {
-      "name": "New questions they don't cover, where the bot must not invent anything",
-      "right": 3,
-      "of": 3,
+      "name": "Questions with a limit in days, sizes or prices",
       "files": [
-        "final",
-        "apply-final"
+        "limits-v2",
+        "limits-v3"
       ],
-      "covered": false
+      "right": 12,
+      "of": 12
     },
     {
-      "name": "Practice questions the documents cover",
-      "right": 29,
-      "of": 30,
+      "name": "Questions they don't answer, where the bot must not invent anything",
       "files": [
-        "tune",
-        "report"
+        "not-covered"
       ],
-      "covered": true
-    },
-    {
-      "name": "Practice questions with a limit in days, sizes or prices",
-      "right": 17,
-      "of": 17,
-      "files": [
-        "apply-tune",
-        "apply-report"
-      ],
-      "covered": true
-    },
-    {
-      "name": "Practice questions they don't cover",
-      "right": 24,
-      "of": 24,
-      "files": [
-        "tune",
-        "report"
-      ],
-      "covered": false
+      "right": 10,
+      "of": 10
     }
-  ]
+  ],
+  "misses": [
+    {
+      "question": "I dropped my coffee machine. Is that covered?",
+      "note": "The documents have the answer (accidental damage isn't covered), but the search didn't bring it up. It offered a person.",
+      "who": "main"
+    },
+    {
+      "question": "I dropped my coffee machine. Is that covered?",
+      "note": "The answer is right, but the source it shows says nothing about it.",
+      "who": "Nemotron alone"
+    },
+    {
+      "question": "It's Tuesday 1 pm. If I order now, will it leave today?",
+      "note": "Wrong: 1 pm is before the 2 pm cut-off, so it does leave today.",
+      "who": "Nemotron alone"
+    }
+  ],
+  "manuals": null
 }

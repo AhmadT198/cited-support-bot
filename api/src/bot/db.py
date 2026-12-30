@@ -108,8 +108,10 @@ class Database:
                     SELECT d.*, gen_random_uuid() AS new_id FROM cited.documents d
                     JOIN cited.workspaces w ON w.id = d.workspace_id AND w.kind = 'shop'
                 ), docs AS (
-                    INSERT INTO cited.documents (id, workspace_id, title, active_version)
-                    SELECT new_id, %s, title, active_version FROM old
+                    INSERT INTO cited.documents (id, workspace_id, title, active_version,
+                                                 drive_id, drive_stamp, drive_checked_at)
+                    SELECT new_id, %s, title, active_version, drive_id, drive_stamp,
+                           drive_checked_at FROM old
                 ), vers AS (
                     INSERT INTO cited.versions (document_id, version, source, pages, created_at)
                     SELECT o.new_id, v.version, v.source, v.pages, v.created_at FROM old o
@@ -190,7 +192,7 @@ class Database:
     def documents(self, workspace_id: str) -> list[dict]:
         return self.all("""
             SELECT d.id::text, d.title, v.version, v.source, v.pages, v.created_at,
-                   count(p.id) AS passages
+                   count(p.id) AS passages, d.drive_id IS NOT NULL AS drive, d.drive_checked_at
             FROM cited.documents d
             JOIN cited.versions v ON v.document_id = d.id AND v.version = d.active_version
             JOIN cited.passages p ON p.document_id = d.id AND p.version = v.version
@@ -210,6 +212,11 @@ class Database:
             "WHERE document_id = %s AND version = %s ORDER BY idx", document_id, version)
         return doc
 
+    def contents(self, document_id: str, version: int) -> list[str]:
+        return [r["content"] for r in self.all(
+            "SELECT content FROM cited.passages WHERE document_id = %s AND version = %s "
+            "ORDER BY idx", document_id, version)]
+
     def check_room(self, workspace_id: str, n: int) -> None:
         """An early no. `save_version` checks again, when nobody else can add at the same time."""
         if n > MAX_PASSAGES or self.one(ROOM, workspace_id)["passages"] + n > MAX_PASSAGES:
@@ -217,8 +224,12 @@ class Database:
 
     def save_version(self, workspace_id: str, title: str, source: str, pages: int | None,
                      passages: Sequence[Passage], vectors: Sequence[Sequence[float]],
-                     replaces: str | None = None, version: int | None = None) -> dict:
+                     replaces: str | None = None, version: int | None = None,
+                     fresh: bool = False, drive: tuple[str, str] | None = None) -> dict:
         """Store a document, or a new version of one, and make it the only one searched.
+
+        `fresh` forgets the document's earlier versions. `drive` is the file's id and change
+        stamp in Google Drive.
 
         One transaction: a question sees either the old version or the new one, never both.
         """
@@ -235,6 +246,9 @@ class Database:
                     (workspace_id, replaces or title)).fetchone()
                 if replaces and not old:
                     raise NotFound("The document to replace doesn't exist.")
+                if old and fresh:
+                    c.execute("DELETE FROM cited.documents WHERE id = %s", (old["id"],))
+                    old = None
                 if ws["kind"] == "sandbox":
                     n = c.execute(
                         ROOM, (workspace_id,)).fetchone()
@@ -254,6 +268,10 @@ class Database:
                         "INSERT INTO cited.documents (workspace_id, title, active_version) "
                         "VALUES (%s, %s, %s) RETURNING id",
                         (workspace_id, title, new)).fetchone()["id"]
+                # Without `drive` this version is somebody's own file, no longer the one in Drive
+                c.execute("UPDATE cited.documents SET drive_id = %s, drive_stamp = %s, "
+                          "drive_checked_at = CASE WHEN %s THEN now() END WHERE id = %s",
+                          (*(drive or (None, None)), bool(drive), doc_id))
                 c.execute("INSERT INTO cited.versions (document_id, version, source, pages) "
                           "VALUES (%s, %s, %s, %s)", (doc_id, new, source, pages))
                 with c.cursor() as cur:
@@ -268,6 +286,53 @@ class Database:
             raise Conflict("Another upload of this document just finished. Try again.") from None
         return {"id": str(doc_id), "title": old["title"] if old else title, "version": new,
                 "replaced": old["active_version"] if old else None, "passages": len(passages)}
+
+    # ------------------------------------------------------------ Google Drive
+
+    def start_sync(self, seconds: int) -> bool:
+        """Take the only place. It frees itself after `seconds`, in case the sync never ends."""
+        return bool(self.one("""
+            INSERT INTO cited.drive_sync AS s (one, busy_until)
+            VALUES (true, now() + make_interval(secs => %s))
+            ON CONFLICT (one) DO UPDATE SET busy_until = excluded.busy_until
+            WHERE s.busy_until < now() RETURNING one""", seconds))
+
+    def end_sync(self, result: dict, changed: bool) -> None:
+        """A change means the saved answers have to be looked at again."""
+        self.run("UPDATE cited.drive_sync SET busy_until = '-infinity', ended_at = now(), "
+                 "result = %s, answers_due = answers_due OR %s", Jsonb(result), changed)
+
+    def answers_due(self) -> bool:
+        row = self.one("SELECT answers_due FROM cited.drive_sync")
+        return bool(row and row["answers_due"])
+
+    def answers_done(self) -> None:
+        self.run("UPDATE cited.drive_sync SET answers_due = false")
+
+    def drive_documents(self, workspace_id: str) -> dict[str, dict]:
+        return {r["drive_id"]: r for r in self.all(
+            "SELECT id::text, title, active_version AS version, drive_id, drive_stamp "
+            "FROM cited.documents WHERE workspace_id = %s AND drive_id IS NOT NULL",
+            workspace_id)}
+
+    def link_drive(self, document_id: str, drive_id: str, stamp: str) -> None:
+        self.run("UPDATE cited.documents SET drive_id = %s, drive_stamp = %s, "
+                 "drive_checked_at = now() WHERE id = %s", drive_id, stamp, document_id)
+
+    def checked(self, document_ids: Sequence[str]) -> None:
+        self.run("UPDATE cited.documents SET drive_checked_at = now() WHERE id = ANY(%s::uuid[])",
+                 list(document_ids))
+
+    # ------------------------------------------------------------ saved answers
+
+    def saved_answer(self, fingerprint: str) -> dict | None:
+        return self.one("SELECT model, text FROM cited.saved_answers WHERE fingerprint = %s",
+                        fingerprint)
+
+    def save_answer(self, fingerprint: str, question: str, model: str, text: str) -> None:
+        self.run("INSERT INTO cited.saved_answers (fingerprint, question, model, text) "
+                 "VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                 fingerprint, question, model, text)
 
     # ------------------------------------------------------------ conversations
 

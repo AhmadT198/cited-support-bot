@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { robot, test } from "./base";
 
-const HEADLINE = "Can I return an opened stove after 20 days?";
-const OWN = ["How heavy is the stove?", "Is the Ember 2 dishwasher safe?", "What size pot fits on the Ember 2?"];
+const HEADLINE = "Can I return opened headphones after 20 days?";
+const OWN = ["Can I wash the vacuum's filter?", "Is the water tank dishwasher safe?", "How do I get a return code?"];
 const pick = (page: Page, q: string) => page.getByRole("button", { name: q, exact: true }).click();
+const type = async (page: Page, q: string) => { await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); };
 const ticket = (page: Page, q: string) => page.getByRole("article").filter({ has: page.getByRole("heading", { name: q }) }).last();
 
 test("a newer policy changes the answer and its source", async ({ page }) => {
@@ -41,7 +42,7 @@ test("a newer policy changes the answer and its source", async ({ page }) => {
 
 test("order: the wrong email gets nothing, the right one gets the status", async ({ page }) => {
   await page.goto("/");
-  await pick(page, "Where's my order #1042?");
+  await type(page, "Where's my order #1042?");
   await expect(page.getByRole("article")).toContainText("Which email address");
   const box = page.getByLabel("Your question");
   await box.fill("wrong@example.com");
@@ -50,12 +51,12 @@ test("order: the wrong email gets nothing, the right one gets the status", async
   await box.fill("sam@example.com");
   await box.press("Enter");
   await expect(page.getByRole("article").nth(2)).toContainText("Out for delivery");
-  await expect(page.getByLabel("Order", { exact: true })).toContainText("Ember 2 stove");
+  await expect(page.getByLabel("Order", { exact: true })).toContainText("Wireless headphones");
   expect(await page.evaluate(() => localStorage.getItem("cited-answers"))).not.toContain("sam@example.com");
 });
 
 test("a gap offers a person, shows what they get, and lands on the list", async ({ page }) => {
-  const q = "Do you rent tents for festivals?";
+  const q = "Do you match prices from other shops?";
   await page.goto("/gaps");
   await expect(page.getByText("Nothing here yet")).toBeVisible();
   await pick(page, q);
@@ -83,7 +84,7 @@ test("a saved answer says so, a live one doesn't", async ({ page }) => {
 
 test("problems are explained and can be retried", async ({ page }) => {
   await page.goto("/");
-  await pick(page, "My stove burns with a yellow flame"); // the stand-in AI fails here
+  await pick(page, "My robot vacuum is blinking red"); // the stand-in AI fails here
   await expect(page.getByRole("article")).toContainText("AI service isn't responding");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await page.route("**/api/conversations/**", (r) => r.abort());
@@ -133,7 +134,7 @@ for (const scheme of ["light", "dark"] as const)
     for (const path of ["/", "/documents", "/gaps", "/results", "/website"]) {
       await page.goto(path);
       if (path === "/") { await pick(page, HEADLINE); await expect(page.getByRole("article")).toContainText("14-day"); }
-      if (path === "/documents") await expect(page.getByText("ember-2-manual.pdf")).toBeVisible();
+      if (path === "/documents") await expect(page.getByText("robot-vacuum-manual.pdf")).toBeVisible();
       if (path === "/gaps") await expect(page.getByText("Nothing here yet")).toBeVisible();
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(wide, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
@@ -195,7 +196,7 @@ test("a visitor can't pretend to be someone else, and a big file gets through", 
   const space = await request.post("/api/sandboxes", { headers: forged, data: { robot_check: `pass-${Math.random()}` } });
   expect(space.status()).toBe(201);
   expect((await request.post("http://127.0.0.1:8020/sandboxes", { headers: forged })).status()).toBe(403);
-  const html = `<h1>Big</h1><p>One tent.</p><!--${"x".repeat(3_900_000)}-->`;
+  const html = `<h1>Big</h1><p>One lamp.</p><!--${"x".repeat(3_900_000)}-->`;
   const up = await request.post(`/api/sandboxes/${(await space.json()).id}/documents`, { multipart: { file: { name: "big.html", mimeType: "text/html", buffer: Buffer.from(html) } } });
   expect([201, 501]).toContain(up.status()); // 501: read in full, but this copy has no search model
 });
@@ -205,16 +206,15 @@ test("custom questions are counted, and starting over doesn't bring them back", 
   await pick(page, "Do you ship to Germany?");
   const left = page.getByText(/custom questions? left today/);
   await expect(left).toHaveText("3 custom questions left today"); // a prepared question is free
-  const own = async (q: string) => { await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); };
   for (const [i, q] of OWN.entries()) {
     if (i === 2) await page.getByRole("button", { name: "Start over" }).click();
-    await own(q);
+    await type(page, q);
     await expect(ticket(page, q)).toContainText("couldn't find this");
     await expect(left).toHaveText(`${2 - i} custom question${i === 1 ? "" : "s"} left today`);
   }
-  await own("Which gas canister do I need?");
+  await type(page, "Can I descale the coffee machine with vinegar?");
   await expect(page.getByRole("article").last()).toContainText("used your 3 custom questions for today");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-custom.png` });
-  await pick(page, "Where's my order #1042?");
+  await type(page, "Where's my order #1042?");
   await expect(page.getByRole("article").last()).toContainText("Which email address");
 });

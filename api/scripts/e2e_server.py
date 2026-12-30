@@ -31,15 +31,16 @@ def stand_in(system: str, user: str, cfg: dict) -> Reply:
     def n(words: str) -> str:
         return next(i for i, p in passages.items() if words in " ".join(p.split()))
     time.sleep(0.4)
-    if "opened stove" in question:
+    if "opened headphones" in question:
         i = n("return an opened item")
         days = re.search(r"opened item\s+within\s+(\d+)", passages[i])[1]
-        text = (f"Yes, 20 days is within the 30-day limit [{i}].\n\n1. It must be unused [{i}].\n"
-                f"2. A stove that has been lit can't come back [{i}]." if days == "30" else
+        text = (f"Yes, 20 days is within the 30-day limit [{i}].\n\n"
+                f"1. They must still work [{i}].\n"
+                f"2. Everything from the box must be included [{i}]." if days == "30" else
                 f"No, 20 days is past the {days}-day limit [{i}].")
     elif "Germany" in question:
         text = f"Yes. It takes 5 to 8 working days and costs £14.95 [{n('Germany')}]."
-    elif "yellow flame" in question:
+    elif "blinking red" in question:
         raise httpx.ConnectError("the AI is down for this one")
     else:
         text = "Our documents don't cover this."

@@ -81,7 +81,7 @@ def agent(text, to_text, author=777, chat=GROUP):
 
 
 def test_an_answer_shows_the_exact_passage(tg, wire, chat):
-    tg.handle(says(chat, "Can I return an opened stove?"))
+    tg.handle(says(chat, "Can I return opened headphones?"))
     [m] = wire.to(chat)
     assert m["text"].startswith("Yes [1].") and "Returns Policy, version 2, page" in m["text"]
     [e] = m["entities"]
@@ -92,7 +92,7 @@ def test_an_answer_shows_the_exact_passage(tg, wire, chat):
 
 
 def test_the_same_update_twice_gets_one_answer(tg, wire, chat, ask_model, db):
-    u = says(chat, "Can I return an opened stove?")
+    u = says(chat, "Can I return opened headphones?")
     tg.handle(u)
     tg.handle(u)
     db.run("UPDATE cited.telegram_updates SET claimed_at = now() - interval '1 hour' "
@@ -102,7 +102,7 @@ def test_the_same_update_twice_gets_one_answer(tg, wire, chat, ask_model, db):
 
 
 def test_an_update_being_worked_on_is_not_started_twice(tg, db, chat, ask_model):
-    u = says(chat, "Can I return an opened stove?")
+    u = says(chat, "Can I return opened headphones?")
     db.claim_update(u["update_id"])
     with pytest.raises(telegram.Busy):
         tg.handle(u)
@@ -114,7 +114,7 @@ def test_an_update_being_worked_on_is_not_started_twice(tg, db, chat, ask_model)
 
 
 def test_a_failed_send_is_repeated_without_asking_the_ai_again(tg, wire, chat, ask_model):
-    u = says(chat, "Can I return an opened stove?")
+    u = says(chat, "Can I return opened headphones?")
     wire.fail[chat] = "down"
     with pytest.raises(TelegramError):
         tg.handle(u)
@@ -221,12 +221,12 @@ def test_the_websites_link_brings_the_uploaded_policy(tg, wire, chat, bot, sandb
     library.add(db, bot.embedder, sandbox, read(f.read_bytes(), f.name), f.name)
     tg.handle(says(chat, f"/start {sandbox}"))
     assert telegram.OWN_COPY in wire.to(chat)[-1]["text"]
-    tg.handle(says(chat, "Can I return an opened stove?"))
+    tg.handle(says(chat, "Can I return opened headphones?"))
     assert "version 3" in wire.to(chat)[-1]["text"]
     for wrong in (db.shop(), "nonsense", "00000000-0000-0000-0000-000000000000"):
         tg.handle(says(chat, f"/start {wrong}"))
         assert telegram.OWN_COPY not in wire.to(chat)[-1]["text"]
-        tg.handle(says(chat, "Can I return an opened stove?"))
+        tg.handle(says(chat, "Can I return opened headphones?"))
         assert "version 2" in wire.to(chat)[-1]["text"]
 
 
@@ -323,7 +323,7 @@ def test_a_chat_has_limits_too(tg, wire, chat, ask_model):
     tg.guard = Guard(tg.db, replace(ROOMY, questions_hour=1, requests_hour=1))
     tg.handle(says(chat, "talk to a person please"))
     data = button(wire.to(chat)[-1])
-    tg.handle(says(chat, "Can I return an opened stove?"))
+    tg.handle(says(chat, "Can I return opened headphones?"))
     assert "ask again in" in wire.to(chat)[-1]["text"] and not ask_model.seen
     tg.handle(presses(chat, data))
     tg.handle(presses(chat, data))
@@ -344,7 +344,7 @@ def test_upkeep_passes_on_what_got_stuck(web, tg, wire, db, monkeypatch):
 
 def test_a_chat_gets_a_few_custom_questions(tg, wire, chat, ask_model):
     tg.guard = Guard(tg.db, replace(ROOMY, custom_visitor=1))
-    for text in ("/start", "Can I return an opened stove?", "/start", "Can I wash the tent?"):
+    for text in ("/start", "Can I return opened headphones?", "/start", "Can I wash the filter?"):
         tg.handle(says(chat, text))
     said = [m["text"] for m in wire.to(chat)]
     assert "1 questions of your own a day" in said[0] and "[1]" in said[1]

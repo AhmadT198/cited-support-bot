@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, type Gap } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { SUGGESTIONS } from "@/lib/shop";
+import { NOT_COVERED } from "@/lib/shop";
 
 export function Gaps() {
   const { ready, withSpace, ask, busy } = useSession(), router = useRouter();
@@ -11,7 +11,6 @@ export function Gaps() {
   useEffect(() => {
     if (ready) withSpace((s) => api<Gap[]>(`/sandboxes/${s.id}/gaps`)).then(setGaps, (e: Error) => setError(e.message));
   }, [ready, withSpace]);
-  const example = SUGGESTIONS[3]!;
   return (
     <div className="narrow">
       <h1>Docs gaps</h1>
@@ -20,7 +19,7 @@ export function Gaps() {
         {error && <p role="alert">{error}</p>}
         {!gaps && !error && <p>Loading the list…</p>}
         {gaps?.length === 0 && <div className="offer"><p>Nothing here yet. Ask something the shop&apos;s documents don&apos;t cover:</p>
-          <button className="btn" disabled={busy} onClick={() => { void ask(example); router.push("/"); }}>{example}</button></div>}
+          <button className="btn" disabled={busy} onClick={() => { void ask(NOT_COVERED); router.push("/"); }}>{NOT_COVERED}</button></div>}
         {!!gaps?.length && <table><thead><tr><th scope="col">Question</th><th scope="col" className="num">Times asked</th></tr></thead>
           <tbody>{gaps.map((g) => <tr key={g.question}><td>{g.question}</td><td className="num">{g.times}</td></tr>)}</tbody></table>}
       </div>

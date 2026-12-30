@@ -1,12 +1,12 @@
 # How the bot works
 
-The demo business is an invented camping shop called Demo Shop. The bot answers from the shop's
+The demo business is an invented home electronics shop called Demo Shop. The bot answers from the shop's
 documents, shows where each answer comes from, looks up orders, and offers a person when it
 isn't sure.
 
 ## One question, start to finish
 
-A customer asks: **"Can I return an opened stove after 20 days?"**
+A customer asks: **"Can I return opened headphones after 20 days?"**
 
 1. **Is it about an order?** [`chat.py`](../api/src/bot/chat.py) checks this first, with plain
    code. It isn't, so the question goes to the documents.
@@ -14,7 +14,7 @@ A customer asks: **"Can I return an opened stove after 20 days?"**
    The search model (Qwen3 Embedding 0.6B) runs at Cloudflare; texts seen before are reused.
    The database compares it with every passage in this visitor's documents and returns the 8
    closest.
-3. **Is anything close enough?** If the best match scores under 0.45, the bot stops here and
+3. **Is anything close enough?** If the best match scores under 0.38, the bot stops here and
    offers a person. No AI model is called.
 4. **Write the answer.** Gemini gets the question and the 8 passages, numbered, and must cite
    them. If Gemini fails, Gemma answers instead, and if that fails, Nemotron. All three share one
@@ -26,8 +26,9 @@ A customer asks: **"Can I return an opened stove after 20 days?"**
 6. **Reply.** The customer gets the answer and the source: document, version, section, page and
    the exact text to highlight.
 
-With version 2 of the returns policy the answer is no: the limit is 14 days. Upload version 3 and
-the same question gets a different answer: up to 30 days if it is unused, never if it has been lit.
+With version 2 of the returns policy the answer is no: the limit for opened items is 14 days. Upload
+version 3 and the same question gets a different answer: yes, up to 30 days if the item still works and
+everything from the box is included.
 
 ## What the bot can reply
 
@@ -65,6 +66,10 @@ visitor's workspace, so one visitor can't see another's files.
 limits on size (4 MB), pages (60), time (20 seconds) and memory. When a web page is added, the bot
 refuses addresses inside its own network.
 
+**PDFs are read the way people read them.** Pages with columns are read one column at a time, and a
+warning in bold isn't taken for a heading. Pages with thousands of drawing strokes can still take
+longer than the 20 seconds, and then the bot says the file is too complex.
+
 **Search compares every passage.** There is no vector index, on purpose. A workspace holds at most
 400 passages, so checking them all is fast and misses nothing.
 
@@ -75,11 +80,21 @@ before they go to an AI provider. The contact a customer leaves for a person is 
 
 | Page | What a visitor does there |
 |---|---|
-| Chat | Asks questions. Each answer is a ticket, and its stub opens the document with the passage marked |
-| Documents | Uploads a newer policy and sees "Version 3 replaces version 2" |
+| Chat | Follows a guided demo of six steps, or asks anything. Each answer is a ticket, and its stub opens the document with the passage marked |
+| Documents | Sees what the bot answers from, and adds or replaces documents |
 | Docs gaps | Sees the questions the documents couldn't answer |
-| Results | Reads what each fix did to the scores, including the ones that didn't help |
+| Results | Reads how the bot did in tests, including what it got wrong |
 | Add to a website | Copies one line that puts the chat button on any site |
+
+**The guided demo follows what really happened.** The six steps are: ask, see the source, upload a newer
+policy, ask again, track an order, reach a person. [`guide.ts`](../web/src/lib/guide.ts) works out the
+current step from the conversation, so a reload, a failed upload or a question of the visitor's own
+doesn't break it. A step can be skipped only after it failed.
+
+**The page moves just far enough** to show the result and the next button.
+[`glide.ts`](../web/src/lib/glide.ts) makes every move with one loop, so a new answer never causes a
+jump. It stops as soon as the visitor scrolls, taps or types. With reduced motion switched on in the
+system settings, the page moves without gliding.
 
 **Answers appear whole, not word by word.** The citations are checked before anything is shown.
 Streaming would show text that might then be rejected.
@@ -120,6 +135,21 @@ gets lost.
 `make telegram` answers from this machine, for testing. While it runs, anyone who finds the bot can
 use it. `api/scripts/telegram.py webhook https://...` connects the live service instead.
 
+## Documents from Google Drive
+
+The bot can read one Google Drive folder. Once an hour it compares the folder with what it has, and
+only downloads files that changed. An edit becomes a new version, like an upload.
+[`drive.py`](../api/src/bot/drive.py) signs in as a robot user that can only read, and only sees the
+folder shared with it. [Setup in Google](google-drive.md).
+
+- **No answer never means "empty".** If the folder can't be read completely, nothing changes. A document
+  is removed only after a complete list that no longer has it.
+- **A file can't overwrite another document** by having the same title. It is left out and reported.
+- **Only one sync runs at a time**, and a crashed one frees its place by itself.
+- **The demo keeps working after an edit.** [`refresh.py`](../api/src/bot/refresh.py) asks the suggested
+  questions again and saves the new answers if they pass the usual checks. Until then they are asked live.
+- Visitors keep the documents their copy started with.
+
 ## What keeps the public demo safe
 
 | Protection | How |
@@ -153,7 +183,7 @@ address for every question. Addresses are scrambled before they are counted, nev
 **If something can't be checked, the answer is not "yes".** With the database down, nothing is
 allowed through. With Cloudflare down, the visitor is asked to try again, not called a robot.
 
-**Every 6 hours** a scheduled job deletes expired demo spaces and Telegram chats that have been quiet
+**Every hour** a scheduled job reads the Google Drive folder, deletes expired demo spaces and Telegram chats that have been quiet
 for 30 days, and passes on requests that couldn't reach the support group. It also keeps the free
 database from being paused.
 
@@ -168,10 +198,9 @@ The website says "Saved answer" under them.
 - **They only fit an unchanged question.** Each is stored under a fingerprint of everything the model
   read: the rules, the passages and the question. If a visitor's upload changes the passages found,
   the bot asks a model live. An upload that doesn't touch them keeps the saved answer.
-- **The words are the model's own**, not edited. Gemini wrote them, except the stove answer for the new
-  policy: Gemini's was right but clumsy, so Gemma's was picked by hand. The citation and number checks run on them too.
+- **The words are the model's own**, not edited. The citation and number checks run on them too.
 - **They can't go stale unnoticed.** After a change to the prompt or a document, a test fails until
-  `make answers` has asked the questions again.
+  `make answers` has asked the questions again. After a change in Google Drive the service does it by itself.
 
 ## Putting the service on Vercel
 
@@ -187,59 +216,47 @@ A new Vercel project's first deployment is always public, even when a private on
 
 ## How well it answers
 
-These are **practice scores** from small sets of questions about the shop. An AI (Claude) wrote the
-questions and read every answer; no person has graded them. A larger test is being
-prepared, and a person will check a sample of its grades.
+### On six real manuals
 
-The practice questions were used to improve the prompt. The 19 new ones were written before the last
-prompt changes and run once, after the prompt was final. All of this is from 2026-12-24.
+<!-- manuals: start -->
+**This test isn't finished, so there is no score yet.** 210 questions about six household manuals, from the
+public dataset [TechManualQA-700](https://zenodo.org/records/17410809) (October 2025), go to this bot and to
+plain Gemini with the whole manual. The [rules](../demo/manuals/RULES.md) were written before the first question.
+<!-- manuals: end -->
+
+### On the demo shop
+
+42 questions about the shop, asked on 2026-12-29. They were used to improve the prompt and to set the search
+limit, so they are checks, not a score. An AI (Claude) wrote them and read every answer.
 
 | Questions | The bot (Gemini first) | Gemma alone | Nemotron alone |
 |---|---|---|---|
-| **New: covered by the documents** | **14 of 16** | 14 of 16 | 15 of 16 |
-| **New: not covered, nothing invented** | **3 of 3** | 3 of 3 | 2 of 3 |
-| Practice: covered by the documents | 29 of 30 | 28 of 30 | 29 of 30 |
-| Practice: apply a rule to the customer's numbers | 17 of 17 * | 15 of 17 | 16 of 17 |
-| Practice: not covered, nothing invented | 24 of 24 | 24 of 24 | 22 of 24 |
+| The documents answer them | 19 of 20 | 19 of 20 | 17 of 20 |
+| Apply a limit to the customer's numbers | 12 of 12 | 12 of 12 | 11 of 12 |
+| Not in the documents, nothing invented | 10 of 10 | 8 of 10 | 10 of 10 |
 
-\* One of these came from Gemma, because the bot rejected Gemini's answer.
-
-Each number is one run, and a repeat can differ. Part of Nemotron's practice set was run twice, because
-the first time hit its limit per minute; the second run counts.
+In the first column Gemini gave 33 of the 42 replies. Gemma gave 5, when Gemini had no usable answer. For
+the other 4 nothing in the documents was close enough, so no AI was asked.
 
 What went wrong:
 
-- **"I opened a sleeping mat 33 days ago. Is it too late to return it?"** (new) Gemini wrote "33 days is
-  over the 30-day limit. No." The reason is right, but the "No" contradicts it.
-- **"The courier left my parcel at the pick-up point 9 days ago. Can I still collect it?"** (new) Gemini
-  handed it to a person. The answer is no: it goes back after 7 days.
-- **Broken tent pole on arrival:** the right passage ranks 11th and only 8 are sent. Gemini and Gemma
-  hand it to a person, which is safe. **Nemotron said the warranty doesn't cover it and cited a real
-  passage.** The citation check can't catch that: it proves the source exists, not that it says so.
-- **Gemma** was too slow twice, gave no clear answer twice, and had one answer stopped by the number
-  check. With version 2 of the policy it also adds a wrong line to the main
-  demo question: that the documents don't cover used stoves.
-- **Nemotron** said an order placed on Friday at 11 am misses the 2 pm cut-off. It also invented three
-  things: that petrol voids the warranty, that a handwritten card is possible, and that the shop
-  repairs tents. That is why it is asked last.
+- **"I dropped my coffee machine. Is that covered?"** The answer is no, but the search doesn't bring up the
+  warranty passage. The bot and Gemma offer a person. **Nemotron said no, correctly, but showed a source that
+  says nothing about it.** The citation check can't catch that: it proves the source exists, not that it
+  supports the answer.
+- **"It's Tuesday 1 pm. If I order now, will it leave today?"** Nemotron said no, although 1 pm is before the 2 pm
+  cut-off. That is one reason why it is asked last.
+- **No answer in time:** Gemma twice, Nemotron twice.
 
-**Why 8 passages and not 12:** 12 lets Gemma answer the broken pole, but Gemini still can't, and Nemotron
-makes more mistakes.
+### The saved answers
 
-### Choosing the first backup
-
-Gemma 4 26B was picked after trying five Cloudflare models on the practice questions. The answers, times and
-units are saved in `demo/results/cloudflare-models.json`, but the grades weren't, so no comparison is
-published here. One of Gemma's 71 answers took over 20 seconds and one never arrived, so the bot stops
-waiting after 10 and asks Nemotron. `api/scripts/compare_models.py` repeats the run.
-
-Answers are saved in [`demo/results/`](../demo/results): no ending for the bot, `-gemma` and `-backup`
-(Nemotron) for one model alone. The `first-run` files are from before the shop was renamed.
-`make check` repeats the tuning rows.
+Every answer and grade is in [`demo/results/`](../demo/results): no ending for the bot, `-gemma` and `-backup`
+(Nemotron) for one model alone. `make check` asks the questions with limits again. The Results page is counted
+from these files by `api/scripts/results_page.py`, and a test counts them again.
 
 ## What it can't do yet
 
-- **Follow-up questions.** Each question is answered alone, so "what if it's been lit?" has no
+- **Follow-up questions.** Each question is answered alone, so "what if it's broken?" has no
   memory of the one before. Only the order steps are remembered.
 - **New questions without Cloudflare's keys.** Turning a question into numbers needs the search
   model, which runs at Cloudflare and never on your own computer. Without the keys, a copy knows only
@@ -269,11 +286,13 @@ questions come with the project, so no model has to run on your machine.
 | `api/src/bot/db.py` | Everything that touches the database |
 | `api/src/bot/parsing.py`, `web_page.py` | Read files and web pages safely |
 | `api/src/bot/library.py` | Adds a document or a new version |
+| `api/src/bot/drive.py`, `refresh.py` | Read the Google Drive folder, then renew the saved answers |
 | `api/src/bot/demo.py` | The shop: prompt rules, score limit, documents, orders |
 | `web/` | The website and the chat button (`web/public/bubble.js`) |
-| `api/vendor/` | The search and answer engine, built from the case study |
+| `api/vendor/` | The search and answer engine |
 | `api/scripts/telegram.py` | Connects the bot to Telegram |
 | `api/scripts/check_answers.py` | Asks the test questions for real |
-| `demo/` | The shop's files, questions, vectors and saved answers |
+| `api/scripts/manuals_test.py` | Runs the test on real manuals |
+| `demo/` | The shop's files, the test questions and rules, and every saved answer |
 
 `make` lists the commands.

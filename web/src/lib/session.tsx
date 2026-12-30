@@ -1,8 +1,10 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RobotCheck } from "@/components/robot-check";
-import { api, ApiError, post, type Handoff, type Reply, type Space } from "./api";
+import { api, ApiError, post, type Handoff, type Reply, type Space, type Upload } from "./api";
+import type { Demo } from "./guide";
 import { passRobotCheck } from "./robot";
+import { NEWER_POLICY, POLICY } from "./shop";
 import { maskEmails } from "./text";
 
 export type Turn = {
@@ -17,6 +19,11 @@ type Session = {
   /** Runs `act` with this visitor's space. A space that has ended is replaced once. */
   withSpace: <T>(act: (s: Space) => Promise<T>) => Promise<T>;
   startOver: () => void;
+  /** What the guided demo remembers, and a way to add to it. */
+  demo: Demo; change: (d: Demo) => void;
+  /** Adds a document to this visitor's copy. */
+  upload: (body: FormData) => Promise<Upload>;
+  uploadNewer: () => Promise<Upload>;
   /** The bot on Telegram, opened with this visitor's own copy of the shop if they have one. */
   telegramLink: (bot: string) => string;
 };
@@ -26,10 +33,10 @@ const KEY = "cited-answers";
 const VISITOR = "cited-visitor";
 const ENDED = "Your one-hour demo space ended, so this is a fresh one. Files you added are gone.";
 
-function load(): { space: Space | null; turns: Turn[] } {
+function load(): { space: Space | null; turns: Turn[]; demo?: Demo } {
   try { // storage can be blocked, for example inside another website
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (s?.space && Array.isArray(s.turns)) return s;
+    if (Array.isArray(s?.turns)) return s;
   } catch {}
   return { space: null, turns: [] };
 }
@@ -48,6 +55,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const opening = useRef<Promise<Space> | null>(null);
   const asking = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [demo, setDemo] = useState<Demo>({});
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -58,16 +66,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     space.current = saved.space;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the server can't read this browser's storage
     setTurns(saved.turns.filter((t) => t.status === "done"));
+    setDemo(saved.demo ?? {});
     setReady(true);
   }, []);
 
+  const latest = useRef(demo);
+  useEffect(() => { latest.current = demo; }, [demo]);
   const save = useCallback((list: Turn[]) => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ space: space.current,
+      localStorage.setItem(KEY, JSON.stringify({ space: space.current, demo: latest.current,
         turns: list.filter((t) => t.status === "done").map((t) => ({ ...t, question: maskEmails(t.question) })) }));
     } catch {}
   }, []);
-  useEffect(() => { if (ready) save(turns); }, [ready, turns, save]);
+  useEffect(() => { if (ready) save(turns); }, [ready, turns, demo, save]);
 
   const open = useCallback(() => {
     if (space.current) return Promise.resolve(space.current);
@@ -88,6 +99,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (space.current?.id === first.id) space.current = null;
       const fresh = await open();
       setTurns((t) => t.filter((x) => x.status === "waiting"));
+      setDemo({});
       setNotice(ENDED);
       return act(fresh);
     }
@@ -113,8 +125,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [withSpace]);
 
+  const change = useCallback((d: Demo) => setDemo((old) => ({ ...old, ...d })), []);
+  const upload = useCallback(async (body: FormData) => {
+    const mine = await withSpace(async (s) => ({ id: s.id, up: await api<Upload>(`/sandboxes/${s.id}/documents`, { method: "POST", body }) }));
+    const { up } = mine;
+    // Started over in the meantime: this belongs to the copy they left
+    if (up.title === POLICY && up.replaced && space.current?.id === mine.id) change({ uploaded: { at: Date.now(), version: up.version, replaced: up.replaced } });
+    return up;
+  }, [withSpace, change]);
+
   const value = useMemo<Session>(() => ({
-    ready, turns, busy, customLeft, notice, withSpace,
+    ready, turns, busy, customLeft, notice, withSpace, demo, change, upload,
+    uploadNewer: async () => {
+      const r = await fetch(NEWER_POLICY).catch(() => null);
+      if (!r?.ok) throw new Error("The sample file didn't load. Please try again.");
+      const body = new FormData();
+      body.set("file", await r.blob(), NEWER_POLICY.split("/").pop());
+      return upload(body);
+    },
     clearNotice: () => setNotice(null),
     ask: (text) => send(`${Date.now()}-${Math.random()}`, text.trim()),
     retry: (key) => { const t = turns.find((x) => x.key === key); return t ? send(key, t.question) : Promise.resolve(); },
@@ -125,8 +153,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setTurns((list) => list.map((t) => (t.key === key ? { ...t, handoff } : t)));
     },
     telegramLink: (bot) => (space.current ? `${bot}?start=${space.current.id}` : bot),
-    startOver: () => { space.current = null; setTurns([]); setNotice(null); },
-  }), [ready, turns, busy, customLeft, notice, withSpace, send]);
+    startOver: () => { space.current = null; setTurns([]); setDemo({}); setNotice(null); },
+  }), [ready, turns, busy, customLeft, notice, withSpace, send, demo, change, upload]);
 
   return <Ctx.Provider value={value}>{children}<RobotCheck /></Ctx.Provider>;
 }

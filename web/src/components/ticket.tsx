@@ -1,7 +1,8 @@
 "use client";
 import { FileText } from "lucide-react";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Citation } from "@/lib/api";
+import { show } from "@/lib/glide";
 import { useSession, type Turn } from "@/lib/session";
 import { blocks, place, type Span } from "@/lib/text";
 import { useViewer } from "./viewer";
@@ -49,15 +50,20 @@ function Stub({ turn }: { turn: Turn }) {
 function Person({ turn }: { turn: Turn }) {
   const { handOff } = useSession(), id = useId();
   const [open, setOpen] = useState(false), [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null), form = useRef<HTMLFormElement>(null), drawn = useRef(false);
+  useEffect(() => {
+    if (!open || !form.current) return;
+    form.current.querySelector("input")?.focus({ preventScroll: true });
+    show(form.current);
+  }, [open]);
   if (turn.handoff) return (
-    <div className="handoff" role="status">
+    <div className="handoff" role="status" data-handoff>
       <h3>Saved for a person</h3>
       <p>{turn.handoff.delivered ? "The demo's support group on Telegram has received this:" : "This is a demo, so nobody will write back. A support agent would receive this:"}</p>
-      <details open>
+      <details open onToggle={(e) => { if (drawn.current && e.currentTarget.open) show(e.currentTarget); drawn.current = true; }}>
         <summary>What the agent sees</summary>
         <p>Contact: {turn.handoff.contact ?? "none left"}</p>
-        <ol>{turn.handoff.transcript.map((m, i) => <li key={i}><b>{m.role === "bot" ? "Bot" : "Customer"}:</b> {m.text.replace(/\s*\[\d+\]/g, "")}</li>)}</ol>
+        <ol tabIndex={0} aria-label="The conversation so far">{turn.handoff.transcript.map((m, i) => <li key={i}><b>{m.role === "bot" ? "Bot" : "Customer"}:</b> {m.text.replace(/\s*\[\d+\]/g, "")}</li>)}</ol>
       </details>
     </div>
   );
@@ -69,10 +75,10 @@ function Person({ turn }: { turn: Turn }) {
     try { await handOff(turn.key, contact); } catch (x) { setError((x as Error).message); setSending(false); }
   };
   return (
-    <form className="contact" onSubmit={submit}>
+    <form ref={form} className="contact" onSubmit={submit}>
       <label htmlFor={id}>How can a person reach you? (optional)</label>
       <div className="row">
-        <input id={id} name="contact" maxLength={200} placeholder="Email or phone" autoComplete="off" autoFocus />
+        <input id={id} name="contact" maxLength={200} placeholder="Email or phone" autoComplete="off" />
         <button className="btn" disabled={sending}>{sending ? "Sending…" : "Send conversation"}</button>
       </div>
       <p className="small">Demo only: use a made-up address.</p>
@@ -81,7 +87,8 @@ function Person({ turn }: { turn: Turn }) {
   );
 }
 
-export function Ticket({ turn }: { turn: Turn }) {
+/** `offer`: with the button for a person. */
+export function Ticket({ turn, offer = true }: { turn: Turn; offer?: boolean }) {
   const { retry, busy } = useSession(), r = turn.reply;
   const stub = Boolean(r?.order || r?.citations.length);
   return (
@@ -96,7 +103,7 @@ export function Ticket({ turn }: { turn: Turn }) {
         {r && <Answer text={r.text} cites={r.citations} />}
         {r?.saved && <p className="small">Saved answer: the AI wrote it earlier for this suggested question.</p>}
         {r?.retry && <button className="btn quiet" disabled={busy} onClick={() => retry(turn.key)}>Try again</button>}
-        {(r?.offer_person || turn.handoff) && <Person turn={turn} />}
+        {((offer && r?.offer_person) || turn.handoff) && <Person turn={turn} />}
       </div>
       {stub && <Stub turn={turn} />}
     </article>

@@ -80,7 +80,7 @@ def test_visitors_are_told_when_search_is_down(bot, monkeypatch):
 
         def ask():
             r = web.post(f"/conversations/{s['conversation_id']}/messages",
-                         json={"text": "Can I wash the tent?"}).json()
+                         json={"text": "Can I wash the filter?"}).json()
             return r["kind"], r["text"], r["retry"]
         for error, text, retry in ((SearchDown("x"), DOWN, True),
                                    (SearchUsedUp(), SEARCH_SPENT, False)):
@@ -89,7 +89,7 @@ def test_visitors_are_told_when_search_is_down(bot, monkeypatch):
             monkeypatch.setattr(bot.embedder, "_vector", fail)
             assert ask() == ("unavailable", text, retry)
             r = web.post(f"/sandboxes/{s['id']}/documents",
-                         files={"file": ("a.html", b"<h1>Tent</h1><p>wash it</p>")})
+                         files={"file": ("a.html", b"<h1>Filter</h1><p>wash it</p>")})
             assert r.status_code == 503 and "error" in r.json()
         assert web.get(f"/sandboxes/{s['id']}/gaps").json() == []
     finally:

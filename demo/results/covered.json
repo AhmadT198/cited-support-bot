@@ -1,0 +1,383 @@
+[
+ {
+  "question": "how long do i have to return something i havent opened",
+  "source": [
+   "Returns Policy",
+   "2."
+  ],
+  "split": "covered",
+  "score": 0.721,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "You have 60 days of delivery to return an unopened item for a full refund [1].",
+  "cited": [
+   "Returns Policy | 2. Unopened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I opened my earbuds and tried them. Can I send them back?",
+  "source": [
+   "Returns Policy",
+   "3."
+  ],
+  "split": "covered",
+  "score": 0.708,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "You may return them if their hygiene seal is not broken [1], but you cannot return them once their hygiene seal is broken [1].",
+  "cited": [
+   "Returns Policy | 3. Opened items"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Who pays for the postage when I return something?",
+  "source": [
+   "Returns Policy",
+   "4."
+  ],
+  "split": "covered",
+  "score": 0.713,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "The customer pays for return postage, except if an item arrives damaged or we sent the wrong one, in which case we email a prepaid label within one working day [1].",
+  "cited": [
+   "Returns Policy | 4. Return postage"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "How do I get a return code?",
+  "source": [
+   "Returns Policy",
+   "5."
+  ],
+  "split": "covered",
+  "score": 0.628,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "To get a return code, you must email returns@demoshop.example with your order number and the reason [1].",
+  "cited": [
+   "Returns Policy | 5. How to send something back"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "When will I get my money back?",
+  "source": [
+   "Returns Policy",
+   "6."
+  ],
+  "split": "covered",
+  "score": 0.51,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Refunds go back to the original payment method within 5 working days of the item reaching our warehouse [1].",
+  "cited": [
+   "Returns Policy | 6. Refunds"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "can i return a gift card",
+  "source": [
+   "Returns Policy",
+   "8."
+  ],
+  "split": "covered",
+  "score": 0.716,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, gift cards cannot be returned or exchanged for cash [1].",
+  "cited": [
+   "Returns Policy | 8. Sale items and gift cards"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My robot vacuum is blinking red",
+  "source": [
+   "Robot Vacuum Manual",
+   "If the red"
+  ],
+  "split": "covered",
+  "score": 0.735,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "A blinking red light means the main brush is stuck [1]. Switch the robot vacuum off and turn it over [2]. Lift out the main brush and remove any hair or threads from both ends [2]. Click the brush back in and switch the robot vacuum on [2].",
+  "cited": [
+   "Robot Vacuum Manual | What the lights mean",
+   "Robot Vacuum Manual | If the red light blinks"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "What does a solid red light on the vacuum mean?",
+  "source": [
+   "Robot Vacuum Manual",
+   "What the lights"
+  ],
+  "split": "covered",
+  "score": 0.747,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "A solid red light means the dust box is missing or full [1].",
+  "cited": [
+   "Robot Vacuum Manual | What the lights mean"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Does the robot vacuum work with 5 GHz wifi?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Connecting"
+  ],
+  "split": "covered",
+  "score": 0.751,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, the robot vacuum works with 2.4 GHz networks and not with 5 GHz ones [1], [2].",
+  "cited": [
+   "Robot Vacuum Manual | Connecting to Wi-Fi",
+   "Robot Vacuum Manual | Technical details"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can I wash the vacuum's filter?",
+  "source": [
+   "Robot Vacuum Manual",
+   "Cleaning"
+  ],
+  "split": "covered",
+  "score": 0.733,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, you cannot wash the vacuum's filter because water damages it [1].",
+  "cited": [
+   "Robot Vacuum Manual | Cleaning and filters"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Do you ship to Germany?",
+  "source": [
+   "Delivery FAQ",
+   "Do you deliver"
+  ],
+  "split": "covered",
+  "score": 0.495,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Yes, we deliver to Germany [1].",
+  "cited": [
+   "Delivery FAQ | Do you deliver outside the UK?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can you post a spare battery to Northern Ireland?",
+  "source": [
+   "Delivery FAQ",
+   "Can you send"
+  ],
+  "split": "covered",
+  "score": 0.721,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, we do not send loose lithium batteries to Northern Ireland because they cannot travel by air [1].",
+  "cited": [
+   "Delivery FAQ | Can you send spare batteries?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I typed the wrong address, can I fix it?",
+  "source": [
+   "Delivery FAQ",
+   "Can I change"
+  ],
+  "split": "covered",
+  "score": 0.519,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "Yes, you can change the delivery address until the parcel leaves the warehouse [1]. Reply to your confirmation email with the new address [1]. After that we cannot redirect it [1].",
+  "cited": [
+   "Delivery FAQ | Can I change the delivery address?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "My package never showed up",
+  "source": [
+   "Delivery FAQ",
+   "My parcel"
+  ],
+  "split": "covered",
+  "score": 0.531,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "We ask you to wait 3 working days after the expected date, then contact us so we can ask the courier to search [1]. If it is not found within 5 working days, we send a replacement or a refund [1].",
+  "cited": [
+   "Delivery FAQ | My parcel is late or lost"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Can I descale the coffee machine with vinegar?",
+  "source": [
+   "Coffee machine care",
+   "Descaling"
+  ],
+  "split": "covered",
+  "score": 0.77,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "No, you should not use vinegar to descale the machine because it damages the seals [1].",
+  "cited": [
+   "Coffee machine care | Descaling"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "There's water under my coffee machine",
+  "source": [
+   "Coffee machine care",
+   "Water under"
+  ],
+  "split": "covered",
+  "score": 0.649,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "First check that the drip tray isn't full and that the water tank is pushed in all the way [1]. If the machine still leaks, unplug it and contact us [1].",
+  "cited": [
+   "Coffee machine care | Water under the machine"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "Is the water tank dishwasher safe?",
+  "source": [
+   "Coffee machine care",
+   "Cleaning"
+  ],
+  "split": "covered",
+  "score": 0.404,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "No, the water tank is not dishwasher safe because the heat bends it [1].",
+  "cited": [
+   "Coffee machine care | Cleaning every day"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "How long is the warranty on headphones?",
+  "source": [
+   "Warranty and Repairs",
+   "How long"
+  ],
+  "split": "covered",
+  "score": 0.644,
+  "rank": 1,
+  "kind": "answer",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "The warranty on headphones is 1 year [1].",
+  "cited": [
+   "Warranty and Repairs | How long is the warranty?"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ },
+ {
+  "question": "I dropped my coffee machine. Is that covered?",
+  "source": [
+   "Warranty and Repairs",
+   "What the"
+  ],
+  "split": "covered",
+  "score": 0.548,
+  "rank": null,
+  "kind": "not_sure",
+  "model": "gemini-3.5-flash-lite",
+  "answer": "I couldn't find this in the shop's documents. Want me to pass this to a person?",
+  "cited": [],
+  "offer_person": true,
+  "right_source": false,
+  "right": false,
+  "note": "The documents have the answer (accidental damage isn't covered), but the search didn't bring it up. It offered a person."
+ },
+ {
+  "question": "My vacuum's warranty is over. Can you still repair it?",
+  "source": [
+   "Warranty and Repairs",
+   "Repairs after"
+  ],
+  "split": "covered",
+  "score": 0.679,
+  "rank": 1,
+  "kind": "answer",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "answer": "Yes, we still repair robot vacuums after the warranty has ended [1]. Checking the machine costs £25, and we send you a price before we repair anything [1].",
+  "cited": [
+   "Warranty and Repairs | Repairs after the warranty"
+  ],
+  "offer_person": false,
+  "right_source": true,
+  "right": true
+ }
+]

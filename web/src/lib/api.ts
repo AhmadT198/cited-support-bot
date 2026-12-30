@@ -11,6 +11,7 @@ export type Reply = {
 };
 export type Doc = {
   id: string; title: string; version: number; source: string; pages: number | null; passages: number;
+  drive: boolean; drive_checked_at: string | null; // comes from the shop's Google Drive folder
 };
 export type OpenedDoc = {
   id: string; title: string; active_version: number; version: number; pages: number | null;
@@ -20,6 +21,7 @@ export type Space = { id: string; expires_at: string; conversation_id: string };
 export type Upload = { id: string; title: string; version: number; replaced: number | null };
 export type Gap = { question: string; times: number; last_asked: string };
 export type Handoff = {
+  id: number;
   contact: string | null; delivered: boolean;
   transcript: { role: "customer" | "bot"; text: string; created_at: string }[];
 };

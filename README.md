@@ -1,9 +1,12 @@
 # Cited Support Bot
 
-A support bot that answers from a shop's own documents, shows the exact passage behind every answer, and offers a
-person when the documents don't cover the question. It works on a website and on Telegram.
+A support bot that answers from your documents and order data, shows its source, and hands over to your team when it
+isn't sure. It works on a website and on Telegram.
 
-This is a portfolio project. The camping shop in it is invented, and so are its documents, orders and customers.
+**Connected in this demo:** PDF and Word files, web pages, a Google Drive folder and an orders table. Other systems can
+be added.
+
+This is a portfolio project. The home electronics shop in it is invented, and so are its documents, orders and customers.
 
 ## The business case
 
@@ -17,7 +20,8 @@ reveal someone else's order. A prompt that says "please don't" isn't protection.
 
 - **No source, no answer.** Code checks that every answer cites a passage that was really found. Otherwise the bot
   says it couldn't find it and offers a person.
-- **Only the current version counts.** Upload a new returns policy and the old one stops being used at once.
+- **Only the current version counts.** Upload a new returns policy, or edit it in Google Drive, and the old one stops
+  being used.
 - **Wrong sums are caught.** An AI can write that 40 days is over a 60-day limit, which refuses a return the customer is
   allowed. Code checks sentences like that and asks another model.
 - **The AI never sees an order.** Code looks orders up, and only with the right email address. A wrong email and an
@@ -27,26 +31,28 @@ reveal someone else's order. A prompt that says "please don't" isn't protection.
 
 ## How well it answers
 
-These are **practice scores**. An AI (Claude) wrote the questions and graded the answers by reading them; no person has
-checked them. Each question was asked once.
+### On six real manuals
 
-| Questions about the shop | Right |
+<!-- manuals: start -->
+**This test isn't finished, so there is no score yet.** 210 questions about six household manuals, from the
+public dataset [TechManualQA-700](https://zenodo.org/records/17410809) (October 2025), go to this bot and to
+plain Gemini with the whole manual. The [rules](demo/manuals/RULES.md) were written before the first question.
+<!-- manuals: end -->
+
+### On the demo shop
+
+| Questions | Right |
 |---|---|
-| New questions the documents cover | 14 of 16 |
-| New questions they don't cover, where the bot must not invent anything | 3 of 3 |
-| Practice questions the documents cover | 29 of 30 |
-| Practice questions with a limit in days, sizes or prices | 17 of 17 |
-| Practice questions they don't cover | 24 of 24 |
+| Questions the documents answer | 19 of 20 |
+| Questions with a limit in days, sizes or prices | 12 of 12 |
+| Questions they don't answer, where the bot must not invent anything | 10 of 10 |
 
-The practice questions were used to improve the bot, so the 19 new ones are the fairer test. Of the two it missed, one
-was handed to a person and one gave the right reason followed by a confusing "No."
+These 42 questions were used to improve the bot, so they show that it works as intended, not how it does on new
+questions. An AI (Claude) wrote them and read every answer.
 [Every mistake is listed here](docs/how-it-works.md#how-well-it-answers).
 
-With so few new questions, the score could be quite different on a larger set. A larger test is being prepared, and a
-person will check a sample of its grades.
-
 **What it doesn't solve.** The check proves that a source exists, not that the source says so: one of the backup models
-once gave a wrong answer with a real source. The number check only understands plain sentences such as "A is over B".
+once showed a real source that didn't support its answer. The number check only understands plain sentences such as "A is over B".
 And each question is answered alone, so the bot doesn't remember the one before.
 
 ## What it costs
@@ -65,6 +71,7 @@ free ones have small limits and may keep what they receive. The model list is on
 The four suggested questions normally get an answer that a model wrote earlier, and the website says so.
 
 - [How it works](docs/how-it-works.md): one question from start to finish, the limits, all scores
+- [Connect a Google Drive folder](docs/google-drive.md)
 - [Architecture](docs/understanding/ARCHITECTURE.md): the parts of the code and the known risks
 
 **Built with** FastAPI, Postgres with pgvector, Next.js, Gemini, Cloudflare Workers AI and NVIDIA NIM.
@@ -78,6 +85,7 @@ make setup     # installs everything and creates .env
 make run       # the service, on http://127.0.0.1:8010
 make site      # the website, on http://localhost:3010 (in a second terminal)
 make test      # the tests; they use no AI
+make sync      # reads your Google Drive folder, if you connected one
 ```
 
 Without any keys it answers the four suggested questions and looks up orders. For your own questions, add the

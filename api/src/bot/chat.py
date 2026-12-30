@@ -19,7 +19,7 @@ from cited_engine.llm import Reply as Draft
 from bot.db import EMAIL, Database, WorkspaceStore
 from bot.guard import Allowance, UsedUp
 from bot.numbers import Checked
-from bot.saved import MARK, fingerprint
+from bot.saved import MARK, Store, fingerprint
 from bot.vectors import SearchDown, SearchUsedUp
 
 log = logging.getLogger("bot")
@@ -54,16 +54,16 @@ SPENT = "Today's free AI budget for this demo is used up. Order questions still 
 SEARCH_SPENT = "Today's free search budget for this demo is used up. The suggested questions and " \
                "order lookups still work, or I can pass this to a person."
 PERSON_OFFER = "Of course. I can pass this conversation to a person."
-HI = "Hi! Ask me about returns, delivery, the Ember 2 stove or tent care."
+HI = "Hi! Ask me about returns, delivery, warranty, the robot vacuum or coffee machines."
 WELCOME = "You're welcome. Is there anything else?"
 
-# "Our documents do not cover whether we rent tents [1][2]." A don't-know, even with sources.
+# "Our documents do not cover whether we match prices [1][2]." A don't-know, even with sources.
 GAP = re.compile(
     r"[^.!?\n]*\bdocuments?(?: provided| available)? (?:do(?:es)?|did) ?(?:not|n['’]t) "
     r"(?:\w+ )?(?:cover|mention|say|state|include|contain|provide|specify|explain|address)\b"
     r"[^.!?\n]*(?:[.!?]|$)(?:\s*\[\d+\])*", re.I | re.M)
 # "... do not cover other methods": nobody asked, so the customer doesn't need to read it
-# "... do not cover whether the stove has been lit": only the customer can know that
+# "... do not cover whether the seal has been broken": only the customer can know that
 UNASKED = re.compile(r"\b(other|others|else|additional|further|exceptions?)\b"
                      r"|\bwhether (?:the|your|you)\b.*\b(?:has|have) been\b", re.I)
 
@@ -104,7 +104,7 @@ class Counted:
     name, timeout_s = "all models", 28.0
 
     def __init__(self, models: Sequence[Model], allowance: Allowance, prepared: bool,
-                 saved: Mapping[str, Draft]):
+                 saved: Mapping[str, Draft] | Store):
         self.models, self.allowance, self.prepared = models, allowance, prepared
         self.saved = saved
 
@@ -113,6 +113,17 @@ class Counted:
             return draft
         self.allowance.take(self.prepared)
         return ask_live(self.models, system, user, timeout_s)
+
+
+class Given:
+    """Stands in for a model whose answer is already here."""
+    name, timeout_s = "given", 1.0
+
+    def __init__(self, draft: Draft):
+        self.draft = draft
+
+    def ask(self, system: str, user: str, timeout_s: float) -> Draft:
+        return self.draft
 
 
 def is_about_a_parcel(text: str) -> bool:
@@ -127,7 +138,8 @@ def is_about_a_parcel(text: str) -> bool:
 class Bot:
     def __init__(self, db: Database, embedder: Embedder, prompt: Prompt,
                  models: Sequence[Model] = LIVE_MODELS, min_score: float = 0.60,
-                 prepared: Sequence[str] = (), saved: Mapping[str, Draft] | None = None):
+                 prepared: Sequence[str] = (),
+                 saved: Mapping[str, Draft] | Store | None = None):
         self.db, self.embedder, self.prompt = db, embedder, prompt
         self.models, self.min_score = tuple(Checked(m) for m in models), min_score
         self.prepared, self.saved = {plain(q): q for q in prepared}, saved or {}
@@ -151,6 +163,10 @@ class Bot:
                 "saved": r.kind == "answer" and (r.log.get("model") or "").startswith(MARK),
                 "order": r.order, "offer_person": r.offer_person, "retry": r.retry,
                 "custom_left": allowance.left() if allowance else None}
+
+    def with_draft(self, workspace_id: str, text: str, draft: Draft) -> Reply:
+        """What the visitor would see if a model had written `draft`, after every check."""
+        return self._answer({"workspace_id": workspace_id}, text, [Given(draft)])
 
     def _order(self, conv: dict, text: str) -> Reply | None:
         email = EMAIL.search(text)
