@@ -4,15 +4,20 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Citation } from "@/lib/api";
 import { show } from "@/lib/glide";
 import { useSession, type Turn } from "@/lib/session";
-import { blocks, place, type Span } from "@/lib/text";
+import { blocks, lastWord, place, type Span } from "@/lib/text";
 import { useViewer } from "./viewer";
 
 function Line({ spans, cites }: { spans: Span[]; cites: Citation[] }) {
   const view = useViewer();
   return spans.map((s, i) => {
-    if ("text" in s) return s.bold ? <strong key={i}>{s.text}</strong> : s.text;
+    const next = spans[i + 1], prev = spans[i - 1];
+    if ("text" in s) {
+      const text = next && "cite" in next ? s.text.slice(0, s.text.length - lastWord(s.text).length) : s.text;
+      return s.bold ? <strong key={i}>{text}</strong> : text;
+    }
     const c = cites.find((x) => x.number === s.cite);
-    return <span key={i} className="mark">{c && <button className="chip" onClick={() => view(c)} aria-label={`Source ${c.number}: ${c.title}, ${c.heading}`}>{c.number}</button>}{s.after}</span>;
+    const word = prev && "text" in prev ? lastWord(prev.text) : "";
+    return <span key={i} className="mark">{word && prev && "text" in prev && prev.bold ? <strong>{word}</strong> : word}{c && <button className="chip" onClick={() => view(c)} aria-label={`Source ${c.number}: ${c.title}, ${c.heading}`}>{c.number}</button>}{s.after}</span>;
   });
 }
 
@@ -40,7 +45,7 @@ function Stub({ turn }: { turn: Turn }) {
           <b>{many && `${c.number}. `}{c.title}</b>
           <span>{c.heading}</span>
           <span>{["Version " + c.version, place(c)].filter(Boolean).join(", ")}</span>
-          <button className="view" onClick={() => view(c)} aria-label={`View document: ${c.title}`}><FileText aria-hidden />View document</button>
+          <button className="view" onClick={() => view(c)} aria-label={`View document: ${c.title}`}><FileText aria-hidden /><span>View<span className="long"> document</span></span></button>
         </div>
       ))}
     </aside>
@@ -95,6 +100,7 @@ export function Ticket({ turn, offer = true }: { turn: Turn; offer?: boolean }) 
     <article className={stub ? "ticket" : "ticket whole"} data-key={turn.key} aria-busy={turn.status === "waiting"}>
       <div className="glass body">
         <h2>{turn.question}</h2>
+        <div className="reply">
         {turn.status === "waiting" && <p className="waiting"><i aria-hidden />Looking it up…</p>}
         {turn.status === "failed" && <>
           <p role="alert">{turn.error}</p>
@@ -104,6 +110,7 @@ export function Ticket({ turn, offer = true }: { turn: Turn; offer?: boolean }) 
         {r?.saved && <p className="small">Saved answer: the AI wrote it earlier for this suggested question.</p>}
         {r?.retry && <button className="btn quiet" disabled={busy} onClick={() => retry(turn.key)}>Try again</button>}
         {((offer && r?.offer_person) || turn.handoff) && <Person turn={turn} />}
+        </div>
       </div>
       {stub && <Stub turn={turn} />}
     </article>

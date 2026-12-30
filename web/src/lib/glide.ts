@@ -51,11 +51,18 @@ function chase(by: () => number, then: () => void) {
   requestAnimationFrame(step);
 }
 
+/** On phones the next step is pinned to the bottom of the screen and covers the page there: its height, or 0. */
+export function pinned(): number {
+  const dock = document.querySelector("[data-dock]");
+  return dock && getComputedStyle(dock).position === "fixed" ? dock.getBoundingClientRect().height : 0;
+}
+
 /** How far to move so that `first` to `last` shows: not at all if it does. Too tall for the window: from its top. */
 function gap(first: Element, last: Element): number {
   const top = first.getBoundingClientRect().top, bottom = last.getBoundingClientRect().bottom;
-  if (bottom - top > innerHeight - 2 * EDGE || top < EDGE) return top - EDGE;
-  return Math.max(0, bottom - innerHeight + EDGE);
+  const floor = innerHeight - pinned();
+  if (bottom - top > floor - 2 * EDGE || top < EDGE) return top - EDGE;
+  return Math.max(0, bottom - floor + EDGE);
 }
 
 /** Brings a result and what comes after it into view, then lets `light` glow. */

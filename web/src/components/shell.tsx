@@ -1,8 +1,8 @@
 "use client";
-import { Moon, Sun } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SessionProvider } from "@/lib/session";
 import { ViewerProvider } from "./viewer";
 
@@ -20,6 +20,13 @@ function ThemeButton() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(), bubble = path === "/bubble";
+  const [menu, setMenu] = useState(false); // only phones have the button; elsewhere the links always show
+  useEffect(() => {
+    if (!menu) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [menu]);
   return (
     <SessionProvider><ViewerProvider>
       <div className="bg" aria-hidden><i /><i /><i /><i /><i /></div>
@@ -27,8 +34,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">Skip to content</a>
         <header className="glass">
           <Link href="/" className="brand">Cited Answers</Link>
-          <nav aria-label="Main">{PAGES.map(([to, name]) => <Link key={to} href={to} aria-current={path === to ? "page" : undefined}>{name}</Link>)}</nav>
+          <nav id="pages" aria-label="Main" data-open={menu || undefined}>{PAGES.map(([to, name]) => <Link key={to} href={to} aria-current={path === to ? "page" : undefined} onClick={() => setMenu(false)}>{name}</Link>)}</nav>
           <ThemeButton />
+          <button className="icon-btn menu" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="pages" aria-label="Menu">{menu ? <X aria-hidden /> : <Menu aria-hidden />}</button>
         </header>
       </>}
       <main id="main" className={bubble ? "in-bubble" : undefined}>{children}</main>

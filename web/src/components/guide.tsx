@@ -59,4 +59,5 @@ export function Guide() {
   );
 }
 
-const Progress = ({ at }: { at: number }) => <span className="dots" aria-hidden>{STEPS.map((s, i) => <i key={s} data-at={i < at ? "done" : i === at ? "now" : undefined} />)}</span>;
+// One drawing, because six separate boxes were rounded to different heights on some screens
+const Progress = ({ at }: { at: number }) => <svg className="dots" viewBox="0 0 136 10" aria-hidden>{STEPS.map((s, i) => <rect key={s} x={1 + i * 23} y={1.5} width={18} height={7} rx={3.5} data-at={i < at ? "done" : i === at ? "now" : undefined} />)}</svg>;

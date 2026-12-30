@@ -45,6 +45,14 @@ async function ready(page: Page, step: string) {
     expect(await b.evaluate((e) => { const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e.contains(top); }), `${step}: covered`).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  // On a phone the step is pinned to the bottom: the newest result must end above it, or start at the top if it is too tall
+  if (page.viewportSize()!.width <= 560) {
+    const [top, end, dock] = await page.evaluate(() => {
+      const newest = [...document.querySelectorAll("[data-key]")].at(-1)!, r = (newest.querySelector("[data-handoff]") ?? newest).getBoundingClientRect();
+      return [r.top, r.bottom, document.querySelector("[data-dock]")!.getBoundingClientRect().top] as const;
+    });
+    expect(end <= dock || Math.abs(top - 20) < 3, `${step}: the result (${top} to ${end}) is behind the panel (${dock})`).toBe(true);
+  }
 }
 const shot = async (page: Page, name: string) => { if (process.env.SHOTS) { await page.waitForTimeout(2100); await page.screenshot({ path: `${process.env.SHOTS}/demo-${name}.png` }); } };
 
@@ -152,11 +160,13 @@ test("a question of their own in the middle doesn't lose the thread", async ({ p
   await guide(page).getByRole("button").first().scrollIntoViewIfNeeded(); // on a phone it is under the introduction
   await press(page, HEADLINE);
   await ready(page, "source");
+  const phone = page.viewportSize()!.width <= 560;
+  if (phone) { await page.getByRole("button", { name: "Ask my own question" }).tap(); await expect(page.getByLabel("Your question")).toBeFocused(); }
   await page.getByLabel("Your question").fill("Do you ship to Germany?");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("article").last()).toContainText("£14.95");
   await ready(page, "source");
-  await expect(page.getByLabel("Your question")).toBeFocused();
+  if (!phone) await expect(page.getByLabel("Your question")).toBeFocused();
   await press(page, "View the returns policy");
   await expect(page.locator("mark")).toContainText("within 14 days");
 });

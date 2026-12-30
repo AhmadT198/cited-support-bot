@@ -3,7 +3,8 @@ import { test } from "./base";
 test.skip(!process.env.SHOTS, "only for looking at the design");
 test("states", async ({ page }, info) => {
   const shot = (n: string) => page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-state-${n}.png` });
-  await page.goto("/"); await expect(page.getByLabel("Your question")).toBeVisible(); await shot("first");
+  await page.goto("/"); await expect(page.locator("[data-guide]")).toBeVisible(); await shot("first");
+  if (info.project.name === "phone") await page.getByRole("button", { name: "Ask my own question" }).click();
   await page.getByLabel("Your question").fill("Do you match prices from other shops?"); await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Talk to a person" }).click();
   await page.getByRole("button", { name: "Send conversation" }).click();

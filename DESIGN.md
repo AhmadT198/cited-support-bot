@@ -25,4 +25,5 @@ Rules: stubs stay about 96% solid. A stub gets a button only when there is a doc
 - One plain sentence and one main button, always right under the newest answer. Six dots show the progress.
 - One main button at a time: the ticket hides its own when the guide offers the same thing.
 - Buttons name what they do ("Upload version 3"), and a step can be skipped only after it failed.
+- On phones (up to 560 px) the page is a chat: the question on the right, the answer with its source on the left. The demo's next step is pinned to the bottom, so it never moves. The question box and suggestions replace it when the visitor presses "Ask my own question". Chosen from three sketches in `design/phone/`, because stacked panels made people lose their place.
 - The page glides just far enough to show the result and the next button, then the result glows. It stops as soon as the visitor touches the page, and never moves on a reload.

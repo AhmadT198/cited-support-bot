@@ -26,6 +26,12 @@ export function blocks(text: string): Block[] {
   return out;
 }
 
+/** The word before a source mark, which stays on the mark's line. A very long one may break as usual. */
+export function lastWord(text: string): string {
+  const word = /\S+\s*$/.exec(text)?.[0] ?? "";
+  return word.trim().length > 20 ? "" : word;
+}
+
 export const maskEmails = (s: string) => s.replace(/([\w.+-])[\w.+-]*@([\w-]+(?:\.[\w-]+)+)/g, "$1***@$2");
 
 export const place = (c: { page: number | null; last_page: number | null }) =>

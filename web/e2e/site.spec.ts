@@ -4,8 +4,16 @@ import { robot, test } from "./base";
 
 const HEADLINE = "Can I return opened headphones after 20 days?";
 const OWN = ["Can I wash the vacuum's filter?", "Is the water tank dishwasher safe?", "How do I get a return code?"];
-const pick = (page: Page, q: string) => page.getByRole("button", { name: q, exact: true }).click();
-const type = async (page: Page, q: string) => { await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); };
+/** On a phone the question box and the suggestions are behind a button in the pinned panel. */
+const openOwn = async (page: Page) => {
+  if (page.viewportSize()!.width > 560 || new URL(page.url()).pathname !== "/") return;
+  await page.locator(".dock[data-ready]").waitFor();
+  const b = page.getByRole("button", { name: "Ask my own question" });
+  if (await b.isVisible()) await b.click();
+};
+const pick = async (page: Page, q: string) => { const b = page.getByRole("button", { name: q, exact: true }); if (q !== HEADLINE) await openOwn(page); await b.click(); };
+const type = async (page: Page, q: string) => { await openOwn(page); await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); };
+const openMenu = async (page: Page) => { const b = page.getByRole("button", { name: "Menu" }); if (await b.isVisible()) await b.click(); };
 const ticket = (page: Page, q: string) => page.getByRole("article").filter({ has: page.getByRole("heading", { name: q }) }).last();
 
 test("a newer policy changes the answer and its source", async ({ page }) => {
@@ -21,6 +29,7 @@ test("a newer policy changes the answer and its source", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(doc).toBeHidden();
 
+  await openMenu(page);
   await page.getByRole("link", { name: "Documents" }).click();
   await page.getByRole("button", { name: "Upload version 3" }).click();
   await expect(page.getByText("Version 3 replaces version 2 of Returns Policy.")).toBeVisible();
@@ -44,12 +53,9 @@ test("order: the wrong email gets nothing, the right one gets the status", async
   await page.goto("/");
   await type(page, "Where's my order #1042?");
   await expect(page.getByRole("article")).toContainText("Which email address");
-  const box = page.getByLabel("Your question");
-  await box.fill("wrong@example.com");
-  await box.press("Enter");
+  await type(page, "wrong@example.com");
   await expect(page.getByRole("article").nth(1)).toContainText("can't find an order");
-  await box.fill("sam@example.com");
-  await box.press("Enter");
+  await type(page, "sam@example.com");
   await expect(page.getByRole("article").nth(2)).toContainText("Out for delivery");
   await expect(page.getByLabel("Order", { exact: true })).toContainText("Wireless headphones");
   expect(await page.evaluate(() => localStorage.getItem("cited-answers"))).not.toContain("sam@example.com");
@@ -65,6 +71,7 @@ test("a gap offers a person, shows what they get, and lands on the list", async 
   await page.getByRole("button", { name: "Send conversation" }).click();
   await expect(ticket(page, q)).toContainText("nobody will write back");
   await expect(ticket(page, q)).toContainText("Contact: visitor@example.com");
+  await openMenu(page);
   await page.getByRole("link", { name: "Docs gaps" }).click();
   await expect(page.getByRole("row", { name: q })).toContainText("1");
 });
@@ -94,8 +101,7 @@ test("problems are explained and can be retried", async ({ page }) => {
   await page.unroute("**/api/conversations/**");
   await t.getByRole("button", { name: "Try again" }).click();
   await expect(t).toContainText("£14.95");
-  await page.getByLabel("Your question").fill("Can I bring my dog?"); // no saved vector for this one
-  await page.keyboard.press("Enter");
+  await type(page, "Can I bring my dog?"); // no saved vector for this one
   const typed = ticket(page, "Can I bring my dog?");
   await expect(typed).toContainText("only knows the prepared questions");
   await expect(typed.getByRole("button", { name: "Try again" })).toHaveCount(0);
@@ -150,7 +156,7 @@ test("the Telegram button takes the visitor's own copy along", async ({ page }) 
   const link = page.getByRole("link", { name: "Open in Telegram" });
   await expect(link).toHaveAttribute("href", "https://t.me/example_bot");
   await page.route("https://t.me/**", (r) => r.fulfill({ body: "telegram" }));
-  await page.getByRole("button", { name: "Do you ship to Germany?" }).click();
+  await pick(page, "Do you ship to Germany?");
   await expect(ticket(page, "Do you ship to Germany?").getByRole("button", { name: /View document/ })).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(/^https:\/\/t\.me\/example_bot\?start=[0-9a-f-]{36}$/);
@@ -217,4 +223,29 @@ test("custom questions are counted, and starting over doesn't bring them back", 
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-custom.png` });
   await type(page, "Where's my order #1042?");
   await expect(page.getByRole("article").last()).toContainText("Which email address");
+});
+
+test("on a phone the links open from one button, and the first step is on the first screen", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "the links always show on wider screens");
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/");
+  const links = page.getByRole("navigation", { name: "Main" }), menu = page.getByRole("button", { name: "Menu" });
+  await expect(page.locator("[data-guide]").getByRole("button")).toBeInViewport({ ratio: 1 });
+  await expect(links).toBeHidden();
+  await menu.tap();
+  await expect(links.getByRole("link")).toHaveCount(5);
+  await page.keyboard.press("Escape");
+  await expect(links).toBeHidden();
+  await menu.tap();
+  await links.getByRole("link", { name: "Results" }).tap();
+  await expect(page).toHaveURL(/results/);
+  await expect(links).toBeHidden();
+});
+
+test("a source number stays on the line of the word before it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-guide]").getByRole("button").click();
+  const mark = page.locator(".mark").first();
+  await expect(mark).toContainText("limit");
+  expect(await mark.evaluate((e) => e.getClientRects().length)).toBe(1);
 });

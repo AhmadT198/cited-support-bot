@@ -1,7 +1,7 @@
 /* Look: "Ticket stubs in glass". Tokens and reasons are in ../DESIGN.md */
-:root{--bg:#ff9584;--a:#96d3f6;--b:#ffc870;--c:#ffcac1;--ink:#1a1f4a;--stub:#cdeaff;--stubink:#1a1f4a;--glass:#ffffffb8;--solid:#fff4f1;--edge:#ffffffc9;--btn:#1a1f4a;--btnink:#fff;--shade:#7a201030;--line:#1a1f4a38;--field:#ffffffb0;color-scheme:light}
-:root[data-theme=night]{--bg:#13233f;--a:#c4581c;--b:#2b5cab;--c:#a33560;--ink:#fff6e6;--stub:#ffb95c;--stubink:#13233f;--glass:#0e1a30c2;--solid:#13233f;--edge:#ffffff38;--btn:#ffb95c;--btnink:#13233f;--shade:#00000059;--line:#fff6e645;--field:#ffffff14;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme=coral]){--bg:#13233f;--a:#c4581c;--b:#2b5cab;--c:#a33560;--ink:#fff6e6;--stub:#ffb95c;--stubink:#13233f;--glass:#0e1a30c2;--solid:#13233f;--edge:#ffffff38;--btn:#ffb95c;--btnink:#13233f;--shade:#00000059;--line:#fff6e645;--field:#ffffff14;color-scheme:dark}}
+:root{--bg:#ff9584;--a:#96d3f6;--b:#ffc870;--c:#ffcac1;--ink:#1a1f4a;--stub:#cdeaff;--stubink:#1a1f4a;--glass:#ffffffb8;--solid:#fff4f1;--reply:#fff4f1;--edge:#ffffffc9;--btn:#1a1f4a;--btnink:#fff;--shade:#7a201030;--line:#1a1f4a38;--field:#ffffffb0;color-scheme:light}
+:root[data-theme=night]{--bg:#13233f;--a:#c4581c;--b:#2b5cab;--c:#a33560;--ink:#fff6e6;--stub:#ffb95c;--stubink:#13233f;--glass:#0e1a30c2;--solid:#13233f;--reply:#263a61;--edge:#ffffff38;--btn:#ffb95c;--btnink:#13233f;--shade:#00000059;--line:#fff6e645;--field:#ffffff14;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=coral]){--bg:#13233f;--a:#c4581c;--b:#2b5cab;--c:#a33560;--ink:#fff6e6;--stub:#ffb95c;--stubink:#13233f;--glass:#0e1a30c2;--solid:#13233f;--reply:#263a61;--edge:#ffffff38;--btn:#ffb95c;--btnink:#13233f;--shade:#00000059;--line:#fff6e645;--field:#ffffff14;color-scheme:dark}}
 *{box-sizing:border-box}
 html{overscroll-behavior-y:none;background:var(--bg)}
 body{margin:0;color:var(--ink);font:17px/1.5 var(--font),system-ui,sans-serif;min-height:100dvh;overflow-wrap:anywhere}
@@ -21,7 +21,7 @@ header{display:flex;align-items:center;gap:20px;margin:16px auto 0;padding:8px 1
 nav{display:flex;gap:4px}nav a{font-weight:600;text-decoration:none;padding:10px 14px;border-radius:12px;min-height:44px;white-space:nowrap}nav a[aria-current]{background:var(--btn);color:var(--btnink)}
 @media(hover:hover){nav a:not([aria-current]):hover{background:var(--field)}.btn:not(:disabled):hover,.view:hover{filter:brightness(1.18)}.try:not(:disabled):hover{border-color:var(--ink)}}
 .icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);flex:none}
-.theme .sun{display:none}:root[data-theme=night] .theme .sun{display:block}:root[data-theme=night] .theme .moon{display:none}
+.menu{display:none}.theme .sun{display:none}:root[data-theme=night] .theme .sun{display:block}:root[data-theme=night] .theme .moon{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=coral]) .theme .sun{display:block}:root:not([data-theme=coral]) .theme .moon{display:none}}
 main{padding:28px 44px 60px;max-width:1380px;margin:auto}
 h1{font-size:clamp(38px,4.4vw,60px);line-height:1;font-weight:800;letter-spacing:-.035em;margin:20px 0 22px}
@@ -37,11 +37,11 @@ h1{font-size:clamp(38px,4.4vw,60px);line-height:1;font-weight:800;letter-spacing
 .link{background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px;padding:0 6px}
 /* Without this the browser holds the guide in place when an answer is added above it, and the page jumps by the answer's height. lib/glide.ts does the moving. */
 .home,.in-bubble{overflow-anchor:none}
-.chat{min-width:0}.turns{display:grid;gap:18px}.turns:not(:empty){margin-bottom:18px}.turns .notice{margin:0}
+.chat{min-width:0}.dock{display:contents}.own{display:none}.turns{display:grid;gap:18px}.turns:not(:empty){margin-bottom:18px}.turns .notice{margin:0}
 .ticket{display:grid;grid-template-columns:minmax(0,1fr) 224px;border-radius:20px;list-style:none}
 .ticket.whole{grid-template-columns:minmax(0,1fr)}
 .body{padding:20px 24px;border-radius:20px 0 0 20px;border-right:0;display:grid;gap:10px;align-content:start;justify-items:start}.whole .body{border-radius:20px;border-right:1px solid var(--edge)}
-.body h2{font-size:20px;line-height:1.25;font-weight:800}.body ol,.body ul{padding-left:22px;display:grid;gap:4px}
+.reply{display:grid;gap:10px;justify-items:start;width:100%}.body h2{font-size:20px;line-height:1.25;font-weight:800}.body ol,.body ul{padding-left:22px;display:grid;gap:4px}
 .stub{background:color-mix(in srgb,var(--stub) 96%,transparent);color:var(--stubink);border-left:3px dashed color-mix(in srgb,var(--stubink) 55%,transparent);border-radius:0 20px 20px 0;padding:16px 18px;line-height:1.3;box-shadow:0 14px 34px var(--shade);display:grid;gap:16px;align-content:start;transition:transform .25s cubic-bezier(.22,1,.36,1)}
 .stub div{display:grid;gap:3px}.stub b{font-size:17px}.stub span{font-size:15px}.stub :focus-visible{outline-color:var(--stubink)}
 @media(hover:hover) and (min-width:901px){.ticket:hover .stub{transform:translateX(6px)}}
@@ -52,7 +52,7 @@ h1{font-size:clamp(38px,4.4vw,60px);line-height:1;font-weight:800;letter-spacing
 .try{min-height:44px;text-align:left;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px}
 /* The guided demo: what to do next, right under the newest answer */
 .guide{border-radius:20px;padding:16px 20px 18px;margin-bottom:14px;display:grid;gap:10px;justify-items:start}.guide:focus{outline:none}.guide .btn{text-align:left}
-.step{display:flex;align-items:center;gap:12px;font-size:15px}.dots{display:flex;gap:5px}.dots i{width:18px;height:7px;border-radius:4px;background:var(--line)}.dots i[data-at=done]{background:var(--ink)}.dots i[data-at=now]{background:var(--stub);box-shadow:0 0 0 1.5px var(--ink)}
+.step{display:flex;align-items:center;gap:12px;font-size:15px}.dots{width:136px;height:10px}.dots rect{fill:var(--line)}.dots [data-at=done]{fill:var(--ink)}.dots [data-at=now]{fill:var(--stub);stroke:var(--ink);stroke-width:1.5px}
 .mark{white-space:nowrap}.ask{display:flex;gap:8px;padding:8px;border-radius:20px;margin-bottom:14px}.ask.stuck{position:sticky;bottom:14px;z-index:1;background:var(--solid)}
 input{background:none;border:0;border-radius:12px;padding:10px 14px;min-width:0;min-height:48px}.ask input{flex:1}
 input::placeholder{color:inherit;opacity:.8}
@@ -77,6 +77,25 @@ mark{background:var(--stub);color:var(--stubink);padding:2px 4px;border-radius:4
 .ticket{grid-template-columns:minmax(0,1fr)}.body{border-radius:20px 20px 0 0;border-right:1px solid var(--edge);border-bottom:0}.whole .body{border-radius:20px;border-bottom:1px solid var(--edge)}.stub{padding:16px 24px 20px;border-left:0;border-top:3px dashed color-mix(in srgb,var(--stubink) 55%,transparent);border-radius:0 0 20px 20px}
 .bg i:nth-child(1){left:30%;top:400px}.bg i:nth-child(2){left:-40%;top:600px}.bg i:nth-child(4){display:none}.page{padding:18px 20px}}
 @media(max-width:560px){nav a{padding:10px 11px}.bubble-title{font-size:22px}.card{padding:18px 20px}.scroll table{min-width:600px}}
+/* Phones: the links behind one button, and one dark button at a time: the next step */
+@media(max-width:560px){header{gap:8px;margin-top:10px;padding:6px 6px 6px 20px;row-gap:0}.menu{display:grid}.theme{background:none;color:inherit}
+nav{display:none;width:calc(100% + 14px);margin:8px 0 6px -14px}nav[data-open]{display:grid}
+main{padding-top:14px}h1{font-size:34px;margin:8px 0 14px}.card,.tries,.guide{padding:16px 18px}.body{padding:16px 18px 18px}.turns{gap:14px}.row{gap:8px}.btn{padding:8px 16px}
+.intro .card{gap:4px;padding-bottom:8px;margin-bottom:10px}.intro .row{gap:0 20px}.intro .btn{border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.stub{padding:12px 18px}.stub div{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.stub div>*{grid-column:1}.stub .view{grid-column:2;grid-row:1/span 3;align-self:center;margin:0;background:none;color:inherit;border:1.5px solid}.stub .view svg{display:none}}
+/* Phones: a chat, with the question right and the answer left, and the demo's next step pinned under it */
+@media(max-width:560px){.chat{padding-bottom:var(--pinned,0)}.home{gap:14px}main:has(.dock[data-dock]){padding-bottom:8px}.long{display:none}
+.turns .ticket{display:flex;flex-direction:column;align-items:flex-start}.turns .body{width:100%;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:0;gap:12px}
+.turns .body h2{justify-self:end;max-width:86%;background:var(--btn);color:var(--btnink);border-radius:18px 18px 4px 18px;padding:10px 15px;font-size:17px;font-weight:600;text-wrap:wrap}
+.turns .reply{width:auto;max-width:92%;background:var(--reply);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:0 6px 18px var(--shade)}
+.turns .ticket:not(.whole) .reply{width:92%;border-radius:18px 18px 0 0}.turns .stub{width:92%;padding:10px 16px;border-radius:0 0 18px 4px;box-shadow:0 10px 18px var(--shade)}
+.turns .notice{justify-self:center;padding:8px 16px;font-size:15px;text-align:center;background:var(--reply)}
+.dock[data-dock]{display:none;position:fixed;inset:auto 0 0;z-index:2;max-height:75dvh;overflow-y:auto;background:var(--solid);border-radius:22px 22px 0 0;padding:14px 18px 6px;border-top:1px solid var(--edge);box-shadow:0 -8px 26px var(--shade)}.dock[data-ready]{display:block}
+.dock[data-dock] .glass{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:0;margin:0}
+.dock[data-dock] .guide{justify-items:stretch}.dock[data-dock] .guide .btn{flex:1;text-align:center;text-wrap:balance}
+.dock[data-dock] .ask{border:1.5px solid var(--line);padding:5px;border-radius:16px}.dock[data-dock] .left{margin:8px 0 0}.dock[data-dock] .tries{margin-top:12px}
+.dock[data-dock]:not([data-own]) :is(.ask,.left,.tries),.dock[data-dock][data-own] .guide{display:none}
+.dock[data-dock] .after{display:flex;justify-content:space-between;margin-top:4px}.own{display:block}.dock[data-dock] .link{padding:0;font-size:15px}}
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}.stub{background:var(--stub)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

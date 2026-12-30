@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import results from "../data/results.json";
 import { SUGGESTIONS } from "./shop";
-import { blocks, maskEmails, place, spans } from "./text";
+import { blocks, lastWord, maskEmails, place, spans } from "./text";
 
 const read = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url));
 
@@ -50,4 +50,8 @@ describe("copies stay the same as their originals", () => {
       expect(manuals[who]).toMatchObject({ correct: count("correct", [false]), refused: count("correct", [true]), wrong: count("wrong", [true, false]) });
     }
   });
+});
+
+it("finds the word that stays with a source number", () => {
+  expect(["the 14-day limit", "limit", "ends here ", "", "see https://example.com/a/very/long/address"].map(lastWord)).toEqual(["limit", "limit", "here ", "", ""]);
 });
