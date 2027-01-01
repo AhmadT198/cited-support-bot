@@ -93,8 +93,9 @@ def budgeted(models: Sequence[Model], db: Database, limits: Limits) -> tuple[Bud
 class Allowance:
     """The few AI answers one visitor gets a day.
 
-    One is taken just before an AI is asked, so orders, small talk and questions the search can't
-    match cost nothing. `give_back` returns it when no AI could answer.
+    One is taken just before an AI is first asked, so orders and small talk cost nothing. A question
+    the search can't match does cost one: an AI then looks for it in other words.
+    `give_back` returns it when no AI could answer.
     """
 
     def __init__(self, db: Database, limits: Limits, visitor: str, network: str | None):

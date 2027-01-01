@@ -178,7 +178,7 @@ def test_a_limit_is_a_429_not_a_crash():
 
 def test_custom_questions(web, bot, ask_model, db):
     bot.prepared = {"can i return opened headphones": "Can I return opened headphones?"}
-    v = web(replace(ROOMY, custom_visitor=2, prepared_network=2))
+    v = web(replace(ROOMY, custom_visitor=3, prepared_network=2))
     me = str(uuid4())
 
     def start():
@@ -189,10 +189,11 @@ def test_custom_questions(web, bot, ask_model, db):
         assert r.status_code == 200
         return r.json()["kind"], r.json()["custom_left"]
     conv = start()
-    # Orders, small talk, questions nothing matches, prepared ones: all free
-    assert ask("Where's my order #1042?") == ("question", 2)
-    assert ask("sam@example.com") == ("order", 2)
-    assert ask("thanks") == ("chat", 2)
+    # Orders, small talk and prepared questions are free
+    assert ask("Where's my order #1042?") == ("question", 3)
+    assert ask("sam@example.com") == ("order", 3)
+    assert ask("thanks") == ("chat", 3)
+    # One that nothing matches isn't: an AI looks for it in other words
     assert ask("Who won the cup?") == ("not_sure", 2)
     assert ask("can I return OPENED headphones") == ("answer", 2)
     assert "Question: Can I return opened headphones?" in ask_model.seen[-1]
@@ -211,7 +212,7 @@ def test_custom_questions(web, bot, ask_model, db):
     assert ask("Can I return opened headphones?") == ("answer", 0)
     assert ask("Can I return opened headphones?") == ("used_up", 0)  # the prepared ones' own limit
     assert ask("Where's my order #1042?") == ("question", 0)
-    assert ask("Can I wash the filter?", str(uuid4())) == ("answer", 1)  # another browser
+    assert ask("Can I wash the filter?", str(uuid4())) == ("answer", 2)  # another browser
 
 
 def test_a_network_has_a_limit_for_custom_questions(db):

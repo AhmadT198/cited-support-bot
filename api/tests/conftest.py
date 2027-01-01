@@ -32,6 +32,9 @@ class WordEmbedder:
     def question(self, text: str) -> list[float]:
         return self._vector(text, 766)
 
+    def questions(self, texts):
+        return [self.question(t) for t in texts]
+
     def documents(self, texts):
         return [self._vector(t, 767) for t in texts]
 
@@ -50,7 +53,8 @@ def db():
 
 @pytest.fixture
 def ask_model(monkeypatch):
-    """Set .answer to what the model should say. .seen lists what it was sent."""
+    """Set .answer to what the model should say, or to a function of (system, user). .seen lists
+    what it was sent."""
     class Fake:
         answer, seen = "Yes [1].", []
 
@@ -58,7 +62,10 @@ def ask_model(monkeypatch):
             self.seen.append(user)
             if isinstance(self.answer, Exception):
                 raise self.answer
-            return Reply(self.answer, 1, 1, False, cfg["model"])
+            text = self.answer(system, user) if callable(self.answer) else self.answer
+            if isinstance(text, Exception):
+                raise text
+            return Reply(text, 1, 1, False, cfg["model"])
     fake = Fake()
     fake.seen = []
     monkeypatch.setitem(llm.BACKENDS, "fake", fake)

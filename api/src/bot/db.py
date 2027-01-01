@@ -19,7 +19,7 @@ ROOM = ("SELECT count(DISTINCT d.id) AS docs, count(p.id) AS passages FROM cited
 MAX_FAILED_LOOKUPS = 5
 CHAT_IDLE_HOURS = 12  # after this, a Telegram chat starts a new conversation
 KEEP_CHAT_DAYS = 30  # Telegram conversations; website ones go with their sandbox
-CLAIM_SECONDS = 90  # longer than the AI's 28 s limit plus the slowest sending
+CLAIM_SECONDS = 90  # longer than the 45 s for an answer plus the slowest sending
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
@@ -508,3 +508,13 @@ class WorkspaceStore:
             WHERE d.workspace_id = %s ORDER BY score DESC, p.id LIMIT %s""",
                            to_pgvector(vector), self.workspace_id, n)
         return [Passage(**r) for r in rows]
+
+    def whole(self, document_id: str) -> list[Passage]:
+        """Every passage of a document's current version, in the document's order."""
+        return [Passage(**r) for r in self.db.all("""
+            SELECT p.id, p.document_id::text, d.title, p.content, p.text, p.heading, p.page,
+                   p.last_page, p.version
+            FROM cited.documents d JOIN cited.passages p
+              ON p.document_id = d.id AND p.version = d.active_version
+            WHERE d.workspace_id = %s AND d.id = %s ORDER BY p.idx""",
+                                                  self.workspace_id, document_id)]

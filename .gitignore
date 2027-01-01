@@ -16,3 +16,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 *key*.json
+# Kept on this computer: they hold text from manuals that aren't ours
+demo/results/manuals*.json

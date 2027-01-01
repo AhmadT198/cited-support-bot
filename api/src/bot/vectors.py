@@ -68,6 +68,9 @@ class Embedder:
     def question(self, text: str) -> list[float]:
         return self._get("question", [text])[0]
 
+    def questions(self, texts: list[str]) -> list[list[float]]:
+        return self._get("question", texts)
+
     def documents(self, texts: list[str]) -> list[list[float]]:
         return self._get("document", texts)
 

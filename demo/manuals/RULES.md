@@ -69,4 +69,19 @@ For both systems: correct answers out of 180, correct refusals out of 30, and wr
 
 ## Changes after the first run
 
-None.
+- **2027-01-01: the results aren't published.** Both tests are finished and graded, but we decided not to publish the scores, answers or grades. That replaces every sentence on this page that says we will.
+- Nothing else changed in the first test.
+
+## Second test
+
+Written on 2026-12-30, after the first test was graded and before the first question of the second.
+
+**Why.** The first test showed a fault in the bot's PDF reader: it had thrown away or scrambled parts of the manuals, such as a page of safety warnings. We fixed the reader using those six manuals. A better score on them would prove little, so the fixed bot gets new manuals.
+
+**What changed in the bot.** Only the PDF reader. The prompt, the search, its limit and the AI model are those of the first test.
+
+**Manuals.** A DeWalt circular saw, a DJI Mavic Pro drone and the Prusa MK4S 3D printer: 105 questions, 15 of them without an answer. A shop like ours may not sell all of these, but we had never used them. All come from the makers' websites, and the reference answers appear in the editions we downloaded. The Hilti hammer was planned too, but we could not find its manual on the maker's website. Before the test we only counted how many words the reader loses in them (0.1% to 3.2%). We changed nothing after that.
+
+**Everything else** is as in the first test: both systems, one try for each question, the grading rules, blind AI graders, and a person who grades 20 answers, 10 from each system. If the person changes a grade after seeing the scores, we say so.
+
+**The two tests aren't added together.** Because the manuals differ, the difference between them isn't proof of how much the fix helped.

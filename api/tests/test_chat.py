@@ -112,6 +112,10 @@ def test_small_talk_needs_no_model(talk, ask_model):
     ("Our documents say the warranty does not cover drops [1].",
      "Our documents say the warranty does not cover drops [1].", False),
     ("The warranty does not cover damage from dropping [1].",
-     "The warranty does not cover damage from dropping [1].", False)])
+     "The warranty does not cover damage from dropping [1].", False),
+    ("Our documents don't cover the first step in section 3.3 [1].",
+     "Our documents don't cover the first step in section 3.3 [1].", True),
+    ("Our documents don't cover part 2 (Fig. A) [1].",
+     "Our documents don't cover part 2 (Fig. A) [1].", True)])
 def test_notes_about_gaps(answer, text, missing):
     assert review(answer) == (text, missing)

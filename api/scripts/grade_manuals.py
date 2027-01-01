@@ -5,7 +5,8 @@
     uv run python scripts/grade_manuals.py sample      writes 20 answers for a person to grade
     uv run python scripts/grade_manuals.py person      takes in the person's grades
 
-Batches and the list of who wrote what stay outside the project until everything is graded.
+Add --second for the second test. Batches and the list of who wrote what stay outside the project
+until everything is graded.
 """
 
 import json
@@ -15,8 +16,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-RESULTS = Path(__file__).resolve().parents[2] / "demo/results/manuals.json"
-PRIVATE = Path.home() / ".cache/cited-bot/manuals/grading"
+SECOND = "--second" in sys.argv
+RESULTS = (Path(__file__).resolve().parents[2] / "demo/results"
+           / f"manuals{'-2' if SECOND else ''}.json")
+PRIVATE = Path.home() / f".cache/cited-bot/manuals/grading{'-2' if SECOND else ''}"
+QUESTIONS = 105 if SECOND else 210
 GRADES = {True: {"correct", "incomplete", "wrong", "no_answer"}, False: {"correct", "wrong"}}
 SIZE = 35
 
@@ -35,8 +39,8 @@ def item(row: dict, who: str, number: str) -> dict:
 
 def prepare() -> None:
     rows = json.loads(RESULTS.read_text())
-    if len(rows) != 210:
-        sys.exit(f"Only {len(rows)} of 210 questions are answered. Finish the run first.")
+    if len(rows) != QUESTIONS:
+        sys.exit(f"Only {len(rows)} of {QUESTIONS} questions are answered. Finish the run first.")
     todo = [(r, who) for r in rows for who in ("bot", "plain")]
     random.Random(20261229).shuffle(todo)
     PRIVATE.mkdir(exist_ok=True)

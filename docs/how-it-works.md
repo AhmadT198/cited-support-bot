@@ -14,17 +14,43 @@ A customer asks: **"Can I return opened headphones after 20 days?"**
    The search model (Qwen3 Embedding 0.6B) runs at Cloudflare; texts seen before are reused.
    The database compares it with every passage in this visitor's documents and returns the 8
    closest.
-3. **Is anything close enough?** If the best match scores under 0.38, the bot stops here and
-   offers a person. No AI model is called.
+3. **Is anything close enough?** If the best match scores under 0.38, no answer is written yet, and
+   the bot goes straight to the second look below.
 4. **Write the answer.** Gemini gets the question and the 8 passages, numbered, and must cite
    them. If Gemini fails, Gemma answers instead, and if that fails, Nemotron. All three share one
    28-second limit.
 5. **Check the citations.** Code checks that every `[1]` points to a passage that was really
-   sent. An answer with no citation, or a made-up one, is thrown away and a person is offered.
+   sent. An answer with no citation, or a made-up one, is thrown away.
    Before that, code checks sums like "40 days is over the 60-day limit". If one is wrong, the
    next model is asked instead.
 6. **Reply.** The customer gets the answer and the source: document, version, section, page and
    the exact text to highlight.
+
+### The second look
+
+If the first try gives no answer with a source, the bot tries twice more before it offers a person
+([`second_look.py`](../api/src/bot/second_look.py)):
+
+1. **Other words.** An AI model writes up to 3 other searches for the same question. Each is searched,
+   and a model reads the best 12 passages. If these searches find nothing close enough either, the bot
+   stops here.
+2. **The whole document.** Gemini reads the document that fits best from start to end, up to 200,000
+   characters.
+
+If the other words lead to an answer from a passage in another language than the question, the bot still
+reads the whole document when that has passages in the customer's language. A manual in three languages
+showed why: the search found only its Spanish parts list. If reading on finds nothing better, the first
+answer stays.
+
+Each try goes through the same checks, and one more: a late "No" isn't accepted. With more text in front
+of it, the model turned "never on wet floors" into "No, the robot vacuum cannot mop", which the manual
+doesn't say. A person answers those. If both tries fail, or a service is down, the customer gets the normal
+"I couldn't find this" and the offer of a person. Everything together may take 45 seconds. It counts as
+one question for the visitor, also when nothing in the documents matches. The suggested questions get no
+second look, because their answers were checked before.
+
+If a customer asks **on which page** something is, the model is also told the page of each passage. It
+gives the page of the PDF file, which can differ from the number printed on the paper.
 
 With version 2 of the returns policy the answer is no: the limit for opened items is 14 days. Upload
 version 3 and the same question gets a different answer: yes, up to 30 days if the item still works and
@@ -35,7 +61,7 @@ everything from the box is included.
 | Kind | When |
 |---|---|
 | `answer` | The documents cover it. Always has at least one source |
-| `not_sure` | Nothing close enough was found, or the draft failed the citation check |
+| `not_sure` | The second look found no answer with a source either |
 | `question` | It needs an order number or an email address, or the two don't match an order |
 | `order` | The order was found and the email matches |
 | `chat` | Hello, thanks, or a request for a person |
@@ -67,7 +93,8 @@ limits on size (4 MB), pages (60), time (20 seconds) and memory. When a web page
 refuses addresses inside its own network.
 
 **PDFs are read the way people read them.** Pages with columns are read one column at a time, and a
-warning in bold isn't taken for a heading. Pages with thousands of drawing strokes can still take
+warning in bold isn't taken for a heading. A numbered list of parts, like "1 Trigger switch", is kept
+apart from the text beside it and gets the name of its drawing. Pages with thousands of drawing strokes can still take
 longer than the 20 seconds, and then the bot says the file is too complex.
 
 **Search compares every passage.** There is no vector index, on purpose. A workspace holds at most
@@ -83,7 +110,6 @@ before they go to an AI provider. The contact a customer leaves for a person is 
 | Chat | Follows a guided demo of six steps, or asks anything. Each answer is a ticket, and its stub opens the document with the passage marked |
 | Documents | Sees what the bot answers from, and adds or replaces documents |
 | Docs gaps | Sees the questions the documents couldn't answer |
-| Results | Reads how the bot did in tests, including what it got wrong |
 | Add to a website | Copies one line that puts the chat button on any site |
 
 **The guided demo follows what really happened.** The six steps are: ask, see the source, upload a newer
@@ -216,16 +242,6 @@ A new Vercel project's first deployment is always public, even when a private on
 
 ## How well it answers
 
-### On six real manuals
-
-<!-- manuals: start -->
-**This test isn't finished, so there is no score yet.** 210 questions about six household manuals, from the
-public dataset [TechManualQA-700](https://zenodo.org/records/17410809) (October 2025), go to this bot and to
-plain Gemini with the whole manual. The [rules](../demo/manuals/RULES.md) were written before the first question.
-<!-- manuals: end -->
-
-### On the demo shop
-
 42 questions about the shop, asked on 2026-12-29. They were used to improve the prompt and to set the search
 limit, so they are checks, not a score. An AI (Claude) wrote them and read every answer.
 
@@ -251,8 +267,7 @@ What went wrong:
 ### The saved answers
 
 Every answer and grade is in [`demo/results/`](../demo/results): no ending for the bot, `-gemma` and `-backup`
-(Nemotron) for one model alone. `make check` asks the questions with limits again. The Results page is counted
-from these files by `api/scripts/results_page.py`, and a test counts them again.
+(Nemotron) for one model alone. `make check` asks the questions with limits again.
 
 ## What it can't do yet
 

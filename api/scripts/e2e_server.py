@@ -19,12 +19,15 @@ from bot.app import app
 from bot.chat import Bot
 from bot.db import Database, open_pool
 from bot.guard import Guard, Limits
+from bot.second_look import REWORD
 from bot.vectors import make_embedder
 
 SERVER, NAME = "postgresql://bot:bot_local_dev@127.0.0.1:5472", "bot_e2e"
 
 
 def stand_in(system: str, user: str, cfg: dict) -> Reply:
+    if system == REWORD:
+        return Reply("something the documents don't have", 1, 1, False, cfg["model"])
     context, question = user.rsplit("\n\nQuestion: ", 1)
     passages = dict(re.findall(r"^\[(\d+)\] (.*?)(?=\n\n\[\d+\] |\Z)", context, re.M | re.S))
 

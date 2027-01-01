@@ -94,6 +94,58 @@ def test_a_frame_that_is_no_table_loses_no_words():
         assert part in text
 
 
+def test_lines_that_cut_through_words_make_no_table():
+    def draw(c):
+        c.setFont("Helvetica", 9)
+        for i, t in enumerate(["Specifications of the unit", "Consumption at full power",
+                               "Temperature while it works"]):
+            c.drawString(70, 716 - 20 * i, t)
+        c.grid([60, 95, 140, 300], [670, 690, 710, 730])
+    text = words_of(read(pdf(draw), "x.pdf"))
+    for t in ("Specifications of the unit", "Consumption at full power", "Temperature while it"):
+        assert t in text
+
+
+def test_a_table_crossed_by_a_decoration_keeps_its_columns():
+    rows = [("Problem", "What to do"), ("There is no power", "Plug the cable in firmly"),
+            ("The picture is poor", "Clean the disc with a cloth"),
+            ("There is a loud hum", "Move the speakers further apart")]
+
+    def draw(c):
+        c.setFont("Helvetica", 9)
+        for i, (x, y) in enumerate(rows):
+            c.drawString(70, 716 - 20 * i, x)
+            c.drawString(210, 716 - 20 * i, y)
+        c.grid([60, 90, 110, 200, 360], [650, 670, 690, 710, 730])  # 90 and 110 are decoration
+    text = words_of(read(pdf(draw), "x.pdf"))
+    assert "The picture is poor: Clean the disc with a cloth" in text
+
+
+def test_a_sentence_across_a_table_stays_whole():
+    def draw(c):
+        c.setFont("Helvetica", 9)
+        c.drawString(70, 736, "Read this list before you call the customer service of the shop.")
+        for i in range(9):
+            c.drawString(70, 716 - 20 * i, f"Problem number {i}")
+            c.drawString(210, 716 - 20 * i, f"Answer number {i}")
+        c.grid([60, 90, 110, 200, 360], [550 + 20 * i for i in range(11)])
+    text = words_of(read(pdf(draw), "x.pdf"))
+    assert "you call the customer service of the shop." in text
+    assert "Problem number 4: Answer number 4" in text or "Problem number 4. " in text
+
+
+def test_a_line_between_two_words_of_a_sentence_is_no_column_either():
+    def draw(c):
+        c.setFont("Courier", 10)  # every letter is 6 points wide
+        for i, t in enumerate(["Place the unit so that it is level.",
+                               "Leave the back so that air gets in",
+                               "Close the door so that it clicks."]):
+            c.drawString(70, 716 - 20 * i, t)
+        c.grid([60, 157, 172, 300], [670, 690, 710, 730])  # both stand between two words
+    text = words_of(read(pdf(draw), "x.pdf"))
+    assert "Place the unit so that it is level." in text and "Leave the back so that air" in text
+
+
 def test_a_pdf_with_nothing_but_a_table_is_read():
     def prices(c):
         c.setFont("Helvetica", 9)
@@ -125,6 +177,90 @@ def test_a_word_split_at_the_end_of_a_line_is_put_together():
             c.drawString(60, 700 - 13 * i, t)
     text = read(pdf(draw), "x.pdf").blocks[0].text
     assert "constant temperature. Use the self-cleaning mode" in text and "Anglo- Swiss" in text
+
+
+def words_of(p):
+    return " ".join(f"{b.heading} {b.text}" for b in p.blocks)
+
+
+def test_a_page_in_larger_type_is_text_and_not_a_pile_of_headings():
+    def draw(c):
+        for size, lines in ((8, LEFT * 6), (10, RIGHT)):  # most of the manual, then the warnings
+            c.setFont("Helvetica", size)
+            for i, t in enumerate(lines):
+                c.drawString(60, 760 - 12 * i, t)
+            c.showPage()
+    p = read(pdf(draw), "x.pdf")
+    assert " ".join(RIGHT) in " ".join(b.text for b in p.blocks if b.page == 2)
+
+
+def test_steps_set_as_headings_are_all_kept():
+    steps = ["3. Using the unit", "1. Press the START button.", "2. Remove the arm cuff.",
+             "3. Press the button again to turn it off."]
+
+    def draw(c):
+        c.setFont("Helvetica-Bold", 24)
+        c.drawString(60, 800, "Manual")
+        for i, t in enumerate(steps):
+            c.setFont("Helvetica-Bold", 16)
+            c.drawString(60, 760 - 40 * i, t)
+        c.setFont("Helvetica", 9)
+        for i, t in enumerate(LEFT):
+            c.drawString(60, 600 - 12 * i, t)
+        c.setFont("Helvetica-Bold", 16)
+        c.drawString(60, 400, "The very last line")  # nothing comes after it
+    text = words_of(read(pdf(draw), "x.pdf"))
+    for t in [*steps, "The very last line"]:
+        assert t in text
+
+
+def test_a_chapter_and_its_first_section_both_stay_in_the_heading():
+    def draw(c):
+        c.setFont("Helvetica-Bold", 20)
+        c.drawString(60, 780, "Manual")
+        c.setFont("Helvetica-Bold", 14)
+        c.drawString(60, 740, "Cleaning")
+        c.drawString(60, 700, "The water tank")
+        c.setFont("Helvetica", 9)
+        c.drawString(60, 680, "Rinse it once a week with cold water.")
+        c.drawString(60, 668, "Let it dry before you put it back.")
+    assert read(pdf(draw), "x.pdf").blocks[0].heading == "Cleaning: The water tank"
+
+
+def test_sideways_and_hidden_letters_stay_out_of_the_sentences():
+    def draw(c):
+        c.setFont("Helvetica", 9)
+        for i, t in enumerate(LEFT):
+            c.drawString(60, 700 - 12 * i, t)
+        c.setFont("Helvetica", 2)
+        c.drawString(40, 700, "neddih")
+        c.setFont("Helvetica", 9)
+        c.rotate(90)
+        c.drawString(640, -45, "Turn off first")
+    p = read(pdf(draw), "x.pdf")
+    assert " ".join(LEFT) in p.blocks[0].text
+    assert "neddih" not in words_of(p) and "Turn off first" in words_of(p)
+
+
+def test_margins_follow_the_size_of_each_page():
+    def draw(c):  # a wide sheet after a tall page: its middle is in the tall page's margin
+        c.setFont("Helvetica", 9)
+        c.drawString(60, 400, "Keep this manual.")
+        for _ in range(2):
+            c.showPage()
+            c.setPageSize((800, 300))
+            c.setFont("Helvetica", 9)
+            c.drawString(60, 230, "Unplug the unit first.")
+            c.drawString(60, 150, "Then open the lid.")
+    assert words_of(read(pdf(draw), "x.pdf")).count("Unplug the unit first.") == 2
+
+
+def test_a_whole_column_in_the_first_row_is_no_column_name():
+    codes = " ".join(f"{i}" for i in range(8300, 8330))
+    assert parsing.table_text([["Country", codes], ["Austria", "6584"], ["Spain", "6983"]]) \
+        == f"Country: {codes}\nAustria: 6584\nSpain: 6983"
+    text = parsing.table_text([["Land", codes, "Price"], ["Austria", "6584", "3"]])
+    assert codes in text and f"{codes}: 6584" not in text and "Price: 3" in text
 
 
 def test_a_web_page_loses_its_menu_and_footer():
@@ -209,3 +345,65 @@ def test_a_broken_reader_process_is_logged(monkeypatch, caplog):
     with pytest.raises(BadFile, match="too complex"):
         read(b"<p>Hello there</p>", "a.html")
     assert "No module named" in caplog.text
+
+
+PARTS = ["Trigger switch", "Main handle", "Blade lock", "End cap", "Side handle"]
+
+
+def parts_beside_a_warning(c):
+    c.setFont("Helvetica", 8)
+    c.drawString(60, 800, "Fig. A")
+    for i, (x, y) in enumerate([(90, 760), (200, 760), (240, 740), (70, 700), (300, 690)], 1):
+        c.drawString(x, y, str(i))  # the numbers in the drawing itself
+    for i, name in enumerate(PARTS, 1):
+        c.drawString(64, 600 - 11 * i, str(i))
+        c.drawString(72, 600 - 11 * i, name)
+    for i, text in enumerate(LEFT[:5]):
+        c.drawString(300, 592 - 9.5 * i, text)
+
+
+def test_a_list_of_parts_is_kept_apart_from_the_text_beside_it():
+    blocks = read(pdf(parts_beside_a_warning), "x.pdf").blocks
+    parts = next(b for b in blocks if "Trigger" in b.text)
+    assert parts.text == "\n".join(f"{i} {n}" for i, n in enumerate(PARTS, 1))
+    assert parts.heading == "Fig. A"
+    assert any(" ".join(LEFT[:5]) in b.text for b in blocks)
+
+
+def test_a_part_with_a_long_name_keeps_all_of_it():
+    def draw(c):
+        c.setFont("Helvetica", 8)
+        y = 600
+        for i, name in enumerate(PARTS, 1):
+            c.drawString(64, y, str(i))
+            c.drawString(72, y, name)
+            if i == 2:
+                y -= 9
+                c.drawString(72, y, "with rubber grip")
+            y -= 11
+    text = read(pdf(draw), "x.pdf").blocks[0].text
+    assert "2 Main handle with rubber grip\n3 Blade lock" in text
+
+
+def test_numbers_that_do_not_count_up_are_no_list_of_parts():
+    def draw(c):
+        c.setFont("Helvetica", 8)
+        for i, (n, name) in enumerate([(2, "days"), (5, "hours"), (6, "weeks"), (9, "months")]):
+            c.drawString(64, 600 - 11 * i, str(n))
+            c.drawString(72, 600 - 11 * i, name)
+    assert read(pdf(draw), "x.pdf").blocks[0].text == "2 days 5 hours 6 weeks 9 months"
+
+
+def test_a_sign_without_a_letter_is_left_out():
+    assert parsing.clean("Warning(cid:31)Hot (cid:3)") == "Warning Hot"
+
+
+def test_words_stay_apart_in_a_file_without_spaces():
+    def draw(c):
+        c.setFont("Helvetica", 8)
+        for i, text in enumerate(LEFT):
+            x = 60
+            for word in text.split():
+                c.drawString(x, 700 - 10 * i, word)
+                x += c.stringWidth(word) + 2  # closer than the usual 3 points
+    assert " ".join(b.text for b in read(pdf(draw), "x.pdf").blocks) == " ".join(LEFT)

@@ -5,6 +5,9 @@
     uv run python scripts/manuals_test.py ask --pilot       ten questions about a manual that is
                                                             not in the test, to try this script
 
+    ... --second                                        the second test, on manuals nobody had
+                                                        looked at when the PDF reader was fixed
+
 The rules were written before the first run: demo/manuals/RULES.md. The manuals and their text stay
 in ~/.cache/cited-bot/manuals, because they are not ours to publish.
 """
@@ -30,6 +33,7 @@ REPO = Path(__file__).resolve().parents[2]
 PRIVATE = Path.home() / ".cache/cited-bot/manuals"
 MANUALS = ("bosch_oven", "dyson_v12", "electrolux_oven", "lg_home_theater", "nintendo_2ds_xl",
            "omron_monitor")
+SECOND = ("dewalt_saw", "dji_mavic_pro", "prusa_3d-printer")
 PRACTICE = "makita_drill"
 GEMINI = replace(demo.MODELS[0], timeout_s=60)
 PLAIN = ("You are a helpful customer support assistant. Answer the customer's question using the "
@@ -137,14 +141,15 @@ def main() -> None:
     p.add_argument("what", choices=["read", "ask"])
     p.add_argument("--max", type=int, default=280, help="most requests to Gemini in this run")
     p.add_argument("--pilot", action="store_true")
+    p.add_argument("--second", action="store_true")
     a = p.parse_args()
-    names = (PRACTICE,) if a.pilot else MANUALS
+    names = (PRACTICE,) if a.pilot else SECOND if a.second else MANUALS
     if a.what == "read":
         read_manuals(names)
     elif a.pilot:
         ask(names, PRIVATE / "pilot.json", a.max, 10)
     else:
-        ask(names, REPO / "demo/results/manuals.json", a.max, None)
+        ask(names, REPO / f"demo/results/manuals{'-2' if a.second else ''}.json", a.max, None)
 
 
 if __name__ == "__main__":

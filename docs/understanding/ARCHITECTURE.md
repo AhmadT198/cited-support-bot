@@ -29,12 +29,13 @@ Facts are read from code; anything not settled is marked **[AMBIGUOUS]**. Paths 
 - **Key file:** `chat.py`. `Bot.reply` (`chat.py`) is the one function the website and Telegram both call.
 - **Order of checks:** order (`_order`), then small talk (`_small_talk`), then the documents (`_counted`, and `_answer`).
 - **Orders never reach a model.** Patterns find an order number and an email, and the database compares both. A wrong email and an unknown number give the same reply (`find_order`, `db.py`).
-- **After the model:** `review` removes remarks about gaps nobody asked about. If nothing with a source is left, the bot offers a person.
+- **After the model:** `review` removes remarks about gaps nobody asked about. An answer that only lists source numbers is refused too. If nothing with a source is left, the second look starts.
+- **Second look** (`_second`, helpers in `second_look.py`): search in other words, then read the best document whole, with the first model only. Every try passes `_checked`, and a late "No" is refused (`NO`), because the model guessed one from "never on wet floors". An answer cited from another language than the question makes it read the whole document too (`language`, a guess from small words). Any failure keeps the best reply so far. All tries share 45 seconds and cost the visitor one question. Suggested questions skip it.
 
 ### 2. Engine: search, prompt, models and the citation check
 - **Purpose:** turn a question and passages into an answer whose sources are real.
 - **Where:** the package `cited_engine`, a fixed copy in `api/vendor/`. Changes are made in its own repo and copied here.
-- **What it does:** stops before any model if the best passage scores under the cut-off (`MIN_SCORE`, `demo.py`). It tries the models in order inside one 28-second limit. It rejects a draft with no citation or one that wasn't sent.
+- **What it does:** writes no answer if the best passage scores under the cut-off (`MIN_SCORE`, `demo.py`). It tries the models in order inside one 28-second limit. It rejects a draft with no citation or one that wasn't sent.
 - **Shop-specific rules** are in the prompt (`demo.py`).
 - **Sums are checked by code** (`numbers.py`, `Checked`). "40 days is over the 60-day limit" counts as a failed model, so the next one is asked.
 
@@ -84,7 +85,7 @@ Facts are read from code; anything not settled is marked **[AMBIGUOUS]**. Paths 
 - **The bubble** (`web/public/bubble.js`, `/bubble`) is the only page other sites may show in a frame.
 
 ### 10. Tests and checks
-- `api/tests/`: 188 tests with a real Postgres and stand-ins for the outside services.
+- `api/tests/`: 229 tests with a real Postgres and stand-ins for the outside services.
 - `web/e2e/`: browser tests on desktop and phone sizes, including the whole guided demo without scrolling once. The AI is a stand-in.
 - `api/scripts/check_answers.py`: asks the real models the question sets in `demo/questions/`. Results are saved in `demo/results/`.
 - `api/scripts/manuals_test.py`: the public test on real manuals. Its rules are in `demo/manuals/RULES.md`.

@@ -1,6 +1,5 @@
 "use client";
 import { FileText, RotateCcw, Upload } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { currentStep, STEPS, stuck, unsure, wantsEmail, type Step } from "@/lib/guide";
 import { useSession } from "@/lib/session";
@@ -32,8 +31,7 @@ export function Guide() {
       <p><b>{demo.person === "refused"
         ? "That's the whole demo. The request for a person wasn't sent, because the demo's limit is reached."
         : "That's the whole demo."}</b> You can still ask your own questions.</p>
-      <div className="row"><Link className="btn" href="/results">See the results</Link>
-        <button className="btn quiet" disabled={off} onClick={startOver}><RotateCcw aria-hidden />Start over</button></div>
+      <div className="row"><button className="btn" disabled={off} onClick={startOver}><RotateCcw aria-hidden />Start over</button></div>
     </section>
   );
   const question = (q: string) => <button className="btn" disabled={off} onClick={() => void ask(q)}>{q}</button>;

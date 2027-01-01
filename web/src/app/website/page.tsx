@@ -13,6 +13,7 @@ export default function Page() {
         <pre tabIndex={0} aria-label="Code to copy"><code>{`<script src="${SITE}/bubble.js" defer></script>`}</code></pre>
         <p>The chat opens inside its own frame, so it can&apos;t read or change the page around it.</p>
       </div>
+      <p className="small"><a href="/licences.txt">Licences for the icons and font</a></p>
       <Script src="/bubble.js" />
     </div>
   );

@@ -137,7 +137,7 @@ for (const scheme of ["light", "dark"] as const)
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     const problems: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
-    for (const path of ["/", "/documents", "/gaps", "/results", "/website"]) {
+    for (const path of ["/", "/documents", "/gaps", "/website"]) {
       await page.goto(path);
       if (path === "/") { await pick(page, HEADLINE); await expect(page.getByRole("article")).toContainText("14-day"); }
       if (path === "/documents") await expect(page.getByText("robot-vacuum-manual.pdf")).toBeVisible();
@@ -233,12 +233,12 @@ test("on a phone the links open from one button, and the first step is on the fi
   await expect(page.locator("[data-guide]").getByRole("button")).toBeInViewport({ ratio: 1 });
   await expect(links).toBeHidden();
   await menu.tap();
-  await expect(links.getByRole("link")).toHaveCount(5);
+  await expect(links.getByRole("link")).toHaveCount(4);
   await page.keyboard.press("Escape");
   await expect(links).toBeHidden();
   await menu.tap();
-  await links.getByRole("link", { name: "Results" }).tap();
-  await expect(page).toHaveURL(/results/);
+  await links.getByRole("link", { name: "Documents" }).tap();
+  await expect(page).toHaveURL(/documents/);
   await expect(links).toBeHidden();
 });
 

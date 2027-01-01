@@ -6,25 +6,39 @@ email address, so nobody can talk it into revealing one.
 
 import logging
 import re
+import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from cited_engine import Engine, Prompt
+from cited_engine import Engine, ModelNotAllowed, Passage, Prompt
 from cited_engine.citations import renumber
 from cited_engine.engine import Embedder
-from cited_engine.llm import LIVE_MODELS, Model, ask_live
+from cited_engine.llm import LIVE_MODELS, Model, ModelsUnavailable, ask_live
 from cited_engine.llm import Reply as Draft
 
 from bot.db import EMAIL, Database, WorkspaceStore
 from bot.guard import Allowance, UsedUp
 from bot.numbers import Checked
 from bot.saved import MARK, Store, fingerprint
+from bot.second_look import (
+    MAX_DOCUMENT,
+    REWORD,
+    RULE,
+    language,
+    late_no,
+    merge,
+    queries,
+    reword_prompt,
+)
 from bot.vectors import SearchDown, SearchUsedUp
 
 log = logging.getLogger("bot")
 Kind = Literal["answer", "not_sure", "order", "question", "chat", "unavailable", "used_up"]
 MAX_QUESTION = 500
+FIRST_S = 28.0  # the longest wait for the first answer
+ALL_S = 45.0  # with a second look. The website stops waiting after 60 s, Telegram's claim after 90
+MORE_PASSAGES = 12  # for the second look; the first gets 8
 
 NUMBER = re.compile(r"#\s?(\d{3,8})\b|\border\s*(?:number|no\.?|nr\.?)?\s*:?\s*#?\s*(\d{3,8})\b",
                     re.I)
@@ -58,14 +72,23 @@ HI = "Hi! Ask me about returns, delivery, warranty, the robot vacuum or coffee m
 WELCOME = "You're welcome. Is there anything else?"
 
 # "Our documents do not cover whether we match prices [1][2]." A don't-know, even with sources.
+IN_SENTENCE = r"(?:[^.!?\n]|\.(?=\d)|(?<=\b[Ff]ig)\.|(?<=\b[Nn]o)\.)*"  # "3.3", "Fig. A", "No. 5"
 GAP = re.compile(
-    r"[^.!?\n]*\bdocuments?(?: provided| available)? (?:do(?:es)?|did) ?(?:not|n['’]t) "
+    IN_SENTENCE + r"\bdocuments?(?: provided| available)? (?:do(?:es)?|did) ?(?:not|n['’]t) "
     r"(?:\w+ )?(?:cover|mention|say|state|include|contain|provide|specify|explain|address)\b"
-    r"[^.!?\n]*(?:[.!?]|$)(?:\s*\[\d+\])*", re.I | re.M)
+    + IN_SENTENCE + r"(?:[.!?]|$)(?:\s*\[\d+\])*", re.I | re.M)
 # "... do not cover other methods": nobody asked, so the customer doesn't need to read it
 # "... do not cover whether the seal has been broken": only the customer can know that
 UNASKED = re.compile(r"\b(other|others|else|additional|further|exceptions?)\b"
                      r"|\bwhether (?:the|your|you)\b.*\b(?:has|have) been\b", re.I)
+
+# "On what page is ...?" Only then is the AI told the pages, so other prompts stay the same
+PAGE = re.compile(r"\b(?:what|which) pages?\b|\bpage numbers?\b", re.I)
+PAGE_RULE = ("The customer asks for a page. Each passage starts with its page in the PDF file. "
+             "Name the page where the topic is explained, as a number, like: That is on page 12 of "
+             "the PDF [3]. If a passage has no page, say under which heading it is.")
+# "See [1], [2], and [3]": source numbers in place of the answer itself
+ONLY_SOURCES = re.compile(r"\b(?:in|on|at|see|from|pages?)\s+\[\d+\],\s*(?:and\s+)?\[\d+\]", re.I)
 
 
 def review(text: str) -> tuple[str, bool]:
@@ -99,20 +122,39 @@ def plain(text: str) -> str:
 
 
 class Counted:
-    """All the models as one. Takes a question from the allowance just before asking them. A saved
-    answer costs nothing, so it takes none."""
-    name, timeout_s = "all models", 28.0
+    """All the models as one, for one question. Takes it from the allowance just before the first
+    of them is asked, and only once, however often they are asked. A saved answer costs nothing, so
+    it takes none."""
+    name, timeout_s = "all models", FIRST_S
 
-    def __init__(self, models: Sequence[Model], allowance: Allowance, prepared: bool,
-                 saved: Mapping[str, Draft] | Store):
+    def __init__(self, models: Sequence[Model], seconds: float, allowance: Allowance | None = None,
+                 prepared: bool = False, saved: Mapping[str, Draft] | Store | None = None):
         self.models, self.allowance, self.prepared = models, allowance, prepared
-        self.saved = saved
+        self.saved, self.end = saved or {}, time.monotonic() + seconds
+        self.taken = self.answered = False
 
-    def ask(self, system: str, user: str, timeout_s: float) -> Draft:
+    def ask(self, system: str, user: str, timeout_s: float,
+            models: Sequence[Model] | None = None) -> Draft:
         if draft := self.saved.get(fingerprint(system, user)):
             return draft
-        self.allowance.take(self.prepared)
-        return ask_live(self.models, system, user, timeout_s)
+        if self.allowance and not self.taken:
+            self.allowance.take(self.prepared)
+            self.taken = True
+        draft = ask_live(models or self.models, system, user,
+                         min(timeout_s, self.end - time.monotonic()))
+        self.answered = True
+        return draft
+
+
+class FirstOnly:
+    """Only the best model of a Counted: the others are too slow or too small for a whole manual."""
+    name, timeout_s = "first model", FIRST_S
+
+    def __init__(self, models: Counted):
+        self.all = models
+
+    def ask(self, system: str, user: str, timeout_s: float) -> Draft:
+        return self.all.ask(system, user, timeout_s, self.all.models[:1])
 
 
 class Given:
@@ -124,6 +166,30 @@ class Given:
 
     def ask(self, system: str, user: str, timeout_s: float) -> Draft:
         return self.draft
+
+
+class Chosen:
+    """Stands in for the search when the passages are already picked."""
+
+    def __init__(self, passages: Sequence[Passage]):
+        self.passages = list(passages)
+
+    def question(self, text: str) -> list[float]:
+        return []
+
+    def search(self, vector: list[float], n: int) -> list[Passage]:
+        return self.passages[:n]
+
+
+class WithPages:
+    """A store whose passages start with their page. Only what the model reads changes."""
+
+    def __init__(self, store):
+        self.store = store
+
+    def search(self, vector: list[float], n: int) -> list[Passage]:
+        return [replace(p, content=f"(page {p.page})\n{p.content}") if p.page else p
+                for p in self.store.search(vector, n)]
 
 
 def is_about_a_parcel(text: str) -> bool:
@@ -139,7 +205,10 @@ class Bot:
     def __init__(self, db: Database, embedder: Embedder, prompt: Prompt,
                  models: Sequence[Model] = LIVE_MODELS, min_score: float = 0.60,
                  prepared: Sequence[str] = (),
-                 saved: Mapping[str, Draft] | Store | None = None):
+                 saved: Mapping[str, Draft] | Store | None = None, seconds: float = ALL_S):
+        """`seconds` is for one question with its second look. Scripts that wait for a busy model
+        give it more."""
+        self.seconds = seconds
         self.db, self.embedder, self.prompt = db, embedder, prompt
         self.models, self.min_score = tuple(Checked(m) for m in models), min_score
         self.prepared, self.saved = {plain(q): q for q in prepared}, saved or {}
@@ -165,8 +234,9 @@ class Bot:
                 "custom_left": allowance.left() if allowance else None}
 
     def with_draft(self, workspace_id: str, text: str, draft: Draft) -> Reply:
-        """What the visitor would see if a model had written `draft`, after every check."""
-        return self._answer({"workspace_id": workspace_id}, text, [Given(draft)])
+        """What the visitor would see if a model had written `draft`, after every check. There is no
+        second look: the draft belongs to the passages of the first one."""
+        return self._first(workspace_id, text, [Given(draft)])
 
     def _order(self, conv: dict, text: str) -> Reply | None:
         email = EMAIL.search(text)
@@ -210,24 +280,84 @@ class Bot:
         prepared = self.prepared.get(plain(text))
         text = prepared or text
         if not allowance:
-            return self._answer(conv, text)
+            return self._answer(conv, text, Counted(self.models, self.seconds))
+        models = Counted(self.models, self.seconds, allowance, bool(prepared), self.saved)
         try:
-            r = self._answer(conv, text, [Counted(self.models, allowance, bool(prepared),
-                                                 self.saved)])
+            # A prepared question whose answer isn't there is part of the demo, so once is enough
+            r = self._answer(conv, text, models, again=not prepared)
         except UsedUp as e:
             return Reply("used_up", str(e))
         except Exception:
             allowance.give_back()
             raise
-        if r.kind == "unavailable":  # no fault of theirs
+        if r.kind == "unavailable" or not models.answered:  # no fault of theirs
             allowance.give_back()
         return r
 
-    def _answer(self, conv: dict, text: str, models: Sequence[Model] | None = None) -> Reply:
+    def _answer(self, conv: dict, text: str, models: Counted, again: bool = True) -> Reply:
+        first = self._first(conv["workspace_id"], text, [models])
+        if first.kind != "not_sure" or not again:
+            return first
+        try:
+            better = self._second(conv["workspace_id"], text, models)
+        except (SearchDown, UsedUp, ModelsUnavailable, ModelNotAllowed) as e:
+            log.warning("no second look: %s", e or type(e).__name__)
+            better = None
+        return better or first
+
+    def _first(self, workspace_id: str, text: str, models: Sequence[Model]) -> Reply:
+        return self._checked(self.engine(workspace_id, models), text)
+
+    def _second(self, workspace_id: str, text: str, models: Counted) -> Reply | None:
+        """Search in other words, then read the whole document that fits best. See second_look.py.
+        Returns an answer that passed every check, or nothing."""
+        store, question = WorkspaceStore(self.db, workspace_id), EMAIL.sub("(email address)", text)
+        titles = [d["title"] for d in self.db.documents(workspace_id)]
+        draft = models.ask(REWORD, reword_prompt(question, titles), FIRST_S)
+        vectors = self.embedder.questions([question, *queries(draft.text, question)])
+        found = [store.search(v, self.engine(workspace_id).n_passages) for v in vectors]
+        best = max((p for some in found for p in some), key=lambda p: p.score, default=None)
+        if not best or best.score < self.min_score:
+            return None
+        passages, document = merge(found, MORE_PASSAGES), store.whole(best.document_id)
+        kept = None
+        if {p.id for p in passages} - {p.id for p in found[0]}:
+            r = self._checked(self._reading(passages, [models]), text)
+            if r.kind == "answer" and not late_no(text, r.text):
+                log.info("answered by searching in other words")
+                kept = r
+                # The search may find the Spanish parts list and miss the English one
+                asked, cited = language(text), language(" ".join(c["text"] for c in r.citations))
+                if (not asked or cited in (None, asked)
+                        or asked not in {language(p.content) for p in document}):
+                    return r
+        if sum(len(p.content) for p in document) > MAX_DOCUMENT:
+            return kept
+        try:
+            r = self._checked(self._reading(document, [FirstOnly(models)]), text)
+        except (SearchDown, UsedUp, ModelsUnavailable, ModelNotAllowed):
+            if kept:
+                return kept
+            raise
+        if r.kind != "answer" or late_no(text, r.text):
+            return kept
+        log.info("answered by reading the whole document")
+        return r
+
+    def _reading(self, passages: Sequence[Passage], models: Sequence[Model]) -> Engine:
+        chosen = Chosen(passages)
+        prompt = replace(self.prompt, rules=(*self.prompt.rules, RULE))
+        return Engine(chosen, chosen, prompt, models, min_score=-1,
+                      n_passages=len(chosen.passages))
+
+    def _checked(self, engine: Engine, text: str) -> Reply:
+        """Ask, and let nothing through that doesn't pass every check."""
+        if PAGE.search(text):
+            engine.store = WithPages(engine.store)
+            engine.prompt = replace(engine.prompt, rules=(*engine.prompt.rules, PAGE_RULE))
         # An email address typed into a question has no business at an AI provider
         try:
-            a = self.engine(conv["workspace_id"], models).answer(
-                EMAIL.sub("(email address)", text))
+            a = engine.answer(EMAIL.sub("(email address)", text))
         except SearchDown as e:
             log.error("search is down: %s", e or type(e).__name__)
             spent = isinstance(e, SearchUsedUp)
@@ -241,6 +371,9 @@ class Bot:
                          retry=not spent, log=notes)
         if a.handoff:
             return Reply("not_sure", a.text + NOT_SURE, offer_person=True, log=notes)
+        if ONLY_SOURCES.search(a.text):
+            notes |= {"reason": "bad_citation", "draft": a.text}
+            return Reply("not_sure", self.prompt.refusal + NOT_SURE, offer_person=True, log=notes)
         answer, missing = review(a.text)
         if not renumber(GAP.sub("", answer))[1]:  # nothing with a source is left
             notes |= {"reason": "uncited", "draft": a.text}

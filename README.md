@@ -31,16 +31,6 @@ reveal someone else's order. A prompt that says "please don't" isn't protection.
 
 ## How well it answers
 
-### On six real manuals
-
-<!-- manuals: start -->
-**This test isn't finished, so there is no score yet.** 210 questions about six household manuals, from the
-public dataset [TechManualQA-700](https://zenodo.org/records/17410809) (October 2025), go to this bot and to
-plain Gemini with the whole manual. The [rules](demo/manuals/RULES.md) were written before the first question.
-<!-- manuals: end -->
-
-### On the demo shop
-
 | Questions | Right |
 |---|---|
 | Questions the documents answer | 19 of 20 |
@@ -64,9 +54,10 @@ free ones have small limits and may keep what they receive. The model list is on
 ## How it works
 
 1. The question is turned into numbers and compared with every passage of the shop's documents.
-2. If nothing is close enough, no AI is asked and the bot offers a person.
-3. An AI model writes an answer from the 8 closest passages.
-4. Code checks the citations and the sums, then shows the answer with its source.
+2. An AI model writes an answer from the 8 closest passages.
+3. Code checks the citations and the sums, then shows the answer with its source.
+4. If there is no answer with a source, the bot looks again: it searches in other words, then reads the whole
+   document that fits best. If that fails too, it says so and offers a person.
 
 The four suggested questions normally get an answer that a model wrote earlier, and the website says so.
 

@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SessionProvider } from "@/lib/session";
 import { ViewerProvider } from "./viewer";
 
-const PAGES = [["/", "Chat"], ["/documents", "Documents"], ["/gaps", "Docs gaps"], ["/results", "Results"], ["/website", "Add to a website"]] as const;
+const PAGES = [["/", "Chat"], ["/documents", "Documents"], ["/gaps", "Docs gaps"], ["/website", "Add to a website"]] as const;
 
 function ThemeButton() {
   const flip = () => {
